@@ -20,6 +20,9 @@ namespace DisasterSafety.Core
 
         static readonly Regex SourceId = new Regex(@"^[A-Z]{2}-\d{2}$");
 
+        // ADR 0004: the Student never uses a fire extinguisher, never takes an elevator, never puts water on a fire.
+        static readonly Regex FireNeverSafe = new Regex(@"(?i)\b(extinguishers?|elevators?|water)\b");
+
         public static List<string> Problems(Scenario s)
         {
             var problems = new List<string>();
@@ -66,9 +69,19 @@ namespace DisasterSafety.Core
                 if (string.IsNullOrWhiteSpace(c.feedback)) problems.Add(name + " needs Feedback.");
                 if (!HasSources(c.sources)) problems.Add(name + " needs a source for its Feedback.");
                 if (c.safe) safe++;
+                if (c.safe && validLevel && level.Episode == Episode.Fire && UsesFireNeverSafe(c))
+                    problems.Add(name + ": a Fire Safe Choice never uses an extinguisher, an elevator or water (ADR 0004).");
             }
             if (safe != 1) problems.Add("A Scenario needs exactly one Safe Choice, not " + safe + ".");
             return problems;
+        }
+
+        // The label, the icon and the action name what the Student does. Feedback may still say "cool water" (FI-28).
+        static bool UsesFireNeverSafe(ScenarioChoice c)
+        {
+            foreach (var text in new[] { c.label, c.icon, c.action })
+                if (text != null && FireNeverSafe.IsMatch(text.Replace('_', ' '))) return true;
+            return false;
         }
 
         static void CheckLine(List<string> problems, TextLine line, string name, bool needsSource)

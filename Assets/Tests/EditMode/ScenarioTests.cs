@@ -118,6 +118,74 @@ namespace DisasterSafety.Tests
             var s = TestScenarios.Classroom();
             s.phase = phase;
             Assert.That(s.Shakes, Is.EqualTo(shakes));
+            Assert.That(s.StartsFireEffect, Is.False, "an Earthquake Scenario never starts the Fire effect");
+        }
+
+        [TestCase("before", false)]
+        [TestCase("during", true)]
+        [TestCase("after", false)]
+        public void FireDuringScenario_StartsTheFireEffect_AndNeverShakes(string phase, bool fire)
+        {
+            var s = TestScenarios.Classroom("Fire/Normal/1");
+            s.phase = phase;
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFireEffect, Is.EqualTo(fire));
+        }
+
+        [TestCase("Typhoon/Normal/1")]
+        [TestCase("Flood/Normal/1")]
+        [TestCase("Landslide/Normal/1")]
+        [TestCase("Nowhere/Normal/1")]
+        public void OtherEpisodes_NeitherShakeNorStartTheFireEffect(string level)
+        {
+            var s = TestScenarios.Classroom(level);
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFireEffect, Is.False);
+        }
+
+        [Test]
+        public void FireDuringScenario_InASettingThatCannotShake_IsValid()
+        {
+            var s = TestScenarios.Classroom("Fire/Easy/1");
+            s.setting = ScenarioSettings.Bedroom;
+            foreach (var c in s.choices) c.action = "picture";
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+        }
+
+        // ADR 0004: the Student never uses a fire extinguisher, never takes an elevator, and never puts water on a fire.
+        [TestCase("label", "Use the fire extinguisher")]
+        [TestCase("label", "Take the elevator")]
+        [TestCase("label", "Throw water on it")]
+        [TestCase("icon", "icon_fire_water")]
+        [TestCase("icon", "icon_elevator")]
+        [TestCase("action", "extinguisher")]
+        public void FireSafeChoice_WithAnExtinguisherElevatorOrWater_IsAProblem(string field, string value)
+        {
+            var s = TestScenarios.Classroom("Fire/Easy/1");
+            var safe = s.choices[TestScenarios.Safe];
+            if (field == "label") safe.label = value;
+            else if (field == "icon") safe.icon = value;
+            else safe.action = value;
+            Assert.That(ScenarioRules.Problems(s),
+                Does.Contain("Choice 'desk': a Fire Safe Choice never uses an extinguisher, an elevator or water (ADR 0004)."));
+        }
+
+        [Test]
+        public void FireUnsafeChoice_MayOfferWater_AndSafeFeedbackMayMentionCoolWater()
+        {
+            var s = TestScenarios.Classroom("Fire/Easy/1");
+            s.choices[0].label = "Throw water on it";
+            s.choices[0].icon = "icon_fire_water";
+            s.choices[TestScenarios.Safe].feedback = "Cool the burn with cool water and tell an adult.";
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+        }
+
+        [Test]
+        public void EarthquakeSafeChoice_IsNotCheckedByTheFireRule()
+        {
+            var s = TestScenarios.Classroom();
+            s.choices[TestScenarios.Safe].label = "Take the stairs, not the elevator";
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
         }
 
         [Test]

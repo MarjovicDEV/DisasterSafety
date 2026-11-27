@@ -38,7 +38,13 @@ namespace DisasterSafety.Core
             }
         }
 
-        public bool Shakes => phase == ScenarioPhases.During;
+        /// <summary>True for an Earthquake "during" Scenario: the scene shakes when the Level opens.</summary>
+        public bool Shakes => phase == ScenarioPhases.During && IsEpisode(Episode.Earthquake);
+
+        /// <summary>True for a Fire "during" Scenario: the Fire effect starts instead of a shake.</summary>
+        public bool StartsFireEffect => phase == ScenarioPhases.During && IsEpisode(Episode.Fire);
+
+        bool IsEpisode(Episode episode) => TryGetLevel(out var id) && id.Episode == episode;
 
         public bool TryGetLevel(out LevelId id) => LevelId.TryParse(level, out id);
 
