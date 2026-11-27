@@ -67,6 +67,47 @@ namespace DisasterSafety.EditorTools
             CaptureSharedSettingLevel(c, scenarios, Shot, Difficulty.Hard, 5, "h5", "pull_up", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, Difficulty.Hard, 6, "h6", "push_past_mom", StudentKind.Girl);
             CaptureSharedSettingLevel(c, scenarios, Shot, Difficulty.Hard, 7, "h7", "rumor", StudentKind.Boy);
+
+            // Fire comes last, so its cast never shows in an Earthquake shot.
+            CaptureFireNormalOne(c, scenarios, Shot);
+        }
+
+        // Fire Normal 1 (fire-n1-*): the Fire Bell ringing, the Action Bar, the Safe ending at the door,
+        // the bag stop and the desk stop, the desk Feedback, Pause and Level Completed.
+        static void CaptureFireNormalOne(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Fire, Difficulty.Normal, 1);
+            var s = StartStudentLevel(c, scenarios, level, StudentKind.Girl);
+            var setting = c.ActiveSetting;
+            var student = setting.student;
+            var bell = setting.ActiveFire.bell;
+            var bellImage = bell.GetComponent<UnityEngine.UI.Image>();
+
+            bellImage.sprite = bell.frames[1];
+            student.ShowFrame(StudentPose.Surprised, 0);
+            setting.PositionReaction();
+            student.bubble.Say(UIStrings.ReactionWhoa);
+            shot("fire-n1-bell", Array.Empty<ScreenPanel>());
+            student.bubble.Hide();
+            student.ShowFrame(StudentPose.Idle, 0);
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "fire-n1", "bag", StudentKind.Girl,
+                safe => bellImage.sprite = bell.frames[safe ? 0 : 1]);
+            bellImage.sprite = bell.frames[1];
+            shot("fire-n1-pause", new[] { c.actionBar.panel, c.dimmer, c.pausePanel });
+
+            var desk = s.choices[ChoiceIndex(s, "desk")];
+            c.feedbackBanner.sprite = c.unsafeBanner;
+            c.feedbackHeading.text = UIStrings.UnsafeHeading;
+            c.feedbackText.text = desk.feedback;
+            c.tryAgainButton.gameObject.SetActive(true);
+            c.finishButton.gameObject.SetActive(false);
+            shot("fire-n1-feedback", new[] { c.dimmer, c.feedbackPanel });
+
+            bellImage.sprite = bell.frames[0];
+            CompletedWithStudent(c, s, 3, UIStrings.LevelCompletedHeadline("Niña"));
+            shot("fire-n1-completed", new[] { c.dimmer, c.completedPanel });
+            c.completedBubble.Hide();
         }
 
         static void CaptureHardCompletions(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
@@ -129,9 +170,16 @@ namespace DisasterSafety.EditorTools
 
         // Capture the cast at the start and the last visible state of the chosen Act-outs.
         static void CaptureSharedSettingLevel(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot,
-            Difficulty difficulty, int number, string prefix, string stopKey, StudentKind kind)
+            Difficulty difficulty, int number, string prefix, string stopKey, StudentKind kind) =>
+            CaptureSharedSettingLevel(c, scenarios, shot, new LevelId(Episode.Earthquake, difficulty, number), prefix, stopKey, kind);
+
+        // beforeOutcome runs before each ending shot with true for the Safe ending, e.g. to rest the Fire Bell.
+        static void CaptureSharedSettingLevel(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot,
+            LevelId level, string prefix, string stopKey, StudentKind kind, Action<bool> beforeOutcome = null)
         {
-            var s = PrepareLevel(c, scenarios, new LevelId(Episode.Earthquake, difficulty, number));
+            var difficulty = level.Difficulty;
+            var number = level.Number;
+            var s = PrepareLevel(c, scenarios, level);
             c.ShowSetting(ScenarioSettings.ActionArtKey(s.setting));
             c.UseStudentLayout();
             c.captionGoal.text = s.goal.text;
@@ -155,7 +203,7 @@ namespace DisasterSafety.EditorTools
 
             SetWobblers(s.Shakes);
             shot(prefix + "-actionbar", new[] { c.actionBar.panel });
-            if (difficulty == Difficulty.Hard && number == 4)
+            if (level.Episode == Episode.Earthquake && difficulty == Difficulty.Hard && number == 4)
                 shot("h4-pause", new[] { c.actionBar.panel, c.dimmer, c.pausePanel });
 
             void Outcome(string suffix, ActOut act, bool safe)
@@ -276,6 +324,7 @@ namespace DisasterSafety.EditorTools
                 var safeLine = s.phase == ScenarioPhases.Before ? UIStrings.ReactionReady : UIStrings.ReactionSafe;
                 student.bubble.Say(safe ? safeLine : UIStrings.ReactionWait);
                 SetWobblers(!safe && s.Shakes);
+                beforeOutcome?.Invoke(safe);
                 shot(prefix + suffix, Array.Empty<ScreenPanel>());
 
                 if (act.FirstOverlay != null) act.FirstOverlay.SetActive(false);
@@ -292,6 +341,12 @@ namespace DisasterSafety.EditorTools
             Outcome("-stop", setting.ActOutFor(stopKey), false);
             if (s.SafeChoice.action == "call_adult")
                 Outcome("-wait-stop", setting.ActOutFor("wait_for_mom"), false);
+            if (s.SafeChoice.action == "line_up")
+            {
+                Outcome("-desk-stop", setting.ActOutFor("desk"), false);
+                student.ShowFrame(StudentPose.Idle, 0);
+                student.PlaceAt(setting.StartX, setting.startY);
+            }
             if (s.SafeChoice.action == "field")
                 Outcome("-tree-stop", setting.ActOutFor("tree"), false);
             if (s.SafeChoice.action == "route_field")
