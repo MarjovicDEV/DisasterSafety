@@ -1,0 +1,41 @@
+{
+    "level": "Fire/Normal/1",
+    "phase": "during",
+    "setting": "classroom",
+    "goal": { "text": "Get out safely when the fire bell rings.", "sources": ["FI-42"] },
+    "intro": { "text": "The fire bell is ringing! What will you do?", "sources": [] },
+    "hint": { "text": "Listen to your teacher. Leave your things.", "sources": ["FI-42", "FI-10"] },
+    "lesson": {
+        "text": "When the fire bell rings, leave your things. Walk out in a line with your teacher.",
+        "sources": ["FI-42", "FI-43", "FI-44", "FI-10"]
+    },
+    "choices": [
+        {
+            "id": "desk",
+            "label": "Duck under the desk",
+            "icon": "icon_desk",
+            "action": "desk",
+            "safe": false,
+            "feedback": "Ducking under the desk is for earthquakes. In a fire, get out.",
+            "sources": ["FI-48", "FI-42"]
+        },
+        {
+            "id": "line_up",
+            "label": "Line up and walk out",
+            "icon": "icon_fire_line_up",
+            "action": "line_up",
+            "safe": true,
+            "feedback": "Leave your things. Walk in a line behind your teacher. Do not run.",
+            "sources": ["FI-10", "FI-42", "FI-43", "FI-44"]
+        },
+        {
+            "id": "bag",
+            "label": "Get your bag",
+            "icon": "icon_fire_bag",
+            "action": "bag",
+            "safe": false,
+            "feedback": "Leave your bag where it is. Do not stop for your things.",
+            "sources": ["FI-10"]
+        }
+    ]
+}

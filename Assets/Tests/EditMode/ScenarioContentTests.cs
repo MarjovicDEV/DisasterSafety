@@ -119,6 +119,52 @@ namespace DisasterSafety.Tests
         }
 
         [Test]
+        public void FireLevels_LoadFromTheFireFolder()
+        {
+            var levels = Files().Select(Load).Select(s => s.level).ToList();
+            Assert.That(levels, Does.Contain("Fire/Normal/1"));
+            Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Fire/Normal/1.json")), Is.True);
+        }
+
+        // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
+        [TestCase("Normal/1", "classroom", "during", "desk line_up bag", "line_up")]
+        public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
+            Assert.That(s.setting, Is.EqualTo(setting));
+            Assert.That(s.phase, Is.EqualTo(phase));
+            Assert.That(s.choices.Select(choice => choice.id), Is.EqualTo(ids.Split(' ')));
+            Assert.That(s.choices.Single(choice => choice.safe).id, Is.EqualTo(safe));
+        }
+
+        [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
+        [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
+        [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
+        public void FireChoices_KeepTheirLabelIconActionAndSources(
+            string level, string id, string label, string icon, string action, string sources)
+        {
+            var choice = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json")).choices.Single(row => row.id == id);
+            Assert.That(choice.label, Is.EqualTo(label));
+            Assert.That(choice.icon, Is.EqualTo(icon));
+            Assert.That(choice.action, Is.EqualTo(action));
+            Assert.That(choice.sources, Is.EqualTo(sources.Split(' ')));
+        }
+
+        [Test]
+        public void EveryEpisode_CitesItsOwnResearch()
+        {
+            foreach (var path in Files())
+            {
+                var s = Load(path);
+                Assert.That(s.TryGetLevel(out var level), Is.True, path);
+                var prefix = level.Episode == Episode.Fire ? "FI-" : level.Episode == Episode.Earthquake ? "EQ-" : null;
+                Assert.That(prefix, Is.Not.Null, path + ": no research notes for " + level.Episode);
+                foreach (var id in AllSources(s))
+                    Assert.That(id, Does.StartWith(prefix), path);
+            }
+        }
+
+        [Test]
         public void EveryChoiceIcon_HasArt()
         {
             foreach (var path in Files())
@@ -135,7 +181,8 @@ namespace DisasterSafety.Tests
         [Test]
         public void AllEarthquakeLevels_UseTheStudentFlow()
         {
-            var levels = Files().Select(Load).Where(s => s.UsesActions).Select(s => s.level).OrderBy(l => l).ToList();
+            var levels = Files().Select(Load).Where(s => s.UsesActions && s.level.StartsWith("Earthquake/"))
+                .Select(s => s.level).OrderBy(l => l).ToList();
             Assert.That(levels, Is.EqualTo(new[]
             {
                 "Earthquake/Easy/1", "Earthquake/Easy/2", "Earthquake/Easy/3", "Earthquake/Hard/1", "Earthquake/Hard/2",
@@ -859,7 +906,8 @@ namespace DisasterSafety.Tests
             foreach (var text in AllText(Load(path)).Where(t => t != null))
             {
                 // The slogan is "Duck, Cover, and Hold". "Hold on to it" alone is PHIVOLCS wording (EQ-11).
-                Assert.That(text, Does.Not.Match(@"(?i)\bdrop\b"), path);
+                // "Drop" appears only in the Fire slogan "Stop, Drop, and Roll" (FI-25).
+                Assert.That(text.Replace("Stop, Drop, and Roll", ""), Does.Not.Match(@"(?i)\bdrop\b"), path);
                 Assert.That(text, Does.Not.Match(@"(?i)cover,? and hold on"), path);
             }
         }
