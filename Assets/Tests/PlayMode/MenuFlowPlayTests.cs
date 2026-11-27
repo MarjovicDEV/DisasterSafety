@@ -96,6 +96,7 @@ namespace DisasterSafety.Tests
                 Assert.That(copy, Does.Contain(title));
             Assert.That(copy, Does.Not.Contain("Light Sting"), "Level Completed no longer plays Light Sting");
             Assert.That(copy, Does.Contain("Button sounds: Kenney (kenney.nl), CC0."));
+            Assert.That(copy, Does.Contain("Fire Bell: school bell by sbyandiji (freesound.org), CC0."));
             Assert.That(copy, Does.Contain("Level Completed: ukulele by Tetoszka (freesound.org), CC0."));
             Assert.That(copy, Does.Contain("https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100315"));
 
