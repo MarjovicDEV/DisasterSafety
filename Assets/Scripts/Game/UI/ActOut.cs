@@ -154,6 +154,17 @@ namespace DisasterSafety.Game.UI
             return x;
         }
 
+        /// <summary>
+        /// Where an Unsafe stop that ends crouched under cover crouches back to on Try Again: the place before
+        /// its last Crouch step. -1 when the stop has no Crouch step.
+        /// </summary>
+        public float CrouchBackX(float startX)
+        {
+            for (var i = LastStep(true); i >= 0; i--)
+                if (steps[i].kind == ActOutStepKind.Crouch) return XAfter(i - 1, startX);
+            return -1f;
+        }
+
         /// <summary>Where a Safe Choice ends.</summary>
         public float EndX(float startX) => XAfter(LastStep(false), startX);
 

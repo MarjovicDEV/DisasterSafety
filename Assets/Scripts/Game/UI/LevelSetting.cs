@@ -16,6 +16,8 @@ namespace DisasterSafety.Game.UI
         public bool mirrorReactionAtRightEdge;
         public LevelProp[] props = Array.Empty<LevelProp>();
         public GrownUpActor[] grownUps = Array.Empty<GrownUpActor>();
+        [Tooltip("The Fire effect a Fire \"during\" Level starts instead of a shake. Lives in the cast.")]
+        public FireEffect fire;
     }
 
     /// <summary>Scene art and layout for one Scenario Setting.</summary>
@@ -53,6 +55,7 @@ namespace DisasterSafety.Game.UI
         public StudentPose StartPose => selectedStart?.pose ?? startPose;
         public LevelProp[] ActiveProps => selectedStart?.props ?? props;
         public GrownUpActor[] ActiveGrownUps => selectedStart?.grownUps ?? grownUps;
+        public FireEffect ActiveFire => selectedStart?.fire;
 
         /// <summary>Places the Student and the cast for the selected Level, also used by the screenshot tool.</summary>
         public void PrepareStudentStart(string level, StudentKind kind)

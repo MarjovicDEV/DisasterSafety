@@ -138,6 +138,16 @@ namespace DisasterSafety.Game.UI
                 yield return new WaitForSeconds(shaker.shakeSeconds);
                 student.Play(ActiveSetting.StartPose);
             }
+            else if (scenario.StartsFireEffect && ActiveSetting.ActiveFire != null)
+            {
+                // A Fire "during" Level never shakes: the Fire Bell rings and the Student is surprised.
+                var fire = ActiveSetting.ActiveFire;
+                yield return fire.Begin();
+                student.Play(StudentPose.Surprised);
+                student.Say(UIStrings.ReactionWhoa, fire.alarmSeconds);
+                yield return new WaitForSeconds(fire.alarmSeconds);
+                student.Play(ActiveSetting.StartPose);
+            }
             else
             {
                 yield return new WaitForSeconds(1f);
@@ -237,7 +247,7 @@ namespace DisasterSafety.Game.UI
             setting.PositionReaction(actOut);
             if (safe)
             {
-                if (scenario.Shakes) setting.shaker?.Calm();
+                CalmDanger(setting);
                 student.Say(scenario.phase == ScenarioPhases.Before ? UIStrings.ReactionReady : UIStrings.ReactionSafe, ReactionSeconds + 1f);
                 AudioManager.Play(Sfx.Safe);
                 Juice.Sparkles((RectTransform)student.transform, 14);
@@ -269,7 +279,7 @@ namespace DisasterSafety.Game.UI
                     student.Play(step.pose);
                     return step.seconds <= 0f;
                 case ActOutStepKind.Calm:
-                    if (scenario.Shakes) setting.shaker?.Calm();
+                    CalmDanger(setting);
                     return true;
                 case ActOutStepKind.Face:
                     student.Face(step.faceLeft);
@@ -370,6 +380,13 @@ namespace DisasterSafety.Game.UI
             }
         }
 
+        // The Student is out of danger: the shaking calms (Earthquake) or the Fire Bell stops (Fire).
+        void CalmDanger(LevelSetting setting)
+        {
+            if (scenario.Shakes) setting.shaker?.Calm();
+            if (scenario.StartsFireEffect) setting.ActiveFire?.Calm();
+        }
+
         static LevelProp PropOf(ActOutStep step, LevelSetting setting)
         {
             var prop = step.target != null ? step.target.GetComponent<LevelProp>() : null;
@@ -383,6 +400,13 @@ namespace DisasterSafety.Game.UI
             var setting = ActiveSetting;
             var student = Student;
             student.bubble.Hide();
+
+            // An Unsafe stop under cover (Fire Normal 1's desk): crouch back out before the cover goes.
+            var played = setting.ActOutFor(scenario.choices[attempt.LastChoice].action);
+            var crouchBackX = played != null ? played.CrouchBackX(setting.StartX) : -1f;
+            if (setting.startCrouchFromX < 0f && crouchBackX >= 0f && student.X != crouchBackX)
+                yield return student.CrouchTo(crouchBackX);
+
             foreach (var overlay in shownOverlays) if (overlay != null) overlay.SetActive(false);
             shownOverlays.Clear();
             var resets = new System.Collections.Generic.List<Coroutine>();
@@ -600,12 +624,14 @@ namespace DisasterSafety.Game.UI
             dimmer.Show();
             pausePanel.Show();
             Time.timeScale = 0f;
+            AudioManager.PauseFireBell(true);
         }
 
         void Resume()
         {
             if (!IsPaused) return;
             Time.timeScale = 1f;
+            AudioManager.PauseFireBell(false);
             pausePanel.Hide();
             if (!feedbackPanel.IsVisible) dimmer.Hide();
         }

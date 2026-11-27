@@ -28,6 +28,10 @@ namespace DisasterSafety.Game
         public AudioClip opened;
         /// <summary>The Student's voice blip under a Reaction.</summary>
         public AudioClip blip;
+        /// <summary>
+        /// The Fire Bell: a recorded, human-made CC0 school alarm bell (sfx_fire_bell), which AudioManager loops.
+        /// </summary>
+        public AudioClip fireBell;
 
         public AudioClip Get(MusicTrack track) => (int)track < music.Length ? music[(int)track] : null;
 

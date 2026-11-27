@@ -32,6 +32,8 @@ namespace DisasterSafety.Game
         const float SfxVolume = 0.8f;
         /// <summary>The share of the music volume left while the ground shakes.</summary>
         const float DuckedShare = 0.35f;
+        /// <summary>The share of the Fire Bell volume left once it rings on quietly under the music.</summary>
+        const float BellQuietShare = 0.3f;
 
         enum MusicMode { Menu, Gameplay, Completed }
 
@@ -48,6 +50,10 @@ namespace DisasterSafety.Game
         float duckUntil;
         bool ducked;
         bool swapping;
+        AudioSource bell;
+        bool bellOn;
+        bool bellPaused;
+        float bellQuietAt;
 
         public static void EnsureExists()
         {
@@ -61,6 +67,45 @@ namespace DisasterSafety.Game
             DontDestroyOnLoad(go);
             instance = go.AddComponent<AudioManager>();
             instance.Setup();
+        }
+
+        /// <summary>True while the Fire Bell rings: started, not paused, and not stopped. For tests.</summary>
+        public static bool FireBellRinging => instance != null && instance.bellOn && !instance.bellPaused;
+
+        /// <summary>Rings the Fire Bell in a loop: loudly for loudSeconds, then quietly until StopFireBell.</summary>
+        public static void StartFireBell(float loudSeconds)
+        {
+            EnsureExists();
+            var m = instance;
+            m.bellOn = true;
+            m.bellPaused = false;
+            m.bellQuietAt = Time.unscaledTime + loudSeconds;
+            m.bell.clip = m.library != null ? m.library.fireBell : null;
+            m.ApplyBellVolume();
+            if (m.bell.clip != null) m.bell.Play();
+        }
+
+        public static void StopFireBell()
+        {
+            if (instance == null) return;
+            instance.bellOn = false;
+            instance.bellPaused = false;
+            instance.bell.Stop();
+        }
+
+        /// <summary>Pause stops the Fire Bell; Resume rings it again.</summary>
+        public static void PauseFireBell(bool paused)
+        {
+            if (instance == null || !instance.bellOn) return;
+            instance.bellPaused = paused;
+            if (paused) instance.bell.Pause();
+            else instance.bell.UnPause();
+        }
+
+        void ApplyBellVolume()
+        {
+            var loud = Time.unscaledTime < bellQuietAt;
+            bell.volume = GameServices.Audio?.SoundOn != true ? 0f : SfxVolume * (loud ? 1f : BellQuietShare);
         }
 
         /// <summary>The song playing now (or fading in), for tests.</summary>
@@ -108,6 +153,9 @@ namespace DisasterSafety.Game
             effects.playOnAwake = false;
             pitched = gameObject.AddComponent<AudioSource>();
             pitched.playOnAwake = false;
+            bell = gameObject.AddComponent<AudioSource>();
+            bell.playOnAwake = false;
+            bell.loop = true;
 
             SceneManager.activeSceneChanged += OnSceneChanged;
             BindPreferences();
@@ -142,6 +190,7 @@ namespace DisasterSafety.Game
         void OnSceneChanged(Scene from, Scene to)
         {
             BindPreferences();
+            StopFireBell();
             if (library == null) return;
 
             if (to.name == GameScenes.Level)
@@ -206,6 +255,7 @@ namespace DisasterSafety.Game
 
         void Update()
         {
+            if (bellOn) ApplyBellVolume();
             if (ducked && Time.unscaledTime >= duckUntil)
             {
                 ducked = false;
