@@ -27,3 +27,4 @@ Freesound's public HQ preview (128 kbps MP3), downloaded on 2026-11-26. The page
 | File | Original | Game sound |
 | --- | --- | --- |
 | 537253_Tetoszka_ukulele-short-theme-hq.mp3 | "Ukulele short theme" by Tetoszka, https://freesound.org/people/Tetoszka/sounds/537253/ | Music/Ukulele Short Theme.wav (Level Completed) |
+| 217486_sbyandiji_short-alarm-bell-in-school-hall-hq.mp3 | "Short Alarm bell in school hall (some clock ticks etc).aif" by sbyandiji, https://freesound.org/people/sbyandiji/sounds/217486/ (a real alarm bell recorded in a UK school hall). Freesound's public HQ preview (VBR MP3 about 182 kbps, 44.1 kHz stereo, 19.82 s), downloaded on 2026-11-27; the lossless AIFF needs a Freesound login. CC0 1.0. | Sfx/sfx_fire_bell.wav (the Fire Bell) |
