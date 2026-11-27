@@ -28,3 +28,4 @@ These recordings are dedicated to the public domain under [Creative Commons Zero
 | --- | --- | --- | --- |
 | Set A Level Completed | Ukulele short theme by Tetoszka | [freesound.org/s/537253](https://freesound.org/people/Tetoszka/sounds/537253/) (HQ preview MP3) | Trimmed to 0.40-6.00 s, 0.6-second ending fade, matched to -20 LUFS, 44.1 kHz stereo WAV. |
 | Button, menu, Star and "Normal is open!" sounds | UI Audio by Kenney | [kenney.nl/assets/ui-audio](https://kenney.nl/assets/ui-audio) | Eleven clicks and switches chosen, peak levelled, 44.1 kHz mono WAV. |
+| Fire Bell (Fire Levels at school) | Short Alarm bell in school hall by sbyandiji, recorded in a UK school hall | [freesound.org/s/217486](https://freesound.org/people/sbyandiji/sounds/217486/) (HQ preview MP3) | The first ring and its decay trimmed to 0.45-5.00 s, 10 ms fade in, 0.4-second fade out for the loop, peak levelled to -4 dBFS, 44.1 kHz mono WAV. The clock ticks are left out. |

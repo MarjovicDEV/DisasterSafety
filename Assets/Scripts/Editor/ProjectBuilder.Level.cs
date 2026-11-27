@@ -119,20 +119,43 @@ namespace DisasterSafety.EditorTools
                 BuildLevelAnimation(shaking, "Tall Cabinet", Frames("Level/v2/cabinet", 2), 424, 100, 5f, onlyWhileShaking: true),
             };
 
+            // Fire Normal 1's cast: the Fire Bell on the wall, the Teacher by the door and the bag on the chair.
+            // Placements are in ArtSource/README-rollout.md (fire_bell, classroom_bag). Earthquake Easy 1 hides it.
+            var fireDrill = Stretch(Rect("Fire Normal 1 Cast", shaking));
+            var fireBell = BuildLevelAnimation(fireDrill, "Fire Bell", Frames("Level/v2/fire_bell", 2),
+                104, 129, 1000f / 140f, onlyWhileShaking: true);
+            fireBell.randomStart = false;
+            var fire = fireDrill.gameObject.AddComponent<FireEffect>();
+            fire.bell = fireBell;
+            const float teacherX = 80f;
+            var fireTeacher = BuildTeacher(fireDrill, teacherX);
+            var bag = BuildProp(fireDrill, "classroom_bag", "Level/v2/classroom_bag", 284, 187,
+                new Vector2(23f - 9f, 20f - 11.5f) * Px);
+            fireDrill.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             var deskFront = ArtImage(shaking, "Desk Front", S("Level/v2/desk_front"), 198, 188);
             deskFront.gameObject.SetActive(false);
 
             setting.startX = 126f;
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Fire/Normal/1", x = 126f, cast = fireDrill.gameObject, fire = fire,
+                    props = new[] { bag }, grownUps = new[] { fireTeacher },
+                },
+            };
             setting.actOuts = new[]
             {
                 // The Student stops on open floor before the door (x 46).
                 new ActOut { key = "door", stopAfter = 0, steps = new[] { ActOutStep.Walk(94f) } },
                 // The Safe Choice walks up beside the desk (184), crouches and shuffles in, then holds the
                 // left front leg (x 200-206) with its reaching hand at 222, and the shaking calms.
+                // Fire Normal 1 reuses it as an Unsafe Choice that stops crouched under the desk.
                 new ActOut
                 {
-                    key = "desk",
+                    key = "desk", stopAfter = 2, stopPose = StudentPose.Crouch,
                     steps = new[]
                     {
                         ActOutStep.Walk(184f),
@@ -141,6 +164,26 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.Pose(StudentPose.Hold),
                         ActOutStep.Calm(),
                     },
+                },
+                // Fire Normal 1's Safe Choice: leave the bag, line up behind the Teacher, and walk out of the
+                // door with the Teacher in front, as in Earthquake Easy 3. Out of the door, the Fire Bell stops.
+                new ActOut
+                {
+                    key = "line_up",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(104f),
+                        ActOutStep.GrownUpTurn(fireTeacher, left: true),
+                        ActOutStep.WalkWith(fireTeacher, 51f, 21f, new Vector2(36f, 35f)),
+                        ActOutStep.Calm(),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Fire Normal 1's bag: walk to the chair and pick up the bag, then stop on open floor.
+                new ActOut
+                {
+                    key = "bag", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(276f), ActOutStep.PropPickUp(bag.gameObject) },
                 },
             };
             return setting;

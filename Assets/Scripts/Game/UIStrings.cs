@@ -52,6 +52,7 @@ namespace DisasterSafety.Game
 
         public const string SoundCredit = "Button sounds: Kenney (kenney.nl), CC0.";
         public const string CompletedCredit = "Level Completed: ukulele by Tetoszka (freesound.org), CC0.";
+        public const string FireBellCredit = "Fire Bell: school bell by sbyandiji (freesound.org), CC0.";
 
         public const string Done = "DONE";
         public static string TutorialPageTitle(int index, string title) => "Step " + (index + 1) + ": " + title;

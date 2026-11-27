@@ -157,6 +157,8 @@ namespace DisasterSafety.EditorTools
             lib.star = Clip("Sfx/sfx_star");
             lib.opened = Clip("Sfx/sfx_opened");
             lib.blip = Clip("Sfx/sfx_blip");
+            // The Fire Bell: a recorded school alarm bell (CC0), looped by the game. See ArtSource/audio/prepare_recorded.py.
+            lib.fireBell = Clip("Sfx/sfx_fire_bell");
             EditorUtility.SetDirty(lib);
         }
 
@@ -731,17 +733,16 @@ namespace DisasterSafety.EditorTools
                 top += 38f;
             }
 
-            // Five footer lines, all above the BACK button (its top is about 798 below the box top).
-            top += 14f;
+            // Six footer lines, all above the BACK button (its top is about 798 below the box top).
             foreach (var (name, copy) in new[]
             {
                 ("Formats", UIStrings.MusicFormatCredit), ("Trims", UIStrings.MusicTrimCredit),
                 ("Fades", UIStrings.MusicFadeCredit), ("Sounds", UIStrings.SoundCredit),
-                ("Completed", UIStrings.CompletedCredit),
+                ("Completed", UIStrings.CompletedCredit), ("FireBell", UIStrings.FireBellCredit),
             })
             {
                 CreditLine(box, name, copy, 44f, top, 1632f);
-                top += 34f;
+                top += 30f;
             }
             c.musicCreditsBack = DialogButton(box, "Back", "orange", UIStrings.Back, S("Icons/icon_back"), Sfx.Back, 0f, 320f);
         }
