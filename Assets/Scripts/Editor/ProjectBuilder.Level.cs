@@ -51,7 +51,8 @@ namespace DisasterSafety.EditorTools
             c.settings = new[]
             {
                 BuildClassroomV2(world), BuildCorridorV2(world), BuildClassroomAfterV2(world),
-                BuildBedroomV2(world), BuildHomeV2(world), BuildHomeNightV2(world), BuildSchoolyardV2(world), BuildBeachV2(world),
+                BuildBedroomV2(world), BuildHomeV2(world), BuildHomeNightV2(world), BuildKitchenV2(world),
+                BuildSchoolyardV2(world), BuildBeachV2(world),
                 BuildMallAV2(world), BuildMallBV2(world), BuildHomeAfterV2(world), BuildEvacuationAreaV2(world),
             };
             for (var i = 1; i < c.settings.Length; i++)
@@ -263,7 +264,8 @@ namespace DisasterSafety.EditorTools
             return setting;
         }
 
-        static FireLayers BuildFireLayers(RectTransform cast)
+        // The Flames default to the small Flames at one side. The kitchen passes the pan Flames instead.
+        static FireLayers BuildFireLayers(RectTransform cast, string flames = "Level/v2/flames_small", int flameCount = 4)
         {
             var root = Stretch(Rect("Fire Layers", cast));
             var layers = root.gameObject.AddComponent<FireLayers>();
@@ -272,7 +274,7 @@ namespace DisasterSafety.EditorTools
             layers.opacity.interactable = false;
             layers.bandFrames = Frames("Level/v2/smoke_band", 3);
             layers.driftFrames = Frames("Level/v2/smoke_drift", 24);
-            layers.flameFrames = Frames("Level/v2/flames_small", 4);
+            layers.flameFrames = Frames(flames, flameCount);
             layers.band = ArtImage(root, "Upper Smoke", layers.bandFrames[0], 0, -20).GetComponent<Image>();
             layers.bandRepeat = ArtImage(root, "Upper Smoke Repeat", layers.bandFrames[0], 480, -20).GetComponent<Image>();
             layers.band.color = layers.bandRepeat.color = new Color(1f, 1f, 1f, 0.35f);
@@ -748,6 +750,167 @@ namespace DisasterSafety.EditorTools
                 },
             };
             return setting;
+        }
+
+        // Fire Easy 3 and Normal 4's kitchen in the v2 art: the screen door on the left (x 25-85), the sink,
+        // and the stove (left side at x 308, left knob at (310,189)). Nothing here shakes. Placements and
+        // the exit spots are in ArtSource/README-rollout.md (Fire Batch 5). The Student never passes x 250,
+        // and never touches the pot, the pan or the stove. Only Mom does, as an adult action (FI-49, FI-51).
+        static LevelSetting BuildKitchenV2(RectTransform world)
+        {
+            var group = Stretch(Rect("Kitchen V2", world));
+            var setting = group.gameObject.AddComponent<LevelSetting>();
+            setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.Kitchen);
+            setting.artAnchorY = 0f;
+            ArtImage(group, "Kitchen", S("Level/v2/bg_kitchen"), 0, 0);
+
+            // Easy 3: the pot boils over on the lit burner while Mom is outside the screen door. The burner
+            // is drawn over the pot so its flames show under the pot.
+            var potCast = Stretch(Rect("Fire Easy 3 Cast", group));
+            var pot = BuildKitchenLoop(potCast, "kitchen_pot", 311, 155, 2, 0.26f);
+            var potBurner = BuildKitchenLoop(potCast, "kitchen_burner", 314, 170, 2, 0.18f);
+            var outsideMom = BuildMom(potCast, -20f);
+            outsideMom.startY = 20f;
+            outsideMom.frames.turnOffStove = new[] { S("GrownUp/mom_lid_1") };
+            outsideMom.PlaceAtStart();
+            potCast.gameObject.SetActive(false);
+
+            // Normal 4: Mom cooks at the stove and the oil in her pan catches fire. The pan Flames are the
+            // Fire layer's Flames, based on the pan rim; the lid draws over them once it covers the pan.
+            var panCast = Stretch(Rect("Fire Normal 4 Cast", group));
+            var pan = BuildProp(panCast, "kitchen_pan", "Level/v2/kitchen_pan", 301, 166, Vector2.zero);
+            var panBurner = BuildKitchenLoop(panCast, "kitchen_burner", 314, 170, 2, 0.18f);
+            var fire = panCast.gameObject.AddComponent<FireEffect>();
+            fire.layers = BuildFireLayers(panCast, "Level/v2/flames_pan", 3);
+            var panFlames = fire.layers.flames.gameObject.AddComponent<LevelProp>();
+            panFlames.key = "pan_flames";
+            panFlames.image = fire.layers.flames;
+            // The pan Flames' base centre (8,9) sits on the pan rim: top-left (317,160), 16x10.
+            var flamesAt = Rect("Pan Flames Base", panCast);
+            flamesAt.anchorMin = flamesAt.anchorMax = flamesAt.pivot = Vector2.zero;
+            flamesAt.anchoredPosition = new Vector2(325f * Px, 1080f - 170f * Px);
+            // The lid's handle sits in Mom's reaching hand at (32,33) in her 36x62 frame.
+            var lid = BuildProp(panCast, "kitchen_lid", "Level/v2/kitchen_pan_lid", 254, 154, new Vector2(20f, 25f) * Px);
+            // The cup waits on the counter left of the sink, for the Unsafe "Throw water on it". The Student
+            // holds it on the Carry pose's hands at (23, 30) in the 32x50 frame.
+            var cup = BuildProp(panCast, "kitchen_cup", "Level/v2/kitchen_cup", 122, 150,
+                new Vector2(23f - 11f / 2f, 20f - 12f / 2f) * Px);
+            var cook = BuildMom(panCast, 258f);
+            cook.startY = 19f;
+            cook.frames.reach = new[] { S("GrownUp/mom_reach_0") };
+            cook.frames.coverPan = new[] { S("GrownUp/mom_lid_0") };
+            cook.frames.turnOffStove = new[] { S("GrownUp/mom_lid_1") };
+            cook.bubble = BuildGrownUpBubble(cook, 200f);
+            // The shout sits left of Mom's head, below the Hint and clear of the pan Flames.
+            ((RectTransform)cook.bubble.transform).anchoredPosition = new Vector2(-170f, -100f);
+            cook.PlaceAtStart();
+            fire.shouter = cook;
+            panCast.gameObject.SetActive(false);
+
+            const float startX = 176f;
+            setting.student = BuildStudent(group, withBubble: true);
+            setting.startX = startX;
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Fire/Easy/3", x = startX, cast = potCast.gameObject,
+                    props = new[] { pot, potBurner }, grownUps = new[] { outsideMom },
+                },
+                new LevelStart
+                {
+                    level = "Fire/Normal/4", x = startX, cast = panCast.gameObject, fire = fire,
+                    smoke = false, flamesAt = flamesAt,
+                    // Keep the Reaction left of Mom, so her face stays clear at every Unsafe stop.
+                    reactionPosition = new Vector2(-140f, 8f),
+                    props = new[] { pan, panBurner, panFlames, lid, cup }, grownUps = new[] { cook },
+                },
+            };
+            const float exitStudentX = 59f, exitStudentY = 17f, exitMomX = 41f, exitMomY = 20f;
+            setting.actOuts = new[]
+            {
+                // Easy 3's Safe Choice: call Mom from where the Student stands, facing the screen door.
+                // Mom comes in to the knob and turns the heat down.
+                new ActOut
+                {
+                    key = "call_mom",
+                    steps = new[]
+                    {
+                        ActOutStep.Face(true), ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ActOutPot, 1.4f),
+                        ActOutStep.GrownUpWalk(outsideMom, 295f, 20f),
+                        ActOutStep.GrownUpPoseStep(outsideMom, GrownUpPose.TurnOffStove),
+                        ActOutStep.PropHide(potBurner.gameObject),
+                        ActOutStep.Wait(0.6f),
+                        ActOutStep.GrownUpPoseStep(outsideMom, GrownUpPose.Idle),
+                        ActOutStep.Face(false),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Easy 3's Unsafe Choice: walk toward the pot and stop on the open floor before the stove.
+                new ActOut { key = "move_pot", stopAfter = 0, steps = new[] { ActOutStep.Walk(244f) } },
+                // Normal 4's Safe Choice: shout "Fire!". Mom slides the lid over the pan and turns off the
+                // stove, then leads the Student to the screen door.
+                new ActOut
+                {
+                    // At the screen door Mom stands left of the Student: put "I'm safe!" on the right.
+                    key = "shout_out", placeReaction = true, reactionPosition = new Vector2(190f, 8f),
+                    steps = new[]
+                    {
+                        ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ShoutFire, 1.2f),
+                        ActOutStep.GrownUpPoseStep(cook, GrownUpPose.Reach, 0.35f),
+                        ActOutStep.GrownUpPickUp(cook, lid.gameObject),
+                        ActOutStep.GrownUpCarry(cook, 295f, 20f),
+                        ActOutStep.GrownUpPoseStep(cook, GrownUpPose.CoverPan),
+                        ActOutStep.PropPlace(lid.gameObject, PropPlace(313, 162, 9)),
+                        ActOutStep.PropHide(panFlames.gameObject),
+                        ActOutStep.Wait(0.6f),
+                        ActOutStep.GrownUpPoseStep(cook, GrownUpPose.TurnOffStove),
+                        ActOutStep.PropHide(panBurner.gameObject),
+                        ActOutStep.Wait(0.6f),
+                        ActOutStep.GrownUpWalk(cook, 120f, exitMomY),
+                        ActOutStep.WalkWith(cook, exitStudentX, exitStudentY, new Vector2(exitMomX, exitMomY)),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Normal 4's Unsafe Choices stop on the open floor before Mom and the stove. For the water,
+                // the Student takes the cup from the counter and carries it toward the pan.
+                new ActOut
+                {
+                    key = "water", stopAfter = 3,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(128f), ActOutStep.Pose(StudentPose.Reach, 0.4f),
+                        ActOutStep.PropPickUp(cup.gameObject), ActOutStep.Carry(226f),
+                    },
+                },
+                new ActOut { key = "carry_pan", stopAfter = 0, steps = new[] { ActOutStep.Walk(234f) } },
+            };
+            return setting;
+        }
+
+        // A kitchen prop that loops its frames (the boiling pot, the lit burner).
+        static LevelProp BuildKitchenLoop(RectTransform parent, string key, int x, int y, int frames, float seconds)
+        {
+            var loop = BuildLevelAnimation(parent, key, Frames("Level/v2/" + key, frames), x, y, 1f / seconds,
+                onlyWhileShaking: false);
+            var prop = loop.gameObject.AddComponent<LevelProp>();
+            prop.key = key;
+            prop.image = loop.GetComponent<Image>();
+            return prop;
+        }
+
+        // A Grown-up's speech bubble over the head, as the Student's, for a line such as the shout "Fire!".
+        static SpeechBubble BuildGrownUpBubble(GrownUpActor who, float width)
+        {
+            var bubble = BuildSpeechBubble((RectTransform)who.transform, width, 104f);
+            var r = (RectTransform)bubble.transform;
+            r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f);
+            r.pivot = new Vector2(0.5f, 0f);
+            r.anchoredPosition = new Vector2(0f, 8f);
+            bubble.Hide();
+            return bubble;
         }
 
         static LevelSetting BuildSchoolyardV2(RectTransform world)
