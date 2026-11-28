@@ -30,7 +30,11 @@ namespace DisasterSafety.Game.UI
         Kneel,
         Count,
         Reach,
-        OfferFlashlight
+        OfferFlashlight,
+        /// <summary>Sliding the lid over the pan (Mom, Fire Normal 4).</summary>
+        CoverPan,
+        /// <summary>A hand on the stove knob, turning the heat down or off (Mom, Fire Easy 3 and Normal 4).</summary>
+        TurnOffStove
     }
 
     /// <summary>The pose frames of one Grown-up. A pose with no frames (Dad has no idle) shows a standing frame of the walk.</summary>
@@ -47,6 +51,8 @@ namespace DisasterSafety.Game.UI
         public Sprite[] count;
         public Sprite[] reach;
         public Sprite[] offerFlashlight;
+        public Sprite[] coverPan;
+        public Sprite[] turnOffStove;
 
         Sprite[] standing;
 
@@ -63,6 +69,8 @@ namespace DisasterSafety.Game.UI
                 case GrownUpPose.Kneel: frames = kneel; break;
                 case GrownUpPose.Reach: frames = reach; break;
                 case GrownUpPose.OfferFlashlight: frames = offerFlashlight; break;
+                case GrownUpPose.CoverPan: frames = coverPan; break;
+                case GrownUpPose.TurnOffStove: frames = turnOffStove; break;
                 case GrownUpPose.Count: frames = count; break;
                 default: frames = idle; break;
             }
@@ -80,7 +88,7 @@ namespace DisasterSafety.Game.UI
     public sealed class GrownUpActor : PoseActor
     {
         // Frame durations in seconds, in GrownUpPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f };
 
         public GrownUpKind kind;
         public GrownUpFrames frames;

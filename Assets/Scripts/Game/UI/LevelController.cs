@@ -140,11 +140,12 @@ namespace DisasterSafety.Game.UI
             }
             else if (scenario.StartsFireEffect && ActiveSetting.ActiveFire != null)
             {
-                // A Fire "during" Level never shakes: the Fire Bell rings and the Student is surprised.
+                // A Fire "during" Level never shakes: the Fire Bell rings, or a Grown-up shouts "Fire!" at
+                // home, and the Student is surprised. The shout is the only line, so the bubbles never overlap.
                 var fire = ActiveSetting.ActiveFire;
                 yield return fire.Begin();
                 student.Play(StudentPose.Surprised);
-                student.Say(UIStrings.ReactionWhoa, fire.alarmSeconds);
+                if (!fire.Shouts) student.Say(UIStrings.ReactionWhoa, fire.alarmSeconds);
                 yield return new WaitForSeconds(fire.alarmSeconds);
                 student.Play(ActiveSetting.StartPose);
             }

@@ -199,6 +199,9 @@ namespace DisasterSafety.Game
         public const string ReactionReady = "All ready!";
         public const string ActOutLighter = "Mom, a lighter!"; // FI-56
         public const string ActOutCandle = "Mom, the candle is near the curtain!"; // FI-60
+        public const string ActOutPot = "Mom, the pot!"; // FI-49, FI-50
+        /// <summary>The shout that starts a home Fire Level and warns everyone (F5).</summary>
+        public const string ShoutFire = "Fire!"; // FI-12
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Act-out line of Hard 7's rumor Choice, said to the neighbours (spec item 7).</summary>

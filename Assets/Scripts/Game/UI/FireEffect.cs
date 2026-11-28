@@ -7,7 +7,8 @@ namespace DisasterSafety.Game.UI
     /// What starts a Fire "during" Level instead of a shake (see CONTEXT.md, Fire Bell). The Fire Bell on the
     /// wall rings loudly, with the music ducked, while the Student is surprised. Then it rings on quietly under
     /// the music until the Safe Act-out reaches its out-of-danger step (the Calm step). Pause stops the bell,
-    /// and Resume rings it again (LevelController).
+    /// and Resume rings it again (LevelController). At home there is no bell: a Grown-up shouts "Fire!" in a
+    /// speech bubble instead (design F5), and nothing rings.
     /// </summary>
     public sealed class FireEffect : MonoBehaviour
     {
@@ -17,14 +18,24 @@ namespace DisasterSafety.Game.UI
         public float alarmSeconds = 2.5f;
 
         public FireLayers layers;
+        [Tooltip("A home Fire Level: the Grown-up who shouts \"Fire!\" instead of the Fire Bell. Empty at school and the mall.")]
+        public GrownUpActor shouter;
+
+        /// <summary>True when a Grown-up's shout, not the Fire Bell, starts this Fire effect.</summary>
+        public bool Shouts => shouter != null;
 
         public bool IsRinging { get; private set; }
 
-        /// <summary>Starts the Fire effect. The bell is ringing when this returns.</summary>
+        /// <summary>Starts the Fire effect. The bell is ringing, or the shout is showing, when this returns.</summary>
         public IEnumerator Begin()
         {
             if (layers != null && layers.HasLayers)
                 yield return new WaitUntil(() => layers.opacity.alpha >= 1f);
+            if (Shouts)
+            {
+                shouter.Say(UIStrings.ShoutFire, alarmSeconds);
+                yield break;
+            }
             Ring();
             AudioManager.DuckMusic(alarmSeconds);
             yield break;
