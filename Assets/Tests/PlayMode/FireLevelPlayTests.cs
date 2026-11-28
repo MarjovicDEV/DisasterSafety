@@ -101,6 +101,23 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
+        public IEnumerator FireNormal3_OpensAtTheSchoolyardAfterTheDrill()
+        {
+            var id = new LevelId(Episode.Fire, Difficulty.Normal, 3);
+            Assert.That(GameServices.LoadScenarios().Playable.IsPlayable(id), Is.True, "Fire Normal 3 must be playable");
+            yield return StartLevel(id);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("schoolyard_v2"));
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            yield return Wait(0.65f);
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            yield return WaitFor(() => c.actionBar.IsVisible, "Action Bar after one second", 0.85f);
+        }
+
+        [UnityTest]
         public IEnumerator FireNormal2_OpensInTheCorridorWithThreeChoices()
         {
             var level = new LevelId(Episode.Fire, Difficulty.Normal, 2);
@@ -147,6 +164,12 @@ namespace DisasterSafety.Tests
             yield return ReadyToChoose(c);
             Assert.That(SmokeShown(c), Is.True, "Fire Normal 2 names Smoke");
             Assert.That(FlamesShown(c), Is.False, "Fire Normal 2 names no Flames");
+
+            yield return StartLevel(new LevelId(Episode.Fire, Difficulty.Normal, 3));
+            c = Level();
+            yield return ReadyToChoose(c);
+            Assert.That(SmokeShown(c), Is.False, "the class is outside after the drill");
+            Assert.That(FlamesShown(c), Is.False);
         }
 
         [UnityTest]
@@ -201,6 +224,54 @@ namespace DisasterSafety.Tests
             Assert.That(layers.flames.sprite, Is.EqualTo(frame));
             c.resumeButton.onClick.Invoke();
             yield return WaitFor(() => layers.flames.sprite != frame, "Flames to resume");
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal3_ClassmatesNeverLookLikeTheStudent()
+        {
+            yield return StartLevel(new LevelId(Episode.Fire, Difficulty.Normal, 3));
+            var c = Level();
+            foreach (var kind in new[] { StudentKind.Boy, StudentKind.Girl })
+            {
+                c.ActiveSetting.PrepareStudentStart("Fire/Normal/3", kind);
+                var own = kind == StudentKind.Girl ? "girl_" : "boy_";
+                var shown = 0;
+                foreach (var image in c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>())
+                {
+                    if (!image.name.StartsWith("Classmate")) continue;
+                    shown++;
+                    Assert.That(image.sprite.name, Does.Not.StartWith(own), image.name + " twins the " + kind + " Student");
+                }
+                Assert.That(shown, Is.GreaterThan(0), "a classmate stands in the line with the " + kind + " Student");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal3_ReturnsFromBothStops_AndCompletesAtHeadcount()
+        {
+            yield return StartLevel(new LevelId(Episode.Fire, Difficulty.Normal, 3));
+            var c = Level();
+            yield return ReadyToChoose(c);
+            foreach (var action in new[] { "go_home", "back_bag" })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(action == "go_home" ? 396f : 217f));
+                Assert.That(c.Student.Y, Is.EqualTo(action == "go_home" ? -12f : -18f),
+                    "the bag stop is on the path in front of the steps, not on the doorstep");
+                Assert.That(Teacher(c).AtStart, Is.True);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(270f));
+                Assert.That(c.Student.Y, Is.Zero);
+            }
+            Tap(c, "stay_class");
+            yield return WaitFor(() => Teacher(c).CurrentSprite.name.StartsWith("teacher_count_"), "headcount");
+            Assert.That(c.Student.X, Is.EqualTo(152f));
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "safe Reaction");
+            yield return FeedbackShown(c);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
         }
 
         [UnityTest]

@@ -72,6 +72,8 @@ namespace DisasterSafety.EditorTools
             CaptureFireNormalOne(c, scenarios, Shot);
             CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Normal, 2),
                 "fire-n2", "run_smoke", StudentKind.Girl);
+            CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Normal, 3),
+                "fire-n3", "go_home", StudentKind.Boy);
         }
 
         // Fire Normal 1 (fire-n1-*): the Fire Bell ringing, the Action Bar, the Safe ending at the door,
@@ -353,6 +355,8 @@ namespace DisasterSafety.EditorTools
             Outcome("-stop", setting.ActOutFor(stopKey), false);
             if (s.SafeChoice.action == "call_adult")
                 Outcome("-wait-stop", setting.ActOutFor("wait_for_mom"), false);
+            if (s.SafeChoice.action == "stay_class")
+                Outcome("-door-stop", setting.ActOutFor("back_bag"), false);
             if (s.SafeChoice.action == "stay_low")
                 Outcome("-door-stop", setting.ActOutFor("hide_cr"), false);
             if (s.SafeChoice.action == "line_up")
