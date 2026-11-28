@@ -1,0 +1,29 @@
+{
+    "level": "Fire/Easy/1",
+    "phase": "before",
+    "setting": "home",
+    "goal": {"text": "Get help with a lighter you find.", "sources": ["FI-56"]},
+    "intro": {"text": "There is a lighter on the floor. Mom is nearby. What will you do?", "sources": ["FI-56"]},
+    "hint": {"text": "Who nearby can help?", "sources": ["FI-56"]},
+    "lesson": {"text": "Leave the lighter where it is and tell a grown-up.", "sources": ["FI-56", "FI-57"]},
+    "choices": [
+        {
+            "id": "tell_mom",
+            "label": "Tell Mom about it",
+            "icon": "icon_fire_tell_mom",
+            "action": "tell_mom",
+            "safe": true,
+            "feedback": "You told Mom where the lighter is. A grown-up can put it away.",
+            "sources": ["FI-56", "FI-57"]
+        },
+        {
+            "id": "light_it",
+            "label": "Try to light it",
+            "icon": "icon_fire_lighter",
+            "action": "light_it",
+            "safe": false,
+            "feedback": "Playing with a lighter can start a fire. Only grown-ups should use it.",
+            "sources": ["FI-57", "FI-59"]
+        }
+    ]
+}

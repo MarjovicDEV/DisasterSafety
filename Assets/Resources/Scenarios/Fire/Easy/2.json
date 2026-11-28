@@ -1,0 +1,29 @@
+{
+    "level": "Fire/Easy/2",
+    "phase": "before",
+    "setting": "home_night",
+    "goal": {"text": "Find a safe light for the brownout.", "sources": ["FI-61"]},
+    "intro": {"text": "The power is out. A candle is burning near the curtain. What will you do?", "sources": ["FI-60"]},
+    "hint": {"text": "What could catch fire beside the candle?", "sources": ["FI-60"]},
+    "lesson": {"text": "Keep candles away from curtains. Use a flashlight when the power is out.", "sources": ["FI-60", "FI-61"]},
+    "choices": [
+        {
+            "id": "tell_mom",
+            "label": "Tell Mom to move it",
+            "icon": "icon_fire_tell_mom",
+            "action": "tell_mom",
+            "safe": true,
+            "feedback": "Mom put the candle on the plate away from the curtain. You can use the flashlight.",
+            "sources": ["FI-60", "FI-61", "FI-62"]
+        },
+        {
+            "id": "play_candle",
+            "label": "Play with the candle",
+            "icon": "icon_fire_candle",
+            "action": "play_candle",
+            "safe": false,
+            "feedback": "A candle flame can burn you. Stand back and tell a grown-up.",
+            "sources": ["FI-58", "FI-60"]
+        }
+    ]
+}

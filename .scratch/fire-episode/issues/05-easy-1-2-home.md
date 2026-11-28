@@ -2,6 +2,8 @@
 
 **What to build:** Fire Easy 1 and 2 play as "before" Scenarios with two Choices each. Easy 1 is in the `home` living room, where a lighter lies on the floor: "Give it to Mom" (Safe: the Student picks it up by the body, walks to Mom and says "Mom, a lighter!") and "Try to light it". Easy 2 is in the new `home_night` Setting during a brownout, lit by the candle and a window, where a candle burns near the curtain: "Tell Mom to move it" (Safe: Mom moves it to a heat-safe plate away from the curtain and hands the Student a flashlight) and "Play with the candle".
 
+**Researcher decision, 2026-11-28:** Easy 1 uses "Tell Mom about it". The lighter stays on the floor throughout both Choices (FI-56). This replaces the pickup and handover in the original brief above.
+
 **Blocked by:** 01.
 
 **Status:** ready-for-agent

@@ -126,7 +126,18 @@ namespace DisasterSafety.Tests
             Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Fire/Normal/1.json")), Is.True);
         }
 
+        [Test]
+        public void HomeNight_IsAKnownSettingWithTwoSpotsAndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("home_night"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("home_night"), Is.EqualTo("home_night_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("home_night"), Is.EquivalentTo(new[] { "tell_mom", "play_candle" }));
+            Assert.That(ScenarioSettings.CanShake("home_night"), Is.False);
+        }
+
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
+        [TestCase("Easy/1", "home", "before", "tell_mom light_it", "tell_mom")]
+        [TestCase("Easy/2", "home_night", "before", "tell_mom play_candle", "tell_mom")]
         [TestCase("Normal/1", "classroom", "during", "desk line_up bag", "line_up")]
         [TestCase("Normal/2", "corridor", "during", "run_smoke stay_low hide_cr", "stay_low")]
         [TestCase("Normal/3", "schoolyard", "after", "stay_class go_home back_bag", "stay_class")]
@@ -140,6 +151,10 @@ namespace DisasterSafety.Tests
             Assert.That(s.choices.Select(choice => choice.action), Is.SubsetOf(ScenarioSettings.ActionSpots(s.setting)));
         }
 
+        [TestCase("Easy/1", "tell_mom", "Tell Mom about it", "icon_fire_tell_mom", "tell_mom", "FI-56 FI-57")]
+        [TestCase("Easy/1", "light_it", "Try to light it", "icon_fire_lighter", "light_it", "FI-57 FI-59")]
+        [TestCase("Easy/2", "tell_mom", "Tell Mom to move it", "icon_fire_tell_mom", "tell_mom", "FI-60 FI-61 FI-62")]
+        [TestCase("Easy/2", "play_candle", "Play with the candle", "icon_fire_candle", "play_candle", "FI-58 FI-60")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
@@ -293,7 +308,7 @@ namespace DisasterSafety.Tests
             {
                 "hidden", "go_bag", "toys",
                 "glass", "sofa", "table",
-                "own_way", "meeting_place", "meet_home", "phone_numbers",
+                "own_way", "meeting_place", "meet_home", "phone_numbers", "tell_mom", "light_it",
             }));
             Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "hidden", "go_bag", "toys" }));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(s.choices.Select(c => c.id)));

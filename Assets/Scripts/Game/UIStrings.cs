@@ -197,6 +197,8 @@ namespace DisasterSafety.Game
         public const string ReactionSafe = "I'm safe!";
         /// <summary>The Safe Reaction in a "before" Level, where the Student gets ready rather than takes cover.</summary>
         public const string ReactionReady = "All ready!";
+        public const string ActOutLighter = "Mom, a lighter!"; // FI-56
+        public const string ActOutCandle = "Mom, the candle is near the curtain!"; // FI-60
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Act-out line of Hard 7's rumor Choice, said to the neighbours (spec item 7).</summary>

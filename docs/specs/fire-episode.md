@@ -28,7 +28,7 @@ Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly l
 12. As a Learner, I want the Student to act out every Choice step by step, so that I see what the action really looks like.
 13. As a Learner, I want an Unsafe Choice to stop partway with "Hmm, wait..." and never show anyone burning or hurt, so that I learn without being frightened.
 14. As a Learner, I want the Smoke to fill only the top part of the scene, so that I can see the Student is safe when staying low.
-15. As a Learner, in Easy 1 I want to give the lighter on the floor to Mom, so that I learn to tell an adult about lighters and matches.
+15. As a Learner, in Easy 1 I want to leave the lighter on the floor and tell Mom about it, so that I learn to tell an adult about lighters and matches.
 16. As a Learner, in Easy 2 I want to tell Mom to move the candle away from the curtain during a brownout, so that I learn candles need a safe place.
 17. As a Learner, in Easy 3 I want to call Mom when the pot boils over, so that I learn not to handle the stove myself.
 18. As a Learner, in Normal 1 I want to line up and walk out when the Fire Bell rings, and to see that ducking under the desk is for earthquakes, not fires.
