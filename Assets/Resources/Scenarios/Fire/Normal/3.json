@@ -1,0 +1,38 @@
+{
+    "level": "Fire/Normal/3",
+    "phase": "after",
+    "setting": "schoolyard",
+    "goal": { "text": "Help your teacher count everyone.", "sources": ["FI-42"] },
+    "intro": { "text": "Your class is at the Evacuation Area. What will you do?", "sources": ["FI-45", "FI-42"] },
+    "hint": { "text": "Who is your teacher counting?", "sources": ["FI-42"] },
+    "lesson": { "text": "Stay with your class at the Evacuation Area. Your teacher checks that everyone is there.", "sources": ["FI-42", "FI-45"] },
+    "choices": [
+        {
+            "id": "stay_class",
+            "label": "Stay with your class",
+            "icon": "icon_fire_stay_class",
+            "action": "stay_class",
+            "safe": true,
+            "feedback": "Your teacher can count you when you stay with your class.",
+            "sources": ["FI-42"]
+        },
+        {
+            "id": "go_home",
+            "label": "Go home",
+            "icon": "icon_go_home",
+            "action": "go_home",
+            "safe": false,
+            "feedback": "If you go home, your teacher cannot count you. Wait with your class.",
+            "sources": ["FI-45", "FI-42"]
+        },
+        {
+            "id": "back_bag",
+            "label": "Go back for your bag",
+            "icon": "icon_fire_bag",
+            "action": "back_bag",
+            "safe": false,
+            "feedback": "Leave your bag inside. Your teacher needs to count you outside.",
+            "sources": ["FI-10", "FI-42"]
+        }
+    ]
+}

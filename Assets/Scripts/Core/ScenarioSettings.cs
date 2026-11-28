@@ -70,6 +70,7 @@ namespace DisasterSafety.Core
         {
             "tree", "field", "building",
             "route_post", "route_tree", "route_field", "route_later",
+            "stay_class", "go_home", "back_bag",
         };
 
         static readonly string[] BeachSpots = { "watch", "high_ground", "wait" };

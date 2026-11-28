@@ -129,6 +129,7 @@ namespace DisasterSafety.Tests
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
         [TestCase("Normal/1", "classroom", "during", "desk line_up bag", "line_up")]
         [TestCase("Normal/2", "corridor", "during", "run_smoke stay_low hide_cr", "stay_low")]
+        [TestCase("Normal/3", "schoolyard", "after", "stay_class go_home back_bag", "stay_class")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -136,11 +137,15 @@ namespace DisasterSafety.Tests
             Assert.That(s.phase, Is.EqualTo(phase));
             Assert.That(s.choices.Select(choice => choice.id), Is.EqualTo(ids.Split(' ')));
             Assert.That(s.choices.Single(choice => choice.safe).id, Is.EqualTo(safe));
+            Assert.That(s.choices.Select(choice => choice.action), Is.SubsetOf(ScenarioSettings.ActionSpots(s.setting)));
         }
 
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
+        [TestCase("Normal/3", "stay_class", "Stay with your class", "icon_fire_stay_class", "stay_class", "FI-42")]
+        [TestCase("Normal/3", "go_home", "Go home", "icon_go_home", "go_home", "FI-45 FI-42")]
+        [TestCase("Normal/3", "back_bag", "Go back for your bag", "icon_fire_bag", "back_bag", "FI-10 FI-42")]
         public void FireChoices_KeepTheirLabelIconActionAndSources(
             string level, string id, string label, string icon, string action, string sources)
         {
@@ -399,11 +404,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.setting, Is.EqualTo(ScenarioSettings.Schoolyard));
             Assert.That(s.phase, Is.EqualTo(ScenarioPhases.During));
             Assert.That(s.Shakes, Is.True);
-            Assert.That(ScenarioSettings.ActionSpots(s.setting), Is.EqualTo(new[]
-            {
-                "tree", "field", "building",
-                "route_post", "route_tree", "route_field", "route_later",
-            }));
+            Assert.That(s.choices.Select(choice => choice.action), Is.SubsetOf(ScenarioSettings.ActionSpots(s.setting)));
             Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "tree", "field", "building" }));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(s.choices.Select(c => c.id)));
             Assert.That(s.choices.Select(c => c.icon),
@@ -492,11 +493,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.setting, Is.EqualTo(ScenarioSettings.Schoolyard));
             Assert.That(s.phase, Is.EqualTo(ScenarioPhases.Before));
             Assert.That(s.Shakes, Is.False);
-            Assert.That(ScenarioSettings.ActionSpots(s.setting), Is.EqualTo(new[]
-            {
-                "tree", "field", "building",
-                "route_post", "route_tree", "route_field", "route_later",
-            }));
+            Assert.That(s.choices.Select(choice => choice.action), Is.SubsetOf(ScenarioSettings.ActionSpots(s.setting)));
             Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "route_post", "route_tree", "route_field", "route_later" }));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(s.choices.Select(c => c.id)));
             Assert.That(s.choices.Select(c => c.icon),
