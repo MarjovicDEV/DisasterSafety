@@ -101,6 +101,140 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
+        public IEnumerator FireNormal2_OpensInTheCorridorWithThreeChoices()
+        {
+            var level = new LevelId(Episode.Fire, Difficulty.Normal, 2);
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Playable.IsPlayable(level), Is.True, "Fire Normal 2 must be playable");
+            yield return StartLevel(level);
+            var controller = Level();
+            Assert.That(controller.ActiveSetting.key, Is.EqualTo("corridor_v2"));
+            yield return ReadyToChoose(controller);
+            Assert.That(controller.Attempt.Scenario.choices, Has.Length.EqualTo(3));
+        }
+
+        // Every Fire layer in the Level scene, inactive Settings and casts included.
+        static FireLayers[] AllFireLayers() =>
+            UnityEngine.Object.FindObjectsByType<FireLayers>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        // Smoke or Flames count as shown only when their layer object is live in the scene.
+        static bool SmokeShown(LevelController c) =>
+            Array.Exists(AllFireLayers(), layers => layers.smoke.gameObject.activeInHierarchy);
+
+        static bool FlamesShown(LevelController c) =>
+            Array.Exists(AllFireLayers(), layers => layers.flames.gameObject.activeInHierarchy);
+
+        [UnityTest]
+        public IEnumerator FireLayers_ShowOnlyInTheLevelsThatNameThem()
+        {
+            var earthquakeCorridor = new LevelId(Episode.Earthquake, Difficulty.Easy, 2);
+            yield return StartLevel(earthquakeCorridor);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("corridor_v2"));
+            Assert.That(AllFireLayers(), Is.Not.Empty, "the Level scene holds the Fire Normal 2 layers");
+            yield return Wait(2f);
+            Assert.That(SmokeShown(c), Is.False, "Earthquake Easy 2 shares the corridor without Smoke");
+            Assert.That(FlamesShown(c), Is.False);
+
+            yield return StartLevel(NormalOne);
+            c = Level();
+            yield return ReadyToChoose(c);
+            Assert.That(SmokeShown(c), Is.False, "Fire Normal 1 is a drill without Smoke");
+            Assert.That(FlamesShown(c), Is.False);
+
+            yield return StartLevel(new LevelId(Episode.Fire, Difficulty.Normal, 2));
+            c = Level();
+            yield return ReadyToChoose(c);
+            Assert.That(SmokeShown(c), Is.True, "Fire Normal 2 names Smoke");
+            Assert.That(FlamesShown(c), Is.False, "Fire Normal 2 names no Flames");
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal2_SmokeFadesBeforeTheBell_AndPauses()
+        {
+            yield return StartLevel(new LevelId(Episode.Fire, Difficulty.Normal, 2));
+            var c = Level();
+            var layers = c.ActiveSetting.ActiveFire.layers;
+            yield return WaitFor(() => layers.opacity.alpha > 0f, "visible Smoke");
+            Assert.That(layers.opacity.alpha, Is.LessThan(1f));
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            Assert.That(layers.flames.gameObject.activeSelf, Is.False);
+            c.pauseButton.onClick.Invoke();
+            var position = layers.smoke.rectTransform.anchoredPosition;
+            var alpha = layers.opacity.alpha;
+            yield return Wait(0.35f);
+            Assert.That(layers.smoke.rectTransform.anchoredPosition, Is.EqualTo(position));
+            Assert.That(layers.opacity.alpha, Is.EqualTo(alpha));
+            c.resumeButton.onClick.Invoke();
+            yield return WaitFor(() => AudioManager.FireBellRinging, "bell after Smoke");
+            Assert.That(layers.opacity.alpha, Is.EqualTo(1f));
+            Assert.That(layers.smoke.rectTransform.anchoredPosition, Is.Not.EqualTo(position));
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            yield return ReadyToChoose(c);
+        }
+
+        [UnityTest]
+        public IEnumerator FireLayers_FlamesAtANamedPoint_PauseAndResume()
+        {
+            yield return StartLevel(new LevelId(Episode.Fire, Difficulty.Normal, 2));
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var setting = c.ActiveSetting;
+            var start = Array.Find(setting.levelStarts, entry => entry.level == c.Level.Key);
+            // Exercise a Flames-only start using the same serialized layers as a later Fire Level.
+            start.smoke = false;
+            var source = (RectTransform)new GameObject("Test flame source", typeof(RectTransform)).transform;
+            source.SetParent(setting.transform, false);
+            source.anchoredPosition = new Vector2(160f, 72f);
+            start.flamesAt = source;
+            setting.PrepareStudentStart(start.level, StudentKind.Boy);
+            var layers = start.fire.layers;
+            Assert.That(layers.smoke.gameObject.activeSelf, Is.False);
+            Assert.That(layers.flames.gameObject.activeSelf, Is.True);
+            Assert.That(Vector3.Distance(layers.flames.rectTransform.position, start.flamesAt.position),
+                Is.LessThan(0.001f), "the base of the Flames is at the named point");
+            yield return WaitFor(() => layers.flames.sprite.name == "flames_small_1", "second Flames frame");
+            c.pauseButton.onClick.Invoke();
+            var frame = layers.flames.sprite;
+            yield return Wait(0.35f);
+            Assert.That(layers.flames.sprite, Is.EqualTo(frame));
+            c.resumeButton.onClick.Invoke();
+            yield return WaitFor(() => layers.flames.sprite != frame, "Flames to resume");
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal2_UnsafeStopsReset_ThenStudentWalksLowBehindTeacher()
+        {
+            yield return StartLevel(new LevelId(Episode.Fire, Difficulty.Normal, 2));
+            var c = Level();
+            yield return ReadyToChoose(c);
+            foreach (var action in new[] { "run_smoke", "hide_cr" })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(action == "hide_cr" ? 95f : 340f));
+                if (action == "run_smoke")
+                    Assert.That(c.Student.X, Is.GreaterThan(Teacher(c).X), "the run goes past the Teacher toward the exit");
+                Assert.That(c.Student.Y, Is.Zero);
+                Assert.That(Teacher(c).AtStart, Is.True);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(c.ActiveSetting.StartX));
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Idle));
+            }
+            Tap(c, "stay_low");
+            yield return WaitFor(() => c.Student.Pose == StudentPose.WalkLow, "handkerchief at the nose");
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_walk_low_"));
+            Assert.That(c.Student.X, Is.LessThan(Teacher(c).X));
+            yield return FeedbackShown(c);
+            Assert.That(c.Student.X, Is.EqualTo(361f));
+            Assert.That(Teacher(c).X, Is.EqualTo(402f));
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator FireNormal1_RingsTheFireBell_InsteadOfShaking()
         {
             yield return StartLevel(NormalOne);
@@ -178,6 +312,9 @@ namespace DisasterSafety.Tests
             c.finishButton.onClick.Invoke();
             Assert.That(c.completedPanel.IsVisible, Is.True);
             Assert.That(c.LastResult.Stars, Is.EqualTo(3));
+            Assert.That(c.nextButton.gameObject.activeSelf, Is.True, "Normal 2 follows Normal 1");
+            c.nextButton.onClick.Invoke();
+            yield return WaitFor(() => Level()?.Level.Key == "Fire/Normal/2", "Fire Normal 2 to open");
         }
 
         [UnityTest]

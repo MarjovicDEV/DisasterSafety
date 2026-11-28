@@ -70,6 +70,8 @@ namespace DisasterSafety.EditorTools
 
             // Fire comes last, so its cast never shows in an Earthquake shot.
             CaptureFireNormalOne(c, scenarios, Shot);
+            CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Normal, 2),
+                "fire-n2", "run_smoke", StudentKind.Girl);
         }
 
         // Fire Normal 1 (fire-n1-*): the Fire Bell ringing, the Action Bar, the Safe ending at the door,
@@ -201,6 +203,7 @@ namespace DisasterSafety.EditorTools
             var places = Array.ConvertAll(props, p => ((RectTransform)p.transform).anchoredPosition);
             var visibility = Array.ConvertAll(props, p => p.gameObject.activeSelf);
 
+            setting.ActiveFire?.layers?.ShowAt(2f);
             SetWobblers(s.Shakes);
             shot(prefix + "-actionbar", new[] { c.actionBar.panel });
             if (level.Episode == Episode.Earthquake && difficulty == Difficulty.Hard && number == 4)
@@ -225,6 +228,15 @@ namespace DisasterSafety.EditorTools
                         student.Face(true);
                         student.ShowFrame(StudentPose.Walk, 1);
                         shot("h6-table-crossing", Array.Empty<ScreenPanel>());
+                    }
+                    if (step.pose == StudentPose.WalkLow && step.kind == ActOutStepKind.Walk)
+                    {
+                        student.PlaceAt((x + step.x) * 0.5f, y);
+                        student.ShowFrame(StudentPose.WalkLow, 1);
+                        var teacher = step.grownUp;
+                        teacher.PlaceAt((teacher.startX + step.grownUpDestination.x) * 0.5f, 0f);
+                        teacher.Play(GrownUpPose.Walk);
+                        shot(prefix + "-walk-low", Array.Empty<ScreenPanel>());
                     }
                     if (step.Moves)
                     {
@@ -341,6 +353,8 @@ namespace DisasterSafety.EditorTools
             Outcome("-stop", setting.ActOutFor(stopKey), false);
             if (s.SafeChoice.action == "call_adult")
                 Outcome("-wait-stop", setting.ActOutFor("wait_for_mom"), false);
+            if (s.SafeChoice.action == "stay_low")
+                Outcome("-door-stop", setting.ActOutFor("hide_cr"), false);
             if (s.SafeChoice.action == "line_up")
             {
                 Outcome("-desk-stop", setting.ActOutFor("desk"), false);
