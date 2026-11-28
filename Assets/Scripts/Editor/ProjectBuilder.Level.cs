@@ -209,7 +209,25 @@ namespace DisasterSafety.EditorTools
             setting.shaker.shakeSeconds = 2.5f;
             setting.shaker.wobblers = new SpriteAnimator[0];
 
+            var cast = Stretch(Rect("Fire Normal 2 Cast", shaking));
+            ArtImage(cast, "Comfort Room Door", S("Level/v2/corridor_cr_door"), 22, 114);
+            var fire = cast.gameObject.AddComponent<FireEffect>();
+            fire.layers = BuildFireLayers(cast);
+            var teacher = BuildTeacher(cast, 255f);
+            teacher.startPose = GrownUpPose.Idle;
+            cast.gameObject.SetActive(false);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Fire/Normal/2", x = 214f, cast = cast.gameObject, smoke = true,
+                    fire = fire, grownUps = new[] { teacher },
+                },
+            };
+
             setting.student = BuildStudent(shaking, withBubble: true);
+            setting.student.boy.walkLow = Frames("Student/boy_walk_low", 4);
+            setting.student.girl.walkLow = Frames("Student/girl_walk_low", 4);
             setting.startX = 214f;
             setting.actOuts = new[]
             {
@@ -226,10 +244,43 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.Calm(),
                     },
                 },
+                new ActOut { key = "hide_cr", stopAfter = 0, steps = new[] { ActOutStep.Walk(95f) } },
+                // The Unsafe Choice: run upright past the Teacher toward the exit, and stop on the floor before the stairs.
+                new ActOut { key = "run_smoke", stopAfter = 0, steps = new[] { ActOutStep.Run(340f) } },
+                new ActOut
+                {
+                    key = "stay_low", placeReaction = true, reactionPosition = new Vector2(-96f, 8f),
+                    steps = new[]
+                    {
+                        ActOutStep.WalkWith(teacher, 361f, 0f, new Vector2(402f, 0f), StudentPose.WalkLow),
+                        ActOutStep.Calm(),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
                 // The Unsafe Choice: run toward the stairs while it shakes, and stop at the top step (x 404).
                 new ActOut { key = "stairs", stopAfter = 0, steps = new[] { ActOutStep.Run(394f) } },
             };
             return setting;
+        }
+
+        static FireLayers BuildFireLayers(RectTransform cast)
+        {
+            var root = Stretch(Rect("Fire Layers", cast));
+            var layers = root.gameObject.AddComponent<FireLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.bandFrames = Frames("Level/v2/smoke_band", 3);
+            layers.driftFrames = Frames("Level/v2/smoke_drift", 24);
+            layers.flameFrames = Frames("Level/v2/flames_small", 4);
+            layers.band = ArtImage(root, "Upper Smoke", layers.bandFrames[0], 0, -20).GetComponent<Image>();
+            layers.bandRepeat = ArtImage(root, "Upper Smoke Repeat", layers.bandFrames[0], 480, -20).GetComponent<Image>();
+            layers.band.color = layers.bandRepeat.color = new Color(1f, 1f, 1f, 0.35f);
+            layers.smoke = ArtImage(root, "Drifting Smoke", layers.driftFrames[0], 0, 0).GetComponent<Image>();
+            layers.repeat = ArtImage(root, "Smoke Repeat", layers.driftFrames[0], 480, 0).GetComponent<Image>();
+            layers.flames = ArtImage(root, "Flames", layers.flameFrames[0], 0, 0).GetComponent<Image>();
+            layers.flames.rectTransform.pivot = new Vector2(0.5f, 0f);
+            return layers;
         }
 
         static LevelSetting BuildClassroomAfterV2(RectTransform world)
