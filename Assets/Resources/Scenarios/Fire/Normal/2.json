@@ -1,0 +1,38 @@
+{
+    "level": "Fire/Normal/2",
+    "phase": "during",
+    "setting": "corridor",
+    "goal": { "text": "Follow your teacher out of the smoky hallway.", "sources": ["FI-17", "FI-42", "FI-44"] },
+    "intro": { "text": "Smoke is rising in the hallway. Which way will you go?", "sources": ["FI-17"] },
+    "hint": { "text": "Look below the smoke. Where is your teacher going?", "sources": ["FI-17", "FI-42"] },
+    "lesson": { "text": "Stay low under smoke. Walk out with your teacher.", "sources": ["FI-17", "FI-18", "FI-42", "FI-44"] },
+    "choices": [
+        {
+            "id": "run_smoke",
+            "label": "Run through the smoke",
+            "icon": "icon_fire_run_smoke",
+            "action": "run_smoke",
+            "safe": false,
+            "feedback": "Smoke rises. Stay low where the air is clearer.",
+            "sources": ["FI-17", "FI-18", "FI-44"]
+        },
+        {
+            "id": "stay_low",
+            "label": "Stay low and follow the Teacher",
+            "icon": "icon_fire_stay_low",
+            "action": "stay_low",
+            "safe": true,
+            "feedback": "Hold your handkerchief over your nose. Stay low and follow your teacher out.",
+            "sources": ["FI-17", "FI-18", "FI-20", "FI-42", "FI-44"]
+        },
+        {
+            "id": "hide_cr",
+            "label": "Hide in the comfort room",
+            "icon": "icon_fire_hide_cr",
+            "action": "hide_cr",
+            "safe": false,
+            "feedback": "Hiding keeps you inside. Follow your teacher to the exit.",
+            "sources": ["FI-71", "FI-42", "FI-44"]
+        }
+    ]
+}

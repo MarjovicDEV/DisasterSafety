@@ -128,6 +128,7 @@ namespace DisasterSafety.Tests
 
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
         [TestCase("Normal/1", "classroom", "during", "desk line_up bag", "line_up")]
+        [TestCase("Normal/2", "corridor", "during", "run_smoke stay_low hide_cr", "stay_low")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -200,7 +201,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.UsesActions, Is.True);
             Assert.That(s.setting, Is.EqualTo(ScenarioSettings.Corridor));
             Assert.That(ScenarioSettings.ActionSpots(ScenarioSettings.Corridor),
-                Is.EquivalentTo(new[] { "cover", "stairs" }));
+                Is.EquivalentTo(new[] { "cover", "stairs", "stay_low", "run_smoke", "hide_cr" }));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(new[] { "cover", "stairs" }));
             Assert.That(s.choices.Select(c => c.icon),
                 Is.EqualTo(new[] { "icon_cover", "icon_stairs" }));
