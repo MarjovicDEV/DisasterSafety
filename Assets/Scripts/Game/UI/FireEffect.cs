@@ -16,11 +16,15 @@ namespace DisasterSafety.Game.UI
         [Tooltip("How long the bell rings loudly, with the music ducked, before the Action Bar slides up.")]
         public float alarmSeconds = 2.5f;
 
+        public FireLayers layers;
+
         public bool IsRinging { get; private set; }
 
         /// <summary>Starts the Fire effect. The bell is ringing when this returns.</summary>
         public IEnumerator Begin()
         {
+            if (layers != null && layers.HasLayers)
+                yield return new WaitUntil(() => layers.opacity.alpha >= 1f);
             Ring();
             AudioManager.DuckMusic(alarmSeconds);
             yield break;

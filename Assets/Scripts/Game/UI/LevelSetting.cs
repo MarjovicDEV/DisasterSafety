@@ -18,6 +18,9 @@ namespace DisasterSafety.Game.UI
         public GrownUpActor[] grownUps = Array.Empty<GrownUpActor>();
         [Tooltip("The Fire effect a Fire \"during\" Level starts instead of a shake. Lives in the cast.")]
         public FireEffect fire;
+        public bool smoke;
+        [Tooltip("Named point at the base of the Flames, or empty for a Level without Flames.")]
+        public RectTransform flamesAt;
     }
 
     /// <summary>Scene art and layout for one Scenario Setting.</summary>
@@ -64,6 +67,7 @@ namespace DisasterSafety.Game.UI
             foreach (var start in levelStarts)
                 if (start.cast != null) start.cast.SetActive(start == selectedStart);
 
+            ActiveFire?.layers?.Select(selectedStart.smoke, selectedStart.flamesAt);
             student.SetKind(kind);
             student.PlaceAt(StartX, startY);
             student.Face(false);
