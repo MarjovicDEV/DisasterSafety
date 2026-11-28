@@ -21,6 +21,9 @@ namespace DisasterSafety.Game.UI
         public bool smoke;
         [Tooltip("Named point at the base of the Flames, or empty for a Level without Flames.")]
         public RectTransform flamesAt;
+        [Tooltip("Classmates that share the Student's art. Only the one of the other kind shows, so no classmate looks like the Student.")]
+        public GameObject classmateBoy;
+        public GameObject classmateGirl;
     }
 
     /// <summary>Scene art and layout for one Scenario Setting.</summary>
@@ -69,6 +72,8 @@ namespace DisasterSafety.Game.UI
 
             ActiveFire?.layers?.Select(selectedStart.smoke, selectedStart.flamesAt);
             student.SetKind(kind);
+            if (selectedStart?.classmateBoy != null) selectedStart.classmateBoy.SetActive(student.Kind == StudentKind.Girl);
+            if (selectedStart?.classmateGirl != null) selectedStart.classmateGirl.SetActive(student.Kind == StudentKind.Boy);
             student.PlaceAt(StartX, startY);
             student.Face(false);
             student.Play(StartPose);
