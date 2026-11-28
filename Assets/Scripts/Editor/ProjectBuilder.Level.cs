@@ -51,7 +51,7 @@ namespace DisasterSafety.EditorTools
             c.settings = new[]
             {
                 BuildClassroomV2(world), BuildCorridorV2(world), BuildClassroomAfterV2(world),
-                BuildBedroomV2(world), BuildHomeV2(world), BuildSchoolyardV2(world), BuildBeachV2(world),
+                BuildBedroomV2(world), BuildHomeV2(world), BuildHomeNightV2(world), BuildSchoolyardV2(world), BuildBeachV2(world),
                 BuildMallAV2(world), BuildMallBV2(world), BuildHomeAfterV2(world), BuildEvacuationAreaV2(world),
             };
             for (var i = 1; i < c.settings.Length; i++)
@@ -458,6 +458,10 @@ namespace DisasterSafety.EditorTools
                     384, 14, 6.25f, onlyWhileShaking: true),
             };
 
+            var fireHome = Stretch(Rect("Fire Easy 1 Cast", shaking));
+            var fireMom = BuildMom(fireHome, 156f);
+            var lighter = BuildHomeProp(fireHome, "lighter", 196, 229, 6, 4);
+            fireHome.gameObject.SetActive(false);
             var packing = Stretch(Rect("Normal 2 Cast", shaking));
             var mom = BuildMom(packing, 158f);
             var openBag = BuildHomeProp(packing, "bag_open", 302, 191, 22, 23);
@@ -486,6 +490,12 @@ namespace DisasterSafety.EditorTools
             {
                 new LevelStart
                 {
+                    level = "Fire/Easy/1", x = 237f, cast = fireHome.gameObject,
+                    reactionPosition = new Vector2(144f, 44f),
+                    props = new[] { lighter }, grownUps = new[] { fireMom },
+                },
+                new LevelStart
+                {
                     level = "Earthquake/Normal/2", x = 281f, cast = packing.gameObject,
                     reactionPosition = raisedReaction,
                     props = new[] { openBag, closedBag, toy, water, can, flashlight, whistle, snack },
@@ -501,6 +511,23 @@ namespace DisasterSafety.EditorTools
             };
             setting.actOuts = new[]
             {
+                new ActOut
+                {
+                    key = "tell_mom",
+                    steps = new[]
+                    {
+                        // Walk around the lighter on the foreground side and report it from clear floor.
+                        ActOutStep.Walk(228f, -16f), ActOutStep.Walk(177f, -16f),
+                        ActOutStep.Face(true), ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ActOutLighter, 1.4f),
+                        ActOutStep.GrownUpPoseStep(fireMom, GrownUpPose.Happy),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                new ActOut
+                {
+                    key = "light_it", steps = new[] { ActOutStep.Walk(219f), ActOutStep.Face(true) },
+                },
                 new ActOut
                 {
                     key = "hidden", stopAfter = 5, stopPose = StudentPose.Crouch,
@@ -658,6 +685,69 @@ namespace DisasterSafety.EditorTools
             mom.body = Img(Stretch(Rect("Body", r)), mom.frames.idle[0], Color.white);
             mom.PlaceAtStart();
             return mom;
+        }
+
+        static LevelSetting BuildHomeNightV2(RectTransform world)
+        {
+            var group = Stretch(Rect("Home Night V2", world));
+            var setting = group.gameObject.AddComponent<LevelSetting>();
+            setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.HomeNight);
+            setting.artAnchorY = 0f;
+            ArtImage(group, "Living Room at Night", S("Level/v2/bg_home_night"), 0, 0);
+            BuildLevelAnimation(group, "Curtain", Frames("Level/v2/home_night_curtain", 2),
+                292, 65, 1f / 0.42f, onlyWhileShaking: false);
+            ArtImage(group, "Plate", S("Level/v2/home_night_plate"), 193, 180);
+            var mom = BuildMom(group, 243f);
+            mom.startY = 4f;
+            mom.frames.reach = new[] { S("GrownUp/mom_reach_0") };
+            mom.frames.offerFlashlight = new[] { S("GrownUp/mom_reach_1") };
+
+            var loop = BuildLevelAnimation(group, "Candle", Frames("Level/v2/home_night_candle", 2),
+                289, 166, 1f / 0.24f, onlyWhileShaking: false);
+            var candle = loop.gameObject.AddComponent<LevelProp>();
+            candle.image = loop.GetComponent<Image>();
+            candle.key = "candle";
+            candle.holdOffset = new Vector2(30f, 28f) * Px;
+
+            setting.student = BuildStudent(group, withBubble: true);
+            setting.student.boy.flashlight = Frames("Student/boy_flashlight", 2);
+            setting.student.girl.flashlight = Frames("Student/girl_flashlight", 2);
+            ((RectTransform)setting.student.bubble.transform).sizeDelta = new Vector2(520f, 126f);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Fire/Easy/2", x = 147f, grownUps = new[] { mom }, props = new[] { candle },
+                    reactionPosition = new Vector2(-300f, 32f),
+                },
+            };
+            setting.actOuts = new[]
+            {
+                new ActOut
+                {
+                    key = "tell_mom",
+                    steps = new[]
+                    {
+                        ActOutStep.Pose(StudentPose.Call), ActOutStep.Say(UIStrings.ActOutCandle, 2f),
+                        ActOutStep.GrownUpWalk(mom, 277f, 24f),
+                        ActOutStep.GrownUpPoseStep(mom, GrownUpPose.Reach, 0.35f),
+                        ActOutStep.GrownUpPickUp(mom, candle.gameObject),
+                        ActOutStep.GrownUpCarry(mom, 187f, 20f),
+                        ActOutStep.PropPlace(candle.gameObject, PropPlace(199, 170, 12)),
+                        ActOutStep.GrownUpWalk(mom, 178f, -5f),
+                        ActOutStep.GrownUpTurn(mom, left: true),
+                        ActOutStep.Walk(151f, 3f), ActOutStep.Pose(StudentPose.Reach),
+                        ActOutStep.GrownUpPoseStep(mom, GrownUpPose.OfferFlashlight, 0.65f),
+                        ActOutStep.GrownUpPoseStep(mom, GrownUpPose.Idle),
+                        ActOutStep.Pose(StudentPose.Flashlight),
+                    },
+                },
+                new ActOut
+                {
+                    key = "play_candle", steps = new[] { ActOutStep.Walk(216f) },
+                },
+            };
+            return setting;
         }
 
         static LevelSetting BuildSchoolyardV2(RectTransform world)
