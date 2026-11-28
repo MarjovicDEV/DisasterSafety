@@ -687,11 +687,26 @@ namespace DisasterSafety.EditorTools
             var recess = Stretch(Rect("Normal 4 Cast", shaking));
             var drill = Stretch(Rect("Hard 2 Cast", shaking));
             var teacher = BuildTeacher(drill, 217f);
+            var headcount = Stretch(Rect("Fire Normal 3 Cast", shaking));
+            ArtImage(headcount, "School Gate", S("Background/gate_0"), 416, 176, 0.5f);
+            // One classmate between the Teacher and the line spot, of the other kind than the Student.
+            var classmateBoy = ArtImage(headcount, "Classmate Boy", S("Student/boy_idle_0"), 102, 180);
+            var classmateGirl = ArtImage(headcount, "Classmate Girl", S("Student/girl_idle_0"), 102, 180);
+            var countingTeacher = BuildTeacher(headcount, 50f);
+            countingTeacher.startPose = GrownUpPose.Idle;
+            countingTeacher.frames.count = Frames("GrownUp/teacher_count", 2);
+            headcount.gameObject.SetActive(false);
             setting.student = BuildStudent(shaking, withBubble: true);
             // Keep Reactions clear of the sign and Teacher, including at the post end of the yard.
             ((RectTransform)setting.student.bubble.transform).sizeDelta = new Vector2(268f, 104f);
             setting.levelStarts = new[]
             {
+                new LevelStart
+                {
+                    level = "Fire/Normal/3", x = 270f, cast = headcount.gameObject,
+                    grownUps = new[] { countingTeacher }, reactionPosition = new Vector2(96f, 8f),
+                    classmateBoy = classmateBoy.gameObject, classmateGirl = classmateGirl.gameObject,
+                },
                 new LevelStart
                 {
                     level = "Earthquake/Normal/4", x = 190f, cast = recess.gameObject,
@@ -714,6 +729,27 @@ namespace DisasterSafety.EditorTools
             };
             setting.actOuts = new[]
             {
+                new ActOut
+                {
+                    key = "stay_class",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(152f),
+                        ActOutStep.GrownUpPoseStep(countingTeacher, GrownUpPose.Count, 1.4f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                new ActOut
+                {
+                    key = "go_home", stopAfter = 1, placeReaction = true,
+                    reactionPosition = new Vector2(-80f, 8f),
+                    steps = new[] { ActOutStep.Walk(305f, -12f), ActOutStep.Walk(396f, -12f) },
+                },
+                new ActOut
+                {
+                    // Stop on the path in front of the steps, before the building door.
+                    key = "back_bag", stopAfter = 0, steps = new[] { ActOutStep.Walk(217f, -18f) },
+                },
                 new ActOut
                 {
                     key = "tree", stopAfter = 1,
