@@ -135,12 +135,24 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("home_night"), Is.False);
         }
 
+        [Test]
+        public void Kitchen_IsAKnownSettingWithFiveSpotsAndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("kitchen"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("kitchen"), Is.EqualTo("kitchen_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("kitchen"),
+                Is.EquivalentTo(new[] { "call_mom", "move_pot", "shout_out", "water", "carry_pan" }));
+            Assert.That(ScenarioSettings.CanShake("kitchen"), Is.False);
+        }
+
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
         [TestCase("Easy/1", "home", "before", "tell_mom light_it", "tell_mom")]
         [TestCase("Easy/2", "home_night", "before", "tell_mom play_candle", "tell_mom")]
+        [TestCase("Easy/3", "kitchen", "before", "call_mom move_pot", "call_mom")]
         [TestCase("Normal/1", "classroom", "during", "desk line_up bag", "line_up")]
         [TestCase("Normal/2", "corridor", "during", "run_smoke stay_low hide_cr", "stay_low")]
         [TestCase("Normal/3", "schoolyard", "after", "stay_class go_home back_bag", "stay_class")]
+        [TestCase("Normal/4", "kitchen", "during", "water shout_out carry_pan", "shout_out")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -155,6 +167,12 @@ namespace DisasterSafety.Tests
         [TestCase("Easy/1", "light_it", "Try to light it", "icon_fire_lighter", "light_it", "FI-57 FI-59")]
         [TestCase("Easy/2", "tell_mom", "Tell Mom to move it", "icon_fire_tell_mom", "tell_mom", "FI-60 FI-61 FI-62")]
         [TestCase("Easy/2", "play_candle", "Play with the candle", "icon_fire_candle", "play_candle", "FI-58 FI-60")]
+        [TestCase("Easy/3", "call_mom", "Call Mom", "icon_fire_call_mom", "call_mom", "FI-49 FI-50")]
+        [TestCase("Easy/3", "move_pot", "Move the pot yourself", "icon_fire_move_pot", "move_pot", "FI-49")]
+        [TestCase("Normal/4", "water", "Throw water on it", "icon_fire_water", "water", "FI-51")]
+        [TestCase("Normal/4", "shout_out", "Shout \"Fire!\" and go out with Mom", "icon_fire_shout", "shout_out",
+            "FI-12 FI-23 FI-51 FI-52")]
+        [TestCase("Normal/4", "carry_pan", "Carry the pan outside", "icon_fire_carry_pan", "carry_pan", "FI-51 FI-52")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
@@ -892,8 +910,9 @@ namespace DisasterSafety.Tests
         [Test]
         public void EveryCharacter_IsInThePixelFont()
         {
-            var glyphs = new HashSet<char>(Regex.Matches(File.ReadAllText(FontScript), "def\\(\"(.)\"")
-                .Cast<Match>().Select(m => m.Groups[1].Value[0]));
+            // A Lua-escaped glyph such as def("\"", ...) is the character after the backslash.
+            var glyphs = new HashSet<char>(Regex.Matches(File.ReadAllText(FontScript), "def\\(\"(\\\\.|[^\"\\\\])\"")
+                .Cast<Match>().Select(m => m.Groups[1].Value[m.Groups[1].Value.Length - 1]));
             foreach (var path in Files())
             foreach (var text in AllText(Load(path)).Where(t => t != null))
             foreach (var ch in text)

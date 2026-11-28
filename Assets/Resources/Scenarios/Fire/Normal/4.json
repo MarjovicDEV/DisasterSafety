@@ -1,0 +1,38 @@
+{
+    "level": "Fire/Normal/4",
+    "phase": "during",
+    "setting": "kitchen",
+    "goal": {"text": "Warn everyone and get out of the kitchen.", "sources": ["FI-12", "FI-52"]},
+    "intro": {"text": "The oil in Mom's pan is on fire. What will you do?", "sources": ["FI-51"]},
+    "hint": {"text": "What should everyone hear? Where should you go?", "sources": ["FI-12", "FI-52"]},
+    "lesson": {"text": "Shout \"Fire!\" and get out. Never put water on an oil fire.", "sources": ["FI-12", "FI-51", "FI-52"]},
+    "choices": [
+        {
+            "id": "water",
+            "label": "Throw water on it",
+            "icon": "icon_fire_water",
+            "action": "water",
+            "safe": false,
+            "feedback": "Never throw water on an oil fire. A grown-up slides a lid over the pan.",
+            "sources": ["FI-51"]
+        },
+        {
+            "id": "shout_out",
+            "label": "Shout \"Fire!\" and go out with Mom",
+            "icon": "icon_fire_shout",
+            "action": "shout_out",
+            "safe": true,
+            "feedback": "You warned Mom and went out. Mom put the lid on the pan and turned off the stove. Close the door behind you.",
+            "sources": ["FI-12", "FI-23", "FI-51", "FI-52"]
+        },
+        {
+            "id": "carry_pan",
+            "label": "Carry the pan outside",
+            "icon": "icon_fire_carry_pan",
+            "action": "carry_pan",
+            "safe": false,
+            "feedback": "Do not move a burning pan. Leave it to a grown-up and get out.",
+            "sources": ["FI-51", "FI-52"]
+        }
+    ]
+}

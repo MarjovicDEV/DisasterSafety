@@ -1,0 +1,29 @@
+{
+    "level": "Fire/Easy/3",
+    "phase": "before",
+    "setting": "kitchen",
+    "goal": {"text": "Get help when the pot boils over.", "sources": ["FI-49", "FI-50"]},
+    "intro": {"text": "The pot is boiling over on the stove. Mom is outside. What will you do?", "sources": ["FI-50"]},
+    "hint": {"text": "Who should be near a hot stove?", "sources": ["FI-49"]},
+    "lesson": {"text": "Stay away from a hot stove. Call a grown-up to watch the cooking.", "sources": ["FI-49", "FI-50"]},
+    "choices": [
+        {
+            "id": "call_mom",
+            "label": "Call Mom",
+            "icon": "icon_fire_call_mom",
+            "action": "call_mom",
+            "safe": true,
+            "feedback": "You stayed away from the stove and called Mom. Only grown-ups should handle a hot pot.",
+            "sources": ["FI-49", "FI-50"]
+        },
+        {
+            "id": "move_pot",
+            "label": "Move the pot yourself",
+            "icon": "icon_fire_move_pot",
+            "action": "move_pot",
+            "safe": false,
+            "feedback": "A hot pot can burn you. Stay away from the stove and call a grown-up.",
+            "sources": ["FI-49"]
+        }
+    ]
+}
