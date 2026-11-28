@@ -35,7 +35,8 @@ namespace DisasterSafety.Game.UI
         /// <summary>Holding a phone in both hands (front view).</summary>
         Phone,
         /// <summary>Sitting cross-legged (front view).</summary>
-        Sit
+        Sit,
+        WalkLow
     }
 
     /// <summary>The pose frames of one Student (boy or girl).</summary>
@@ -59,6 +60,7 @@ namespace DisasterSafety.Game.UI
         public Sprite[] pack;
         public Sprite[] phone;
         public Sprite[] sit;
+        public Sprite[] walkLow;
         public Sprite portrait;
 
         public Sprite[] For(StudentPose pose)
@@ -67,6 +69,7 @@ namespace DisasterSafety.Game.UI
             {
                 case StudentPose.Surprised: return surprised;
                 case StudentPose.Walk: return walk;
+                case StudentPose.WalkLow: return walkLow;
                 case StudentPose.Duck: return duck;
                 case StudentPose.Wait: return wait;
                 case StudentPose.Happy: return happy;
@@ -97,7 +100,7 @@ namespace DisasterSafety.Game.UI
         public const float CrouchSpeed = 30f;
 
         // Frame durations in seconds, in StudentPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.16f, 0.14f, 0.3f, 0.45f, 0.26f, 0.18f, 0.3f, 0.14f, 0.3f, 0.3f, 0.26f, 0.3f, 0.3f, 0.3f, 0.35f, 0.5f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.16f, 0.14f, 0.3f, 0.45f, 0.26f, 0.18f, 0.3f, 0.14f, 0.3f, 0.3f, 0.26f, 0.3f, 0.3f, 0.3f, 0.35f, 0.5f, 0.16f };
 
         public StudentFrames boy;
         public StudentFrames girl;
@@ -143,8 +146,8 @@ namespace DisasterSafety.Game.UI
         /// Turns, walks to the point at the speed (WalkSpeed, FastWalkSpeed or RunSpeed; a changing height is
         /// a slope or stairs), then stands idle facing the front. Faster speeds play the walk frames faster.
         /// </summary>
-        public IEnumerator WalkTo(float artX, float artY, float speed) =>
-            Move(artX, artY, speed, () => { Play(StudentPose.Walk); frameRate = speed / WalkSpeed; }, () => Play(StudentPose.Idle));
+        public IEnumerator WalkTo(float artX, float artY, float speed, StudentPose stride = StudentPose.Walk) =>
+            Move(artX, artY, speed, () => { Play(stride); frameRate = speed / WalkSpeed; }, () => Play(StudentPose.Idle));
 
         /// <summary>
         /// Where a held prop goes: the body, which mirrors when the Student turns, so the prop stays in

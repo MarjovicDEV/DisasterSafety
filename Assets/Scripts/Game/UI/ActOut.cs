@@ -92,8 +92,8 @@ namespace DisasterSafety.Game.UI
                              || kind == ActOutStepKind.Carry || kind == ActOutStepKind.CarryTo;
 
         public static ActOutStep Walk(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.Walk, x = x, y = y };
-        public static ActOutStep WalkWith(GrownUpActor who, float x, float y, Vector2 destination) =>
-            new ActOutStep { kind = ActOutStepKind.Walk, x = x, y = y, grownUp = who, grownUpDestination = destination };
+        public static ActOutStep WalkWith(GrownUpActor who, float x, float y, Vector2 destination, StudentPose stride = StudentPose.Walk) =>
+            new ActOutStep { kind = ActOutStepKind.Walk, x = x, y = y, pose = stride, grownUp = who, grownUpDestination = destination };
         public static ActOutStep FastWalk(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.FastWalk, x = x, y = y };
         public static ActOutStep Run(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.Run, x = x, y = y };
         public static ActOutStep Crouch(float x, float lookSeconds = 0f) =>

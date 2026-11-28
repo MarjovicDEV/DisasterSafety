@@ -330,7 +330,8 @@ namespace DisasterSafety.Game.UI
                     if (step.kind == ActOutStepKind.CarryTo)
                         yield return student.CarryTo(step.x, step.y);
                     else
-                        yield return student.WalkTo(step.x, step.y, PoseActor.WalkSpeed);
+                        yield return student.WalkTo(step.x, step.y, PoseActor.WalkSpeed,
+                            step.pose == StudentPose.WalkLow ? StudentPose.WalkLow : StudentPose.Walk);
                     if (grownUpWalk != null) yield return grownUpWalk;
                     break;
                 case ActOutStepKind.FastWalk:
