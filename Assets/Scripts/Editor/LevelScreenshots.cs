@@ -74,6 +74,10 @@ namespace DisasterSafety.EditorTools
                 "fire-n2", "run_smoke", StudentKind.Girl);
             CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Normal, 3),
                 "fire-n3", "go_home", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Easy, 1),
+                "fire-e1", "light_it", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Easy, 2),
+                "fire-e2", "play_candle", StudentKind.Girl);
         }
 
         // Fire Normal 1 (fire-n1-*): the Fire Bell ringing, the Action Bar, the Safe ending at the door,
@@ -117,7 +121,7 @@ namespace DisasterSafety.EditorTools
         static void CaptureHardCompletions(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
         {
             LevelId Hard(int n) => new LevelId(Episode.Earthquake, Difficulty.Hard, n);
-            void Finish(ProgressState progress, int number, string name)
+            void Finish(ProgressState progress, int number, string name, PlayableLevels entryContent = null)
             {
                 var id = Hard(number);
                 var scenario = StartStudentLevel(c, scenarios, id, StudentKind.Boy);
@@ -128,7 +132,9 @@ namespace DisasterSafety.EditorTools
                 {
                     var fire = UIStrings.EpisodeName(Episode.Fire);
                     c.openedText.text = UIStrings.Opened(fire);
-                    line = LevelController.OpenedLine(fire, Episode.Fire, Difficulty.Easy, scenarios.Playable);
+                    // The existing Earthquake capture exercises the upcoming-Episode message.
+                    // The Fire Easy capture uses the installed content to exercise its playable counterpart.
+                    line = LevelController.OpenedLine(fire, Episode.Fire, Difficulty.Easy, entryContent ?? PlayableLevels.None);
                 }
                 c.openedRibbon.SetActive(openedFire);
                 c.SetCompletionNavigation(id, result.OffersNextEpisode, progress, scenarios.Playable);
@@ -146,6 +152,9 @@ namespace DisasterSafety.EditorTools
             progress = ProgressState.NewGame();
             for (var n = 1; n <= 6; n++) LevelCompletion.Record(progress, Hard(n), 3);
             Finish(progress, 7, "58-level-completed-fire-open");
+            var fireEntry = ProgressState.NewGame();
+            for (var n = 1; n <= 6; n++) LevelCompletion.Record(fireEntry, Hard(n), 3);
+            Finish(fireEntry, 7, "fire-e1-episode-open", scenarios.Playable);
             c.nextEpisodeButton.gameObject.SetActive(false);
 
             // Normal 5 is the last Normal Level: finishing it opens Hard and offers "Next: Hard".
@@ -263,7 +272,7 @@ namespace DisasterSafety.EditorTools
                             step.target.GetComponent<LevelProp>().Show();
                             break;
                         case ActOutStepKind.PropPickUp:
-                            step.target.GetComponent<LevelProp>().PickUp(student.Hands);
+                            step.target.GetComponent<LevelProp>().PickUp(step.PropHolder(student));
                             break;
                         case ActOutStepKind.PropPlace:
                             step.target.GetComponent<LevelProp>().Place(step.place);
@@ -273,6 +282,11 @@ namespace DisasterSafety.EditorTools
                             step.grownUp.PlaceAt(step.grownUpDestination.x, step.grownUpDestination.y);
                             step.grownUp.Face(false);
                             step.grownUp.Play(GrownUpPose.Idle);
+                            break;
+                        case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Carry:
+                            step.grownUp.PlaceAt(step.x, step.y);
+                            step.grownUp.Face(false);
+                            step.grownUp.Play(GrownUpPose.Reach);
                             break;
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Walk:
                             step.grownUp.PlaceAt(step.x, step.y);
@@ -285,6 +299,15 @@ namespace DisasterSafety.EditorTools
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Pose:
                             step.grownUp.Play(step.grownUpPose);
                             break;
+                    }
+
+                    if (step.kind == ActOutStepKind.GrownUp && step.grownUpAction == GrownUpAction.Pose &&
+                        step.grownUpPose == GrownUpPose.OfferFlashlight)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(StudentPose.Reach, 0);
+                        shot(prefix + "-handoff", Array.Empty<ScreenPanel>());
                     }
 
                     if (act.key == "call_adult" && step.kind == ActOutStepKind.Say && step.line == UIStrings.ActOutHelp)

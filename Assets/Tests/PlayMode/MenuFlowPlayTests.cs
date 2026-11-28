@@ -735,9 +735,7 @@ namespace DisasterSafety.Tests
                 {
                     c.levelSlots[0].button.onClick.Invoke();
                     yield return null;
-                    Assert.That(c.startButton.interactable, Is.False, "Fire Easy 1 is not Playable yet");
-                    Assert.That(MenuStudent().bubble.Line, Is.EqualTo(UIStrings.StudentLevelSoon),
-                        "the Student says the Level is coming soon");
+                    Assert.That(c.startButton.interactable, Is.True, "Fire Easy 1 is playable");
                 }
 
                 c.levelBack.onClick.Invoke();

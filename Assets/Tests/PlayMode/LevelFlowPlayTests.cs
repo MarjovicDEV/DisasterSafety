@@ -397,7 +397,7 @@ namespace DisasterSafety.Tests
             Assert.That(saved.IsCompleted(new LevelId(Episode.Earthquake, Difficulty.Hard, 7)), Is.True);
             Assert.That(saved.IsOpen(Episode.Fire, Difficulty.Easy), Is.True);
 
-            const string openedLine = "Fire is open! New levels are coming soon.";
+            const string openedLine = "Fire is open! Let's play!";
             yield return WaitFor(() => c.completedBubble.gameObject.activeInHierarchy && c.completedBubble.Line == openedLine,
                 "the Student to announce that Fire is open", LevelController.OpenedLineDelay + 2f);
         }
@@ -447,7 +447,9 @@ namespace DisasterSafety.Tests
             menu.difficultyCards[0].button.onClick.Invoke();
             yield return Wait(0.5f);
             menu.levelSlots[0].button.onClick.Invoke();
-            Assert.That(menu.startButton.interactable, Is.False);
+            Assert.That(menu.startButton.interactable, Is.True, "Fire Easy 1 is playable after Earthquake Hard");
+            menu.levelSlots[2].button.onClick.Invoke();
+            Assert.That(menu.startButton.interactable, Is.False, "Fire Easy 3 is still upcoming");
             Assert.That(menu.student.Bubble.Line, Is.EqualTo(UIStrings.StudentLevelSoon));
             menu.levelBack.onClick.Invoke();
             yield return Wait(0.5f);

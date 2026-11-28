@@ -101,6 +101,78 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
+        public IEnumerator FireEasy2_OpensDuringABrownoutWithoutFireEffects()
+        {
+            var id = new LevelId(Episode.Fire, Difficulty.Easy, 2);
+            Assert.That(GameServices.LoadScenarios().Playable.IsPlayable(id), Is.True, "Fire Easy 2 must be playable");
+            yield return StartLevel(id);
+            var c = Level();
+            Assert.That(c.Attempt.Scenario.setting, Is.EqualTo("home_night"));
+            Assert.That(c.Attempt.Scenario.Shakes, Is.False);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+            yield return ActionBarShown(c);
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(2));
+        }
+
+        [UnityTest]
+        public IEnumerator FireEasy1_LeavesTheLighterOnTheFloorAndReportsIt() =>
+            PlayFireHome(1, StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireEasy2_BoyReceivesFlashlight() => PlayFireHome(2, StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireEasy2_GirlReceivesFlashlight() => PlayFireHome(2, StudentKind.Girl);
+
+        IEnumerator PlayFireHome(int number, StudentKind kind)
+        {
+            var id = new LevelId(Episode.Fire, Difficulty.Easy, number);
+            yield return StartLevel(id);
+            var c = Level();
+            bool night = number == 2;
+            c.ActiveSetting.PrepareStudentStart(id.Key, kind);
+            Assert.That(c.ActiveSetting.key, Is.EqualTo(night ? "home_night_v2" : "home_v2"));
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True);
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            yield return Wait(0.65f);
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            yield return WaitFor(() => c.actionBar.IsVisible, "before Level Action Bar", 0.85f);
+            Assert.That(SmokeShown(c) || FlamesShown(c) || AudioManager.FireBellRinging, Is.False);
+            var mom = c.ActiveSetting.ActiveGrownUps;
+            Assert.That(mom, Has.Length.EqualTo(1));
+            Assert.That(mom[0].CurrentSprite.name, Does.StartWith("mom_"));
+            var prop = c.ActiveSetting.ActiveProps[0];
+            var rect = (RectTransform)prop.transform;
+            var start = rect.anchoredPosition;
+            Tap(c, night ? "play_candle" : "light_it");
+            yield return FeedbackShown(c);
+            Assert.That(c.Student.X, Is.EqualTo(night ? 216f : 219f));
+            Assert.That(rect.anchoredPosition, Is.EqualTo(start));
+            Assert.That(mom[0].AtStart, Is.True);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Assert.That(prop.AtStart, Is.True);
+            Assert.That(c.Student.X, Is.EqualTo(night ? 147f : 237f));
+            Tap(c, "tell_mom");
+            yield return WaitFor(() => c.Student.bubble.Line ==
+                (night ? "Mom, the candle is near the curtain!" : "Mom, a lighter!"), "report to Mom");
+            if (night)
+            {
+                yield return WaitFor(() => prop.transform.IsChildOf(mom[0].transform), "Mom carries the candle");
+                yield return WaitFor(() => mom[0].CurrentSprite.name == "mom_reach_1", "flashlight handoff");
+            }
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!");
+            Assert.That(rect.anchoredPosition, Is.EqualTo(night ? new Vector2(796f, 352f) : start));
+            if (night)
+                Assert.That(c.Student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ?
+                    "girl_flashlight_" : "boy_flashlight_"));
+            yield return FeedbackShown(c);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator FireNormal3_OpensAtTheSchoolyardAfterTheDrill()
         {
             var id = new LevelId(Episode.Fire, Difficulty.Normal, 3);
