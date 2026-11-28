@@ -448,9 +448,9 @@ namespace DisasterSafety.Tests
             yield return Wait(0.5f);
             menu.levelSlots[0].button.onClick.Invoke();
             Assert.That(menu.startButton.interactable, Is.True, "Fire Easy 1 is playable after Earthquake Hard");
+            // Fire 06 made Fire Easy 3 (the kitchen) playable, so every Fire Easy Level now starts.
             menu.levelSlots[2].button.onClick.Invoke();
-            Assert.That(menu.startButton.interactable, Is.False, "Fire Easy 3 is still upcoming");
-            Assert.That(menu.student.Bubble.Line, Is.EqualTo(UIStrings.StudentLevelSoon));
+            Assert.That(menu.startButton.interactable, Is.True, "Fire Easy 3 is playable after Fire 06");
             menu.levelBack.onClick.Invoke();
             yield return Wait(0.5f);
             menu.difficultyBack.onClick.Invoke();

@@ -78,6 +78,59 @@ namespace DisasterSafety.EditorTools
                 "fire-e1", "light_it", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Easy, 2),
                 "fire-e2", "play_candle", StudentKind.Girl);
+            CaptureKitchen(c, scenarios, Shot);
+        }
+
+        // Fire Easy 3 and Normal 4 in the kitchen (fire-e3-*, fire-n4-*): the Action Bar, the call to Mom,
+        // Mom's shout of "Fire!", the lid on the pan, the Safe endings and every Unsafe stop, for both Students.
+        static void CaptureKitchen(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var easy = new LevelId(Episode.Fire, Difficulty.Easy, 3);
+            CaptureSharedSettingLevel(c, scenarios, shot, easy, "fire-e3", "move_pot", StudentKind.Girl);
+            CaptureSharedSettingLevel(c, scenarios, shot, easy, "fire-e3-boy", "move_pot", StudentKind.Boy);
+            StartStudentLevel(c, scenarios, easy, StudentKind.Girl);
+            var setting = c.ActiveSetting;
+            var student = setting.student;
+            student.Face(true);
+            student.ShowFrame(StudentPose.Call, 0);
+            setting.PositionReaction();
+            student.bubble.Say(UIStrings.ActOutPot);
+            shot("fire-e3-call", Array.Empty<ScreenPanel>());
+            student.bubble.Hide();
+            student.Face(false);
+
+            var normal = new LevelId(Episode.Fire, Difficulty.Normal, 4);
+            StartStudentLevel(c, scenarios, normal, StudentKind.Boy);
+            setting = c.ActiveSetting;
+            student = setting.student;
+            var fire = setting.ActiveFire;
+            fire.layers.ShowAt(2f);
+            student.ShowFrame(StudentPose.Surprised, 0);
+            fire.shouter.bubble.Say(UIStrings.ShoutFire);
+            shot("fire-n4-shout", Array.Empty<ScreenPanel>());
+            fire.shouter.bubble.Hide();
+
+            // Mom slides the lid over the pan: the pan Flames end under it.
+            var lidStep = Array.Find(setting.ActOutFor("shout_out").steps, step => step.kind == ActOutStepKind.PropPlace);
+            var lid = lidStep.target.GetComponent<LevelProp>();
+            var flames = fire.layers.flames.GetComponent<LevelProp>();
+            var lidStart = ((RectTransform)lid.transform).anchoredPosition;
+            var cook = fire.shouter;
+            cook.PlaceAt(295f, 20f);
+            cook.Play(GrownUpPose.CoverPan);
+            lid.Place(lidStep.place);
+            flames.Hide();
+            student.ShowFrame(StudentPose.Call, 0);
+            setting.PositionReaction();
+            student.bubble.Say(UIStrings.ShoutFire);
+            shot("fire-n4-lid", Array.Empty<ScreenPanel>());
+            student.bubble.Hide();
+            lid.Place(lidStart);
+            flames.Show();
+            cook.PlaceAtStart();
+
+            CaptureSharedSettingLevel(c, scenarios, shot, normal, "fire-n4", "water", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, normal, "fire-n4-girl", "carry_pan", StudentKind.Girl);
         }
 
         // Fire Normal 1 (fire-n1-*): the Fire Bell ringing, the Action Bar, the Safe ending at the door,

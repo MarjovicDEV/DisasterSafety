@@ -242,6 +242,18 @@ namespace DisasterSafety.Tests
             yield return ReadyToChoose(c);
             Assert.That(SmokeShown(c), Is.False, "the class is outside after the drill");
             Assert.That(FlamesShown(c), Is.False);
+
+            yield return StartLevel(KitchenEasy);
+            c = Level();
+            yield return ReadyToChoose(c);
+            Assert.That(SmokeShown(c), Is.False, "Fire Easy 3 is before any fire");
+            Assert.That(FlamesShown(c), Is.False);
+
+            yield return StartLevel(KitchenNormal);
+            c = Level();
+            yield return ReadyToChoose(c);
+            Assert.That(SmokeShown(c), Is.False, "Fire Normal 4 names no Smoke");
+            Assert.That(FlamesShown(c), Is.True, "Fire Normal 4 names the pan Flames");
         }
 
         [UnityTest]
@@ -538,6 +550,234 @@ namespace DisasterSafety.Tests
             Assert.That(Teacher(c), Is.Null);
             yield return ReadyToChoose(c);
             Assert.That(AudioManager.FireBellRinging, Is.False);
+        }
+
+        // Fire Easy 3 and Normal 4 share the kitchen. The stove's left side is at x 308; the Student
+        // never goes past StoveSafeX, in any Choice.
+        static readonly LevelId KitchenEasy = new LevelId(Episode.Fire, Difficulty.Easy, 3);
+        static readonly LevelId KitchenNormal = new LevelId(Episode.Fire, Difficulty.Normal, 4);
+        const float StoveSafeX = 250f;
+        const float KitchenStartX = 176f;
+
+        static LevelProp Prop(LevelController c, string key) =>
+            Array.Find(c.ActiveSetting.ActiveProps, prop => prop != null && prop.key == key);
+
+        static GrownUpActor Mom(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveGrownUps, who => who != null && who.kind == GrownUpKind.Mom);
+
+        static FireLayers PanFlames(LevelController c) => c.ActiveSetting.ActiveFire?.layers;
+
+        // Follows the Student's x for as long as the Level runs, so a test can check the furthest step.
+        sealed class FurthestX
+        {
+            public float Value = float.MinValue;
+        }
+
+        static IEnumerator TrackFurthestX(StudentActor student, FurthestX furthest)
+        {
+            while (student != null)
+            {
+                furthest.Value = Mathf.Max(furthest.Value, student.X);
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FireEasy3_OpensInTheKitchenWithoutFireEffects()
+        {
+            Assert.That(GameServices.LoadScenarios().Playable.IsPlayable(KitchenEasy), Is.True, "Fire Easy 3 must be playable");
+            yield return StartLevel(KitchenEasy);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("kitchen_v2"));
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True, "the kitchen never shakes");
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            yield return Wait(0.65f);
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+            yield return WaitFor(() => c.actionBar.IsVisible, "Action Bar after one second", 0.85f);
+            Assert.That(SmokeShown(c) || FlamesShown(c) || AudioManager.FireBellRinging, Is.False);
+            Assert.That(c.Attempt.Scenario.choices, Has.Length.EqualTo(2));
+            Assert.That(c.Student.X, Is.EqualTo(KitchenStartX));
+            Assert.That(Mom(c), Is.Not.Null, "Mom is in the Level");
+            Assert.That(Mom(c).X, Is.LessThan(0f), "Mom starts outside the screen door");
+            Assert.That(Prop(c, "kitchen_pot"), Is.Not.Null, "the pot is on the stove");
+            Assert.That(Prop(c, "kitchen_burner"), Is.Not.Null, "the burner is lit");
+            Assert.That(Prop(c, "kitchen_burner").gameObject.activeInHierarchy, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal4_OpensWithPanFlames_AndMomShoutsFireWithoutTheBell()
+        {
+            Assert.That(GameServices.LoadScenarios().Playable.IsPlayable(KitchenNormal), Is.True, "Fire Normal 4 must be playable");
+            yield return StartLevel(KitchenNormal);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("kitchen_v2"));
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Not.Null, "Fire Normal 4 has its own Fire effect");
+            var layers = PanFlames(c);
+            Assert.That(layers, Is.Not.Null);
+            Assert.That(layers.flames.gameObject.activeInHierarchy, Is.True);
+            Assert.That(layers.smoke.gameObject.activeInHierarchy, Is.False);
+            Assert.That(layers.flames.sprite.name, Does.StartWith("flames_pan_"), "the Flames are the pan Flames");
+            var mom = Mom(c);
+            Assert.That(mom, Is.Not.Null);
+            Assert.That(mom.X, Is.EqualTo(258f), "Mom starts at the stove");
+            yield return WaitFor(() => mom.bubble != null && mom.bubble.Line == "Fire!", "Mom to shout Fire!");
+            Assert.That(AudioManager.FireBellRinging, Is.False, "a home Fire Level rings no Fire Bell");
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Surprised));
+            Assert.That(c.actionBar.IsVisible, Is.False, "the Action Bar waits for the shout");
+            yield return ReadyToChoose(c);
+            Assert.That(c.actionBar.IsVisible, Is.True);
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+            Assert.That(c.Attempt.Scenario.choices, Has.Length.EqualTo(3));
+            Assert.That(ButtonFor(c, "shout_out").label.text, Is.EqualTo("Shout \"Fire!\" and go out with Mom"));
+        }
+
+        [UnityTest]
+        public IEnumerator FireEasy3_Boy_StopsBeforeTheStove_ThenCallsMom() => PlayKitchenEasy(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireEasy3_Girl_StopsBeforeTheStove_ThenCallsMom() => PlayKitchenEasy(StudentKind.Girl);
+
+        IEnumerator PlayKitchenEasy(StudentKind kind)
+        {
+            yield return StartLevel(KitchenEasy);
+            var c = Level();
+            c.ActiveSetting.PrepareStudentStart(KitchenEasy.Key, kind);
+            yield return ReadyToChoose(c);
+            var furthest = new FurthestX();
+            c.StartCoroutine(TrackFurthestX(c.Student, furthest));
+            var mom = Mom(c);
+            var pot = Prop(c, "kitchen_pot");
+            var burner = Prop(c, "kitchen_burner");
+            Assert.That(mom != null && pot != null && burner != null, Is.True, "Mom, the pot and the burner are in the kitchen");
+
+            Tap(c, "move_pot");
+            yield return FeedbackShown(c);
+            Assert.That(c.Student.X, Is.GreaterThan(KitchenStartX).And.LessThanOrEqualTo(StoveSafeX),
+                "the Student stops before the stove");
+            Assert.That(pot.AtStart && burner.AtStart && mom.AtStart, Is.True, "nobody touches the stove");
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Assert.That(c.Student.X, Is.EqualTo(KitchenStartX));
+            Assert.That(pot.AtStart && burner.AtStart && mom.AtStart, Is.True);
+
+            Tap(c, "call_mom");
+            yield return WaitFor(() => c.Student.bubble.Line == "Mom, the pot!", "the call to Mom");
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Call));
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!", 15f);
+            Assert.That(mom.X, Is.EqualTo(295f), "Mom ends at the stove");
+            Assert.That(burner.gameObject.activeSelf, Is.False, "Mom turned the heat down");
+            Assert.That(pot.AtStart, Is.True, "the pot stays on the stove");
+            Assert.That(c.Student.X, Is.EqualTo(KitchenStartX), "the Student calls from where it stands");
+            Assert.That(furthest.Value, Is.LessThanOrEqualTo(StoveSafeX));
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ? "girl_" : "boy_"));
+            yield return FeedbackShown(c);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal4_Boy_UnsafeStopsReset_ThenGoesOutWithMom() => PlayKitchenNormal(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireNormal4_Girl_UnsafeStopsReset_ThenGoesOutWithMom() => PlayKitchenNormal(StudentKind.Girl);
+
+        IEnumerator PlayKitchenNormal(StudentKind kind)
+        {
+            yield return StartLevel(KitchenNormal);
+            var c = Level();
+            c.ActiveSetting.PrepareStudentStart(KitchenNormal.Key, kind);
+            yield return ReadyToChoose(c);
+            var furthest = new FurthestX();
+            c.StartCoroutine(TrackFurthestX(c.Student, furthest));
+            var mom = Mom(c);
+            var lid = Prop(c, "kitchen_lid");
+            var pan = Prop(c, "kitchen_pan");
+            var burner = Prop(c, "kitchen_burner");
+            var cup = Prop(c, "kitchen_cup");
+            Assert.That(lid != null && pan != null && burner != null && cup != null, Is.True,
+                "the lid, the pan, the burner and the cup are props");
+            var flames = PanFlames(c).flames;
+
+            foreach (var action in new[] { "water", "carry_pan" })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Student.X, Is.GreaterThan(80f).And.LessThanOrEqualTo(StoveSafeX),
+                    action + " stops before the stove");
+                Assert.That(c.Student.X, Is.LessThan(mom.X), action + " stops before Mom at the stove");
+                Assert.That(lid.AtStart && pan.AtStart && burner.AtStart && mom.AtStart, Is.True, action);
+                Assert.That(flames.gameObject.activeInHierarchy, Is.True, "the Flames stay in the pan");
+                if (action == "water")
+                    Assert.That(cup.transform.IsChildOf(c.Student.transform), Is.True, "the Student holds the cup");
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(KitchenStartX));
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Idle));
+                Assert.That(lid.AtStart && pan.AtStart && burner.AtStart && mom.AtStart && cup.AtStart, Is.True);
+                Assert.That(flames.gameObject.activeInHierarchy, Is.True);
+            }
+
+            Tap(c, "shout_out");
+            yield return WaitFor(() => c.Student.bubble.Line == "Fire!", "the Student to shout Fire!");
+            yield return WaitFor(() => lid.transform.IsChildOf(mom.transform), "Mom picks up the lid");
+            yield return WaitFor(() => mom.CurrentSprite.name == "mom_lid_0", "Mom covers the pan", 10f);
+            Assert.That(flames.gameObject.activeInHierarchy, Is.False, "the lid ends the Flames");
+            Assert.That(((RectTransform)lid.transform).anchoredPosition, Is.EqualTo(new Vector2(1252f, 396f)),
+                "the lid sits on the pan");
+            yield return WaitFor(() => mom.CurrentSprite.name == "mom_lid_1", "Mom turns off the stove", 10f);
+            Assert.That(burner.gameObject.activeSelf, Is.False, "the stove is off");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.X, Is.EqualTo(59f), "the Student is at the screen door");
+            Assert.That(mom.X, Is.EqualTo(41f), "Mom is at the screen door");
+            Assert.That(pan.AtStart, Is.True, "nobody moves the pan");
+            Assert.That(furthest.Value, Is.LessThanOrEqualTo(StoveSafeX));
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+            yield return FeedbackShown(c);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal4_PauseStopsThePanFlames_AndResumeRestartsThem()
+        {
+            yield return StartLevel(KitchenNormal);
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var layers = PanFlames(c);
+            Assert.That(layers, Is.Not.Null, "Fire Normal 4 has pan Flames");
+            var first = layers.flames.sprite;
+            yield return WaitFor(() => layers.flames.sprite != first, "the pan Flames to flicker");
+            c.pauseButton.onClick.Invoke();
+            var frame = layers.flames.sprite;
+            yield return Wait(0.35f);
+            Assert.That(layers.flames.sprite, Is.EqualTo(frame));
+            c.resumeButton.onClick.Invoke();
+            yield return WaitFor(() => layers.flames.sprite != frame, "Flames to resume");
+        }
+
+        [UnityTest]
+        public IEnumerator Kitchen_NoGrownUpTwinsTheStudent()
+        {
+            foreach (var level in new[] { KitchenEasy, KitchenNormal })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("kitchen_v2"), level.Key);
+                foreach (var kind in new[] { StudentKind.Boy, StudentKind.Girl })
+                {
+                    c.ActiveSetting.PrepareStudentStart(level.Key, kind);
+                    var own = kind == StudentKind.Girl ? "girl_" : "boy_";
+                    var studentBody = c.Student.body;
+                    foreach (var image in c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>())
+                    {
+                        if (image == studentBody || image.sprite == null) continue;
+                        Assert.That(image.sprite.name, Does.Not.StartWith(own), image.name + " twins the " + kind + " Student");
+                    }
+                    Assert.That(Mom(c).CurrentSprite.name, Does.StartWith("mom_"));
+                }
+            }
         }
     }
 }
