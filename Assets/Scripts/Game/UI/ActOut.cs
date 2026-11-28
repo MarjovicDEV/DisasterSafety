@@ -55,6 +55,7 @@ namespace DisasterSafety.Game.UI
         Pose,
         /// <summary>Face left or right.</summary>
         Turn,
+        Carry,
     }
 
     /// <summary>One step of an Act-out. Which fields count depends on the kind.</summary>
@@ -86,6 +87,9 @@ namespace DisasterSafety.Game.UI
         [Tooltip("GrownUp, Turn: face left (true) or right.")]
         public bool faceLeft;
 
+        public Transform PropHolder(StudentActor student) =>
+            grownUp != null ? grownUp.body.transform : student.Hands;
+
         /// <summary>True for the steps that move the Student.</summary>
         public bool Moves => kind == ActOutStepKind.Walk || kind == ActOutStepKind.FastWalk
                              || kind == ActOutStepKind.Run || kind == ActOutStepKind.Crouch
@@ -107,6 +111,10 @@ namespace DisasterSafety.Game.UI
         public static ActOutStep PropHide(GameObject prop) => new ActOutStep { kind = ActOutStepKind.PropHide, target = prop };
         public static ActOutStep PropPickUp(GameObject prop) => new ActOutStep { kind = ActOutStepKind.PropPickUp, target = prop };
         public static ActOutStep PropPlace(GameObject prop, Vector2 place) => new ActOutStep { kind = ActOutStepKind.PropPlace, target = prop, place = place };
+        public static ActOutStep GrownUpPickUp(GrownUpActor who, GameObject prop) =>
+            new ActOutStep { kind = ActOutStepKind.PropPickUp, grownUp = who, target = prop };
+        public static ActOutStep GrownUpCarry(GrownUpActor who, float x, float y) =>
+            new ActOutStep { kind = ActOutStepKind.GrownUp, grownUp = who, grownUpAction = GrownUpAction.Carry, x = x, y = y };
         public static ActOutStep GrownUpWalk(GrownUpActor who, float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.GrownUp, grownUp = who, grownUpAction = GrownUpAction.Walk, x = x, y = y };
         public static ActOutStep GrownUpPoseStep(GrownUpActor who, GrownUpPose pose, float seconds = 0f) => new ActOutStep { kind = ActOutStepKind.GrownUp, grownUp = who, grownUpAction = GrownUpAction.Pose, grownUpPose = pose, seconds = seconds };
         public static ActOutStep GrownUpTurn(GrownUpActor who, bool left) => new ActOutStep { kind = ActOutStepKind.GrownUp, grownUp = who, grownUpAction = GrownUpAction.Turn, faceLeft = left };

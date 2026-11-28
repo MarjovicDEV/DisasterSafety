@@ -306,7 +306,7 @@ namespace DisasterSafety.Game.UI
                     if (prop == null) return true;
                     if (step.kind == ActOutStepKind.PropShow) prop.Show();
                     else if (step.kind == ActOutStepKind.PropHide) prop.Hide();
-                    else if (step.kind == ActOutStepKind.PropPickUp) prop.PickUp(student.Hands);
+                    else if (step.kind == ActOutStepKind.PropPickUp) prop.PickUp(step.PropHolder(student));
                     else prop.Place(step.place);
                     return true;
                 default:
@@ -371,7 +371,8 @@ namespace DisasterSafety.Game.UI
                     yield return new WaitForSeconds(seconds);
                     break;
                 case ActOutStepKind.GrownUp:
-                    if (step.grownUpAction == GrownUpAction.Walk) yield return step.grownUp.WalkTo(step.x, step.y);
+                    if (step.grownUpAction == GrownUpAction.Carry) yield return step.grownUp.CarryTo(step.x, step.y);
+                    else if (step.grownUpAction == GrownUpAction.Walk) yield return step.grownUp.WalkTo(step.x, step.y);
                     else yield return new WaitForSeconds(step.seconds);
                     break;
                 case ActOutStepKind.PropSlide:

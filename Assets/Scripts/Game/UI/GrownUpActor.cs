@@ -28,7 +28,9 @@ namespace DisasterSafety.Game.UI
         HurtSit,
         /// <summary>Kneeling on one knee, reaching down to someone (Dad, side view).</summary>
         Kneel,
-        Count
+        Count,
+        Reach,
+        OfferFlashlight
     }
 
     /// <summary>The pose frames of one Grown-up. A pose with no frames (Dad has no idle) shows a standing frame of the walk.</summary>
@@ -43,6 +45,8 @@ namespace DisasterSafety.Game.UI
         public Sprite[] hurtSit;
         public Sprite[] kneel;
         public Sprite[] count;
+        public Sprite[] reach;
+        public Sprite[] offerFlashlight;
 
         Sprite[] standing;
 
@@ -57,6 +61,8 @@ namespace DisasterSafety.Game.UI
                 case GrownUpPose.Sit: frames = sit; break;
                 case GrownUpPose.HurtSit: frames = hurtSit; break;
                 case GrownUpPose.Kneel: frames = kneel; break;
+                case GrownUpPose.Reach: frames = reach; break;
+                case GrownUpPose.OfferFlashlight: frames = offerFlashlight; break;
                 case GrownUpPose.Count: frames = count; break;
                 default: frames = idle; break;
             }
@@ -74,7 +80,7 @@ namespace DisasterSafety.Game.UI
     public sealed class GrownUpActor : PoseActor
     {
         // Frame durations in seconds, in GrownUpPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f };
 
         public GrownUpKind kind;
         public GrownUpFrames frames;
@@ -116,6 +122,10 @@ namespace DisasterSafety.Game.UI
         /// <summary>Turns, walks to the point at WalkSpeed (a changing height is a slope), then stands idle facing the front.</summary>
         public IEnumerator WalkTo(float artX, float artY) =>
             Move(artX, artY, WalkSpeed, () => Play(GrownUpPose.Walk), () => Play(GrownUpPose.Idle));
+
+        // Keep the hand and its prop facing the table while Mom steps across to the plate.
+        public IEnumerator CarryTo(float artX, float artY) =>
+            Move(artX, artY, WalkSpeed / 2f, () => { Face(false); Play(GrownUpPose.Reach); }, null);
 
         /// <summary>Walks back to the start place and takes the start pose and facing.</summary>
         public IEnumerator ReturnToStart()
