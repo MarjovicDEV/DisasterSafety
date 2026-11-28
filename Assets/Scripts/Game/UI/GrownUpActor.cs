@@ -27,7 +27,8 @@ namespace DisasterSafety.Game.UI
         /// <summary>Sitting on the floor and holding her leg (Mom).</summary>
         HurtSit,
         /// <summary>Kneeling on one knee, reaching down to someone (Dad, side view).</summary>
-        Kneel
+        Kneel,
+        Count
     }
 
     /// <summary>The pose frames of one Grown-up. A pose with no frames (Dad has no idle) shows a standing frame of the walk.</summary>
@@ -41,6 +42,7 @@ namespace DisasterSafety.Game.UI
         public Sprite[] sit;
         public Sprite[] hurtSit;
         public Sprite[] kneel;
+        public Sprite[] count;
 
         Sprite[] standing;
 
@@ -55,6 +57,7 @@ namespace DisasterSafety.Game.UI
                 case GrownUpPose.Sit: frames = sit; break;
                 case GrownUpPose.HurtSit: frames = hurtSit; break;
                 case GrownUpPose.Kneel: frames = kneel; break;
+                case GrownUpPose.Count: frames = count; break;
                 default: frames = idle; break;
             }
             if (frames != null && frames.Length > 0) return frames;
@@ -71,7 +74,7 @@ namespace DisasterSafety.Game.UI
     public sealed class GrownUpActor : PoseActor
     {
         // Frame durations in seconds, in GrownUpPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f };
 
         public GrownUpKind kind;
         public GrownUpFrames frames;
