@@ -15,10 +15,20 @@ namespace DisasterSafety.Game.UI
 
         public void Show(ScenarioChoice choice, Sprite iconSprite)
         {
-            label.text = choice.label;
+            label.text = WrapLabel(choice);
             icon.sprite = iconSprite;
             icon.enabled = iconSprite != null;
             SetTried(false);
+        }
+
+        static string WrapLabel(ScenarioChoice choice)
+        {
+            var splitAfter = choice.labelBreakAfterWords;
+            if (splitAfter <= 0) return choice.label;
+            var words = choice.label.Split(' ');
+            if (splitAfter >= words.Length) return choice.label;
+            return string.Join(" ", words, 0, splitAfter) + "\n" +
+                string.Join(" ", words, splitAfter, words.Length - splitAfter);
         }
 
         public void SetTried(bool tried)

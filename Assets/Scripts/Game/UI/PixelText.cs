@@ -25,13 +25,17 @@ namespace DisasterSafety.Game.UI
         {
             if (string.IsNullOrEmpty(text)) return 0;
             var space = Width(font, " ");
-            var lines = 1;
-            var line = 0f;
-            foreach (var word in text.Split(' '))
+            var lines = 0;
+            foreach (var paragraph in text.Split('\n'))
             {
-                var w = Width(font, word);
-                if (line > 0f && line + space + w > maxWidth) { lines++; line = w; }
-                else line += (line > 0f ? space : 0f) + w;
+                lines++;
+                var line = 0f;
+                foreach (var word in paragraph.Split(' '))
+                {
+                    var w = Width(font, word);
+                    if (line > 0f && line + space + w > maxWidth) { lines++; line = w; }
+                    else line += (line > 0f ? space : 0f) + w;
+                }
             }
             return lines;
         }

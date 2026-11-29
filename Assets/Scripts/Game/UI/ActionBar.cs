@@ -43,7 +43,7 @@ namespace DisasterSafety.Game.UI
             if (normalFont == null) normalFont = buttons[0].label.font;
             var tooLong = false;
             for (var i = 0; i < buttons.Length && i < scenario.choices.Length; i++)
-                if (PixelText.Lines(normalFont, scenario.choices[i].label, labelWidth) > 2) tooLong = true;
+                if (PixelText.Lines(normalFont, buttons[i].label.text, labelWidth) > 2) tooLong = true;
             var font = tooLong && smallFont != null ? smallFont : normalFont;
             foreach (var button in buttons)
             {
