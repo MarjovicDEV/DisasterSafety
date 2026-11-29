@@ -1,0 +1,47 @@
+{
+    "level": "Fire/Hard/2",
+    "phase": "during",
+    "setting": "bedroom",
+    "goal": { "text": "Check the door before you open it.", "sources": ["FI-21"] },
+    "intro": { "text": "Smoke is coming in, and your door is closed. What will you do?", "sources": [] },
+    "hint": { "text": "How can you tell if there is fire behind a door?", "sources": ["FI-21"] },
+    "lesson": { "text": "Feel the door with the back of your hand. If it is hot, use your other way out.", "sources": ["FI-21", "FI-22", "FI-34"] },
+    "choices": [
+        {
+            "id": "open_door",
+            "label": "Open the door",
+            "icon": "icon_fire_open_door",
+            "action": "open_door",
+            "safe": false,
+            "feedback": "Feel the door first. A hot door means fire is on the other side.",
+            "sources": ["FI-21"]
+        },
+        {
+            "id": "feel_door",
+            "label": "Feel the door first",
+            "icon": "icon_fire_feel_door",
+            "action": "feel_door",
+            "safe": true,
+            "feedback": "The door was hot, so you used the window. Then you went to your meeting place.",
+            "sources": ["FI-21", "FI-22", "FI-34", "FI-13"]
+        },
+        {
+            "id": "hide_closet",
+            "label": "Hide in the closet",
+            "icon": "icon_fire_closet",
+            "action": "hide_closet",
+            "safe": false,
+            "feedback": "Never hide from a fire. Find your other way out.",
+            "sources": ["FI-71", "FI-34"]
+        },
+        {
+            "id": "wait_bed",
+            "label": "Wait in bed",
+            "icon": "icon_fire_wait_bed",
+            "action": "wait_bed",
+            "safe": false,
+            "feedback": "Do not wait. Get low and get out right away.",
+            "sources": ["FI-07", "FI-18"]
+        }
+    ]
+}

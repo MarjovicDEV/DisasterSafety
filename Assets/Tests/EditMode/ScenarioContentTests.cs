@@ -126,13 +126,16 @@ namespace DisasterSafety.Tests
             Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Fire/Normal/1.json")), Is.True);
         }
 
-        // Earthquake Normal 1 uses picture, low_shelf and books_top. Fire Hard 1 adds its four bedroom spots.
+        // Earthquake Normal 1 uses picture, low_shelf and books_top. Fire Hard 1, 2 and 3 add their bedroom spots.
+        // Hard 3 opens the door from beside it, so its key is open_hot_door: one key names one Act-out.
         [Test]
-        public void Bedroom_KeepsItsEarthquakeSpotsAndAddsFireHard1()
+        public void Bedroom_KeepsItsEarthquakeSpotsAndAddsFireHard1To3()
         {
             Assert.That(ScenarioSettings.ActionSpots("bedroom"), Is.EquivalentTo(new[]
             {
                 "picture", "low_shelf", "books_top", "hide_bed", "crawl_low", "run_standing", "get_toy",
+                "open_door", "feel_door", "hide_closet", "wait_bed",
+                "jump_window", "block_signal", "open_hot_door", "take_video",
             }));
             Assert.That(ScenarioSettings.CanShake("bedroom"), Is.False);
         }
@@ -166,6 +169,8 @@ namespace DisasterSafety.Tests
         [TestCase("Normal/4", "kitchen", "during", "water shout_out carry_pan", "shout_out")]
         [TestCase("Normal/5", "home", "during", "water tell_dad pull_plugs", "tell_dad")]
         [TestCase("Hard/1", "bedroom", "during", "hide_bed crawl_low run_standing get_toy", "crawl_low")]
+        [TestCase("Hard/2", "bedroom", "during", "open_door feel_door hide_closet wait_bed", "feel_door")]
+        [TestCase("Hard/3", "bedroom", "during", "jump_window block_signal open_hot_door take_video", "block_signal")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -193,6 +198,15 @@ namespace DisasterSafety.Tests
         [TestCase("Hard/1", "crawl_low", "Crawl low and get out", "icon_fire_crawl", "crawl_low", "FI-17 FI-18 FI-08")]
         [TestCase("Hard/1", "run_standing", "Run standing up", "icon_fire_run_standing", "run_standing", "FI-17 FI-18")]
         [TestCase("Hard/1", "get_toy", "Get your toy", "icon_fire_toy", "get_toy", "FI-09 FI-08")]
+        [TestCase("Hard/2", "open_door", "Open the door", "icon_fire_open_door", "open_door", "FI-21")]
+        [TestCase("Hard/2", "feel_door", "Feel the door first", "icon_fire_feel_door", "feel_door", "FI-21 FI-22 FI-34 FI-13")]
+        [TestCase("Hard/2", "hide_closet", "Hide in the closet", "icon_fire_closet", "hide_closet", "FI-71 FI-34")]
+        [TestCase("Hard/2", "wait_bed", "Wait in bed", "icon_fire_wait_bed", "wait_bed", "FI-07 FI-18")]
+        [TestCase("Hard/3", "jump_window", "Jump from the window", "icon_fire_jump", "jump_window", "FI-75 FI-24")]
+        [TestCase("Hard/3", "block_signal", "Block the gap and signal at the window", "icon_fire_signal", "block_signal",
+            "FI-24 FI-77")]
+        [TestCase("Hard/3", "open_hot_door", "Open the door", "icon_fire_open_door", "open_hot_door", "FI-21")]
+        [TestCase("Hard/3", "take_video", "Take a video", "icon_fire_video", "take_video", "FI-75 FI-24")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
@@ -310,7 +324,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.phase, Is.EqualTo(ScenarioPhases.Before));
             Assert.That(s.setting, Is.EqualTo(ScenarioSettings.Bedroom));
             Assert.That(ScenarioSettings.CanShake(s.setting), Is.False);
-            // Fire Hard 1 shares the bedroom and adds its own spots (Bedroom_KeepsItsEarthquakeSpotsAndAddsFireHard1).
+            // Fire Hard 1 to 3 share the bedroom and add their own spots (Bedroom_KeepsItsEarthquakeSpotsAndAddsFireHard1To3).
             Assert.That(ScenarioSettings.ActionSpots(s.setting),
                 Is.SupersetOf(new[] { "picture", "low_shelf", "books_top" }));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(new[] { "picture", "low_shelf", "books_top" }));

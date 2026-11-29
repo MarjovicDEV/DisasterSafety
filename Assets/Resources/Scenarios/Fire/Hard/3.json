@@ -1,0 +1,47 @@
+{
+    "level": "Fire/Hard/3",
+    "phase": "during",
+    "setting": "bedroom",
+    "goal": { "text": "Keep the smoke out and signal for help.", "sources": ["FI-24"] },
+    "intro": { "text": "The door is hot, and there is no other way out. What will you do?", "sources": [] },
+    "hint": { "text": "How can you keep smoke out and show where you are?", "sources": ["FI-24"] },
+    "lesson": { "text": "Stay in the room. Block the gap under the door. Signal for help at the window.", "sources": ["FI-24"] },
+    "choices": [
+        {
+            "id": "jump_window",
+            "label": "Jump from the window",
+            "icon": "icon_fire_jump",
+            "action": "jump_window",
+            "safe": false,
+            "feedback": "Never jump. Stay at the window and signal for help.",
+            "sources": ["FI-75", "FI-24"]
+        },
+        {
+            "id": "block_signal",
+            "label": "Block the gap and signal at the window",
+            "icon": "icon_fire_signal",
+            "action": "block_signal",
+            "safe": true,
+            "feedback": "You kept the smoke out and signaled for help. Mom called 911, and a firefighter came.",
+            "sources": ["FI-24", "FI-77"]
+        },
+        {
+            "id": "open_hot_door",
+            "label": "Open the door",
+            "icon": "icon_fire_open_door",
+            "action": "open_hot_door",
+            "safe": false,
+            "feedback": "Never open a hot door. Fire is on the other side.",
+            "sources": ["FI-21"]
+        },
+        {
+            "id": "take_video",
+            "label": "Take a video",
+            "icon": "icon_fire_video",
+            "action": "take_video",
+            "safe": false,
+            "feedback": "Do not take videos. Signal for help at the window.",
+            "sources": ["FI-75", "FI-24"]
+        }
+    ]
+}

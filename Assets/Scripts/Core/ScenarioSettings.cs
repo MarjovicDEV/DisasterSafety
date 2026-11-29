@@ -62,11 +62,14 @@ namespace DisasterSafety.Core
         static readonly string[] CorridorSpots = { "cover", "stairs", "stay_low", "run_smoke", "hide_cr" };
         static readonly string[] ClassroomAfterSpots = { "stay", "walk" };
         // Earthquake Normal 1 uses picture, low_shelf and books_top. Fire Hard 1 adds hide_bed, crawl_low,
-        // run_standing and get_toy.
+        // run_standing and get_toy, Hard 2 adds open_door, feel_door, hide_closet and wait_bed, and Hard 3 adds
+        // jump_window, block_signal, open_hot_door and take_video (its door is opened from beside it).
         static readonly string[] BedroomSpots =
         {
             "picture", "low_shelf", "books_top",
             "hide_bed", "crawl_low", "run_standing", "get_toy",
+            "open_door", "feel_door", "hide_closet", "wait_bed",
+            "jump_window", "block_signal", "open_hot_door", "take_video",
         };
 
         static readonly string[] HomeNightSpots = { "tell_mom", "play_candle" };
