@@ -578,6 +578,8 @@ Run `aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-para
 
 Art coordinates from the upper left: the lawn begins at y=169 and the Student uses ground y=230. Place the siga at top-left (94,194). The Student starts at (181,230), stops and drops there, then moves across the clear grass. The six ground registration points in order are (181,230), (181,230), (181,230), (196,230), (211,230), and (226,230). Use the Batch 3 frame anchors. Show the shared sleeve flame on the stop frame at local (9,21); remove it on drop. No Grown-up enters this Act-out. The mango tree is drawn at (8,18), the clothesline spans x=252–442, and the water drum stands at (408,148). Approved sheet: `D:/GameDEV/fire-episode-scratch/art/08-yard/preview.png`.
 
+**Fire Hard 4 in Unity.** The `yard_v2` Setting keeps the grass aligned to the bottom on wide screens. The siga loops in place every 160 ms. The 6×8 sleeve flame follows the Student's mirrored body, loops every 150 ms, and disappears before the drop frame. The six roll frames last 240 ms each. The run stops at (211,230). The other two Unsafe Choices stop in place at (181,230). Try Again returns the Student and sleeve flame to the opening placement.
+
 ## Fire Batch 9 — Mall art (approved)
 
 Run `aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param only=mall_fire,icons_fire_mall --script ArtSource/scripts/build.lua`. Each basename has one editable source under `ArtSource/<folder>/` and one PNG under `Assets/Art/<folder>/`. All three are still frames.

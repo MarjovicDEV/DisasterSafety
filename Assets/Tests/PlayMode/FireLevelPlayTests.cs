@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using DisasterSafety.Core;
 using DisasterSafety.Game;
@@ -19,6 +20,7 @@ namespace DisasterSafety.Tests
     {
         static readonly LevelId NormalOne = new LevelId(Episode.Fire, Difficulty.Normal, 1);
         static readonly LevelId OutletNormal = new LevelId(Episode.Fire, Difficulty.Normal, 5);
+        static readonly LevelId YardHard = new LevelId(Episode.Fire, Difficulty.Hard, 4);
         static readonly LevelId EarthquakeEasyOne = new LevelId(Episode.Earthquake, Difficulty.Easy, 1);
 
         string dir;
@@ -1341,6 +1343,128 @@ namespace DisasterSafety.Tests
             Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy));
             c.finishButton.onClick.Invoke();
             Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+        [UnityTest]
+        public IEnumerator FireHard4_Boy_ResetsUnsafeStopsThenStopsDropsAndRolls() => PlayYard(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireHard4_Girl_ResetsUnsafeStopsThenStopsDropsAndRolls() => PlayYard(StudentKind.Girl);
+
+        IEnumerator PlayYard(StudentKind kind)
+        {
+            Assert.That(GameServices.LoadScenarios().Playable.IsPlayable(YardHard), Is.True,
+                "Fire Hard 4 must be playable");
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetStudent(kind);
+            yield return StartLevel(YardHard);
+            var c = Level();
+            var student = c.Student;
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("yard_v2"));
+            Assert.That(c.Attempt.Scenario.Shakes, Is.False);
+            Assert.That(c.ActiveSetting.shaker, Is.Null);
+            Assert.That(SmokeShown(c), Is.False);
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+            Assert.That(c.ActiveSetting.ActiveGrownUps, Is.Empty);
+            var siga = Prop(c, "yard_siga");
+            var sleeve = Prop(c, "sleeve_flame");
+            Assert.That(Shown(siga), Is.True);
+            Assert.That(Shown(sleeve), Is.True);
+            Assert.That(sleeve.transform.parent, Is.EqualTo(student.body.transform));
+            var sleeveRect = (RectTransform)sleeve.transform;
+            var size = sleeveRect.sizeDelta;
+            var place = sleeveRect.anchoredPosition;
+            Assert.That(size, Is.EqualTo(new Vector2(6f, 8f) * student.unitsPerPixel));
+            Assert.That(place, Is.EqualTo(new Vector2(1f, -23f) * student.unitsPerPixel));
+            yield return WaitFor(() => student.Pose == StudentPose.Surprised && student.bubble.Line == "Whoa!",
+                "the Student's opening Reaction");
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            yield return ReadyToChoose(c);
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4));
+            Assert.That(student.X, Is.EqualTo(181f));
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+
+            foreach (var (choice, stopX, pose) in new[]
+            {
+                ("run_help", 211f, StudentPose.Surprised),
+                ("beat_hands", 181f, StudentPose.Pack),
+                ("wave_arms", 181f, StudentPose.Surprised),
+            })
+            {
+                var furthest = new FurthestX { Value = student.X };
+                var track = c.StartCoroutine(TrackFurthestX(student, furthest));
+                Tap(c, choice);
+                for (var seconds = 0f; !c.feedbackPanel.IsVisible && seconds < 8f; seconds += Time.unscaledDeltaTime)
+                {
+                    Assert.That(student.X, Is.GreaterThanOrEqualTo(181f), choice);
+                    Assert.That(Shown(sleeve), Is.True, choice);
+                    Assert.That(sleeveRect.sizeDelta, Is.EqualTo(size), choice);
+                    yield return null;
+                }
+                yield return FeedbackShown(c);
+                c.StopCoroutine(track);
+                Assert.That(furthest.Value, Is.EqualTo(stopX).Within(0.01f), choice);
+                Assert.That(student.Pose, Is.EqualTo(pose), choice);
+                Assert.That(sleeveRect.anchoredPosition, Is.EqualTo(place), choice);
+                c.tryAgainButton.onClick.Invoke();
+                if (choice == "run_help")
+                {
+                    yield return WaitFor(() => student.IsWalking && student.FacingLeft, "the walk back from the run stop");
+                    Assert.That(Shown(sleeve), Is.True);
+                    Assert.That(sleeveRect.anchoredPosition, Is.EqualTo(new Vector2(8f, -23f) * student.unitsPerPixel));
+                }
+                yield return ActionBarShown(c);
+                Assert.That(student.X, Is.EqualTo(181f), choice);
+                Assert.That(Shown(sleeve) && sleeve.AtStart && Shown(siga), Is.True, choice);
+                Assert.That(sleeveRect.anchoredPosition, Is.EqualTo(place), choice);
+            }
+
+            var frames = new List<string>();
+            var expectedX = new[] { 181f, 181f, 181f, 196f, 211f, 226f };
+            var prefix = (kind == StudentKind.Boy ? "boy" : "girl") + "_stop_drop_roll_";
+            Tap(c, "stop_drop_roll");
+            var elapsed = 0f;
+            while (!c.feedbackPanel.IsVisible && elapsed < 8f)
+            {
+                var sprite = student.CurrentSprite.name;
+                if (sprite.StartsWith(prefix, StringComparison.Ordinal) && !frames.Contains(sprite))
+                {
+                    var frame = frames.Count;
+                    Assert.That(frame, Is.LessThan(expectedX.Length));
+                    Assert.That(sprite, Is.EqualTo(prefix + frame));
+                    Assert.That(student.X, Is.EqualTo(expectedX[frame]));
+                    if (frame == 0)
+                    {
+                        Assert.That(Shown(sleeve), Is.True);
+                        Assert.That(sleeveRect.anchoredPosition, Is.EqualTo(new Vector2(9f, -21f) * student.unitsPerPixel));
+                    }
+                    frames.Add(sprite);
+                }
+                if (frames.Count >= 2) Assert.That(Shown(sleeve), Is.False);
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            Assert.That(frames.Count, Is.EqualTo(6));
+            yield return FeedbackShown(c);
+            Assert.That(student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(student.X, Is.EqualTo(226f));
+            Assert.That(Shown(sleeve), Is.False);
+            Assert.That(Shown(siga), Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+            Assert.That(GameServices.Progress.IsCompleted(YardHard), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard4_YardCastIsHiddenInOtherLevels()
+        {
+            foreach (var level in new[] { EarthquakeEasyOne, OutletNormal, new LevelId(Episode.Fire, Difficulty.Hard, 3) })
+            {
+                yield return StartLevel(level);
+                var yard = Array.Find(Level().settings, setting => setting.key == "yard_v2");
+                Assert.That(yard, Is.Not.Null);
+                Assert.That(yard.gameObject.activeInHierarchy, Is.False, level.Key);
+                Assert.That(yard.GetComponentsInChildren<LevelProp>(), Is.Empty, level.Key);
+            }
         }
     }
 }
