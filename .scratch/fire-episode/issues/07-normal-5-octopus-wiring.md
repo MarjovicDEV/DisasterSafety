@@ -1,10 +1,18 @@
 # 07: Normal 5 sparking octopus wiring
 
-**What to build:** Fire Normal 5 plays in the `home` living room with small Flames and sparks at an overloaded outlet. The Choices are "Tell Dad and stay away" (Safe: the Student steps back and says "Dad, sparks!"; Dad turns off the main switch and the family goes out), "Pour water on it" and "Pull the plugs".
+**What to build**
+
+Fire Normal 5 plays in the `home` living room with small Flames and sparks at an overloaded outlet. The Student says "Whoa!" before the Action Bar (F5). The Choices are "Tell Dad and go outside" (Safe), "Pour water on it" and "Pull the plugs". In the Safe Choice, the Student steps back and says "Dad, sparks!" Mom takes the Student outside and calls 911 (FI-07, FI-12, FI-77). Trained Dad then uses a Class C-rated extinguisher in the background while the fire is small and contained and his exit is clear. Dad joins the family outside (FI-65, ADR 0004). The water Act-out stops before the outlet without a cup. The plugs Act-out stops before the Student reaches the outlet or cords.
+
+**Approved Safe Feedback**
+
+> You warned Dad and went outside with Mom. Mom called 911. Dad used an extinguisher made for electrical fires.
+
+Sources are FI-07, FI-12, FI-65 and FI-77. The researcher approved this revision on 2026-11-29.
 
 **Blocked by:** 03.
 
-**Status:** ready-for-agent
+**Status** — The approved revision is blocked on an approved extinguisher sprite and Dad extinguisher pose. Update the Scenario and generated scene together once the art is available.
 
 Read the [Fire specification](../../../docs/specs/fire-episode.md), the [Fire design](../../../docs/design/fire-episode.md), [ADR 0004](../../../docs/adr/0004-fire-safety-rules.md), the [Fire research](../../../docs/research/fire-safety.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs.
 

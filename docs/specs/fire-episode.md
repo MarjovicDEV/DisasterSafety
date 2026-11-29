@@ -35,7 +35,7 @@ Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly l
 19. As a Learner, in Normal 2 I want to stay low with a handkerchief to my nose and follow the Teacher through the smoky hallway, so that I learn to keep under the Smoke.
 20. As a Learner, in Normal 3 I want to stay with my class at the Evacuation Area, so that the Teacher can count everyone.
 21. As a Learner, in Normal 4 I want to shout "Fire!" and go out with Mom when I see the oil in her pan catch fire while she is outside, while Mom comes in and covers the pan with its lid, so that I learn water never goes on an oil fire.
-22. As a Learner, in Normal 5 I want to tell Dad and stay away from the sparking octopus wiring, so that I learn never to touch or wet an electrical fire.
+22. As a Learner, in Normal 5 I want to warn Dad about the sparking octopus wiring and go outside with Mom, so that I learn how to respond to an electrical fire.
 23. As a Learner, in Hard 1 I want to Crawl Low out of the smoky bedroom at night, so that I learn not to hide or stand up in smoke.
 24. As a Learner, in Hard 2 I want to feel the door with the back of my hand, find it hot, and use the window to the yard, so that I learn to check doors before opening them.
 25. As a Learner, in Hard 3 I want to block the door gap with a blanket and wave a bright cloth at the window until Mom and the Firefighter come, so that I learn what to do when trapped.
@@ -71,7 +71,7 @@ Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly l
 ### Phase and the "during" effect
 
 - `Scenario.Shakes` becomes true only for an Earthquake "during" Scenario. A new Scenario property, true for a Fire "during" Scenario, starts the Fire effect instead. Both derive from the `level` Episode and the `phase`; there is no new JSON field.
-- The Fire effect, in order: the per-Level Smoke and Flames layers fade in over about 1.5 seconds, then the Fire Bell rings (school and mall Settings) or a Grown-up's or the Student's speech bubble says "Fire!" (home, yard and street Settings), or, where the Student sees the Flames first (Normal 4's kitchen), neither happens and the Student's "Whoa!" Reaction shows; then the Student plays the surprised pose, and the Action Bar slides up. The Fire Bell keeps ringing quietly under the music until the Safe Act-out reaches its out-of-danger step. Music ducks under the Fire Bell as it does under the rumble.
+- The per-Level Smoke and Flames layers fade in over about 1.5 seconds. Then the Fire Bell rings at school or the mall, or a Grown-up or the Student shouts "Fire!" at home, in the yard or on the street. When the Student sees the Flames first, as in Normal 4 and Normal 5, the Student says "Whoa!" without a bell or shout. The Student plays the surprised pose before the Action Bar slides up. The Fire Bell keeps ringing quietly under the music until the Safe Act-out reaches its out-of-danger step. Music ducks under the Fire Bell as it does under the rumble.
 - Pause stops the Smoke drift, the Flame frames and the Fire Bell; Resume continues them.
 
 ### Settings and layers
@@ -84,7 +84,7 @@ Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly l
 
 - A Firefighter Grown-up in the v2 style, about 62 pixels tall: helmet, turnout coat with reflective stripes, boots, mask hanging at the neck so the face shows. Poses: idle, walk, wave and kneel.
 - New Student poses for the boy and the girl: `crawl` (side, 4 frames, mirrored), `stop_drop_roll` (drop, cover the face, roll: 6 frames), `feel_door` (side, back of the hand to the door: 2 frames) and `signal` (front, waving a cloth: 2 frames). Walking low with the handkerchief reuses the walk cycle with a lower head and a handkerchief prop.
-- New props include the lighter, the candle, the curtain, the pot, the pan and its lid, the octopus wiring, the bag, the toy, the blanket, the bright cloth, the siga, the elevator door and the fire truck, plus a new 16x16 icon for every new Choice. Mom's lid-and-stove action in Normal 4, Dad's main-switch action in Normal 5 and the Firefighter's arrival in Hard 3 and Hard 7 are Grown-up Act-out steps.
+- New props include the lighter, the candle, the curtain, the pot, the pan and its lid, the octopus wiring, the bag, the toy, the blanket, the bright cloth, the siga, the elevator door and the fire truck, plus a new 16x16 icon for every new Choice. Mom covers the pan and turns off the stove in Normal 4. In Normal 5, Mom leads the Student outside and calls 911. Dad uses a Class C-rated extinguisher in the background, then joins them outside. The Firefighter arrives in Hard 3 and Hard 7.
 - No step ever shows Flames on a person. In Hard 4 the sleeve shows a small flame only until the Student drops; the roll puts it out.
 
 ### Act-outs
