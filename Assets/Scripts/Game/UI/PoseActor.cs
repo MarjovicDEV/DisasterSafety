@@ -63,6 +63,13 @@ namespace DisasterSafety.Game.UI
             if (body != null) body.rectTransform.localScale = new Vector3(left ? -1f : 1f, 1f, 1f);
         }
 
+        /// <summary>Shows the actor in the current view of the Act-out.</summary>
+        public void SetVisible(bool visible)
+        {
+            if (body != null) body.gameObject.SetActive(visible);
+            if (!visible && bubble != null) bubble.Hide();
+        }
+
         /// <summary>Shows the line in the speech bubble and plays the voice blip at this actor's pitch.</summary>
         public void Say(string line, float seconds = 2f)
         {

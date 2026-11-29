@@ -352,14 +352,25 @@ namespace DisasterSafety.EditorTools
                         case ActOutStepKind.Face:
                             facingLeft = step.faceLeft;
                             break;
+                        case ActOutStepKind.StageActor:
+                            step.Stage(student);
+                            break;
                         case ActOutStepKind.Overlay:
                             step.target.SetActive(true);
                             break;
                         case ActOutStepKind.PropHide:
-                            step.target.GetComponent<LevelProp>().Hide();
+                            var hiddenProp = step.target.GetComponent<LevelProp>();
+                            hiddenProp.Hide();
+                            if (hiddenProp.key == "home_outlet_flames")
+                                shot(prefix + "-flames-out", Array.Empty<ScreenPanel>());
+                            if (hiddenProp.key == "home_fire_exit_door")
+                                shot(prefix + "-door-closed", Array.Empty<ScreenPanel>());
                             break;
                         case ActOutStepKind.PropShow:
-                            step.target.GetComponent<LevelProp>().Show();
+                            var shownProp = step.target.GetComponent<LevelProp>();
+                            shownProp.Show();
+                            if (shownProp.key == "home_extinguisher_discharge")
+                                shot(prefix + "-dad-extinguishes", Array.Empty<ScreenPanel>());
                             break;
                         case ActOutStepKind.PropPickUp:
                             step.target.GetComponent<LevelProp>().PickUp(step.PropHolder(student));
@@ -373,6 +384,17 @@ namespace DisasterSafety.EditorTools
                             step.grownUp.PlaceAt(step.grownUpDestination.x, step.grownUpDestination.y);
                             step.grownUp.Face(false);
                             step.grownUp.Play(GrownUpPose.Idle);
+                            if (sparks != null && step.grownUp.kind == GrownUpKind.Mom)
+                            {
+                                student.PlaceAt(x, y);
+                                student.Face(true);
+                                student.ShowFrame(StudentPose.Walk, 0);
+                                step.grownUp.Face(true);
+                                step.grownUp.Play(GrownUpPose.Walk);
+                                shot(prefix + "-door-exit", Array.Empty<ScreenPanel>());
+                                step.grownUp.Face(false);
+                                step.grownUp.Play(GrownUpPose.Idle);
+                            }
                             break;
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Carry:
                             var carrier = step.grownUp;
@@ -390,8 +412,9 @@ namespace DisasterSafety.EditorTools
                             step.grownUp.PlaceAt(step.x, step.y);
                             step.grownUp.Face(false);
                             step.grownUp.Play(GrownUpPose.Idle);
-                            if (sparks != null && step.grownUp.kind == GrownUpKind.Dad)
+                            if (sparks != null && step.grownUp.kind == GrownUpKind.Dad && !capturedDadEntry)
                             {
+                                capturedDadEntry = true;
                                 student.PlaceAt(x, y);
                                 student.Face(facingLeft);
                                 student.ShowFrame(StudentPose.Idle, 0);
@@ -403,6 +426,11 @@ namespace DisasterSafety.EditorTools
                             break;
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Pose:
                             step.grownUp.Play(step.grownUpPose);
+                            if (step.grownUpPose == GrownUpPose.Phone)
+                            {
+                                student.ShowFrame(StudentPose.Idle, 0);
+                                shot(prefix + "-mom-calls", Array.Empty<ScreenPanel>());
+                            }
                             break;
                     }
 
@@ -476,7 +504,12 @@ namespace DisasterSafety.EditorTools
                     props[i].Place(places[i]);
                     if (!visibility[i]) props[i].Hide();
                 }
-                foreach (var grownUp in setting.ActiveGrownUps) grownUp.PlaceAtStart();
+                foreach (var grownUp in setting.ActiveGrownUps)
+                {
+                    grownUp.SetVisible(true);
+                    grownUp.PlaceAtStart();
+                }
+                student.SetVisible(true);
                 student.bubble.Hide();
             }
 

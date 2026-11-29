@@ -44,6 +44,8 @@ namespace DisasterSafety.Game.UI
         Push,
         /// <summary>Carry to (x, y), optionally alongside a Grown-up.</summary>
         CarryTo,
+        /// <summary>Place an actor in the new view of an Act-out, or hide an actor who is offscreen.</summary>
+        StageActor,
     }
 
     /// <summary>What a GrownUp step makes the Grown-up do.</summary>
@@ -86,6 +88,8 @@ namespace DisasterSafety.Game.UI
         public GrownUpPose grownUpPose;
         [Tooltip("GrownUp, Turn: face left (true) or right.")]
         public bool faceLeft;
+        [Tooltip("StageActor: true to place and show the actor in this view, false to hide them.")]
+        public bool showActor;
 
         public Transform PropHolder(StudentActor student) =>
             grownUp != null ? grownUp.body.transform : student.Hands;
@@ -93,7 +97,19 @@ namespace DisasterSafety.Game.UI
         /// <summary>True for the steps that move the Student.</summary>
         public bool Moves => kind == ActOutStepKind.Walk || kind == ActOutStepKind.FastWalk
                              || kind == ActOutStepKind.Run || kind == ActOutStepKind.Crouch
-                             || kind == ActOutStepKind.Carry || kind == ActOutStepKind.CarryTo;
+                             || kind == ActOutStepKind.Carry || kind == ActOutStepKind.CarryTo
+                             || (kind == ActOutStepKind.StageActor && grownUp == null && showActor);
+
+        public void Stage(StudentActor student)
+        {
+            var actor = (PoseActor)grownUp ?? student;
+            if (showActor)
+            {
+                actor.PlaceAt(x, y);
+                actor.Face(false);
+            }
+            actor.SetVisible(showActor);
+        }
 
         public static ActOutStep Walk(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.Walk, x = x, y = y };
         public static ActOutStep WalkWith(GrownUpActor who, float x, float y, Vector2 destination, StudentPose stride = StudentPose.Walk) =>
@@ -124,6 +140,11 @@ namespace DisasterSafety.Game.UI
         public static ActOutStep CarryWith(GrownUpActor who, float x, float y, Vector2 destination) =>
             new ActOutStep { kind = ActOutStepKind.CarryTo, x = x, y = y, grownUp = who, grownUpDestination = destination };
         public static ActOutStep Face(bool left) => new ActOutStep { kind = ActOutStepKind.Face, faceLeft = left };
+        public static ActOutStep StageActor(GrownUpActor who, float x, float y) =>
+            new ActOutStep { kind = ActOutStepKind.StageActor, grownUp = who, x = x, y = y, showActor = true };
+        public static ActOutStep StageStudent(float x, float y) => StageActor(null, x, y);
+        public static ActOutStep HideActor(GrownUpActor who = null) =>
+            new ActOutStep { kind = ActOutStepKind.StageActor, grownUp = who };
         public static ActOutStep Push(GameObject prop, float artPixels, float seconds) => new ActOutStep { kind = ActOutStepKind.Push, target = prop, x = artPixels, seconds = seconds };
     }
 

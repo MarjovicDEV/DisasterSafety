@@ -175,7 +175,7 @@ namespace DisasterSafety.Tests
             "FI-12 FI-23 FI-51 FI-52")]
         [TestCase("Normal/4", "carry_pan", "Carry the pan outside", "icon_fire_carry_pan", "carry_pan", "FI-51 FI-52")]
         [TestCase("Normal/5", "water", "Pour water on it", "icon_fire_water", "water", "FI-55")]
-        [TestCase("Normal/5", "tell_dad", "Tell Dad and stay away", "icon_fire_tell_dad", "tell_dad", "FI-12 FI-54 FI-07")]
+        [TestCase("Normal/5", "tell_dad", "Tell Dad and go outside", "icon_fire_tell_dad", "tell_dad", "FI-07 FI-12 FI-65 FI-77")]
         [TestCase("Normal/5", "pull_plugs", "Pull the plugs", "icon_fire_pull_plugs", "pull_plugs", "FI-55 FI-07")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]

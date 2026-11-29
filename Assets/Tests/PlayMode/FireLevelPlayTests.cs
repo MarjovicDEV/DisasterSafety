@@ -657,10 +657,10 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
-        public IEnumerator FireNormal5_Boy_UnsafeStopsReset_ThenDadLeadsTheFamilyOut() => PlayOutletNormal(StudentKind.Boy);
+        public IEnumerator FireNormal5_Boy_UnsafeStopsReset_ThenMomEvacuatesAndDadPutsOutTheFlames() => PlayOutletNormal(StudentKind.Boy);
 
         [UnityTest]
-        public IEnumerator FireNormal5_Girl_UnsafeStopsReset_ThenDadLeadsTheFamilyOut() => PlayOutletNormal(StudentKind.Girl);
+        public IEnumerator FireNormal5_Girl_UnsafeStopsReset_ThenMomEvacuatesAndDadPutsOutTheFlames() => PlayOutletNormal(StudentKind.Girl);
 
         IEnumerator PlayOutletNormal(StudentKind kind)
         {
@@ -674,6 +674,7 @@ namespace DisasterSafety.Tests
             var outlet = Prop(c, "home_outlet");
             var sparks = Prop(c, "sparks");
             var flames = c.ActiveSetting.ActiveFire.layers.flames;
+            var extinguisher = Prop(c, "home_extinguisher");
             Assert.That(dad, Is.Not.Null);
             Assert.That(mom, Is.Not.Null);
             Assert.That(dad.X, Is.LessThan(0f));
@@ -681,6 +682,8 @@ namespace DisasterSafety.Tests
             Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_"));
             Assert.That(outlet, Is.Not.Null);
             Assert.That(sparks, Is.Not.Null);
+            Assert.That(extinguisher, Is.Not.Null);
+            Assert.That(extinguisher.gameObject.activeInHierarchy, Is.False, "the extinguisher is staged only for Dad's response");
 
             var studentFurthest = new FurthestX();
             var dadFurthest = new FurthestX();
@@ -695,6 +698,7 @@ namespace DisasterSafety.Tests
                 Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Wait), action);
                 Assert.That(dad.AtStart && mom.AtStart, Is.True, action);
                 Assert.That(outlet.AtStart && sparks.AtStart && flames.gameObject.activeInHierarchy, Is.True, action);
+                Assert.That(extinguisher.gameObject.activeInHierarchy, Is.False, "the Student never handles the extinguisher");
                 c.tryAgainButton.onClick.Invoke();
                 yield return ActionBarShown(c);
                 Assert.That(c.Student.X, Is.EqualTo(start));
@@ -705,20 +709,46 @@ namespace DisasterSafety.Tests
             }
             Assert.That(dadFurthest.Value, Is.EqualTo(dadStart), "Dad stays outside during both Unsafe Choices and Try Again");
             Assert.That(dadFurthest.Minimum, Is.EqualTo(dadStart), "Dad does not move farther offstage either");
+            Assert.That(ButtonFor(c, "tell_dad").label.text.Replace('\n', ' '), Is.EqualTo("Tell Dad and go outside"));
+            var yard = Prop(c, "home_fire_yard");
+            var door = Prop(c, "home_fire_exit_door");
+            var discharge = Prop(c, "home_extinguisher_discharge");
+            Assert.That(yard, Is.Not.Null);
+            Assert.That(door, Is.Not.Null);
+            Assert.That(discharge, Is.Not.Null);
+            Assert.That(yard.gameObject.activeInHierarchy || discharge.gameObject.activeInHierarchy, Is.False);
 
             Tap(c, "tell_dad");
             yield return WaitFor(() => c.Student.bubble.Line == "Dad, sparks!", "the call to Dad");
             Assert.That(c.Student.X, Is.LessThan(start), "the Student steps back before calling");
             Assert.That(dad.AtStart, Is.True, "Dad comes in after the call");
-            yield return WaitFor(() => dad.X > 60f, "Dad to come in and meet the Student");
+            yield return WaitFor(() => c.Student.IsWalking, "Mom to lead the Student to the door");
+            Assert.That(!mom.AtStart && dad.AtStart, Is.True, "the Student leaves with Mom before Dad goes inside");
+            yield return WaitFor(() => yard.gameObject.activeInHierarchy &&
+                mom.CurrentSprite.name.StartsWith("mom_fire_call_"), "Mom to call 911 outside");
+            Assert.That(c.Student.body.gameObject.activeInHierarchy && mom.body.gameObject.activeInHierarchy, Is.True);
+            Assert.That(dad.body.gameObject.activeInHierarchy || discharge.gameObject.activeInHierarchy, Is.False);
+            Assert.That(flames.gameObject.activeInHierarchy, Is.True, "the Flames remain during evacuation");
+            yield return WaitFor(() => discharge.gameObject.activeInHierarchy, "Dad to use the extinguisher");
+            Assert.That(yard.gameObject.activeInHierarchy, Is.False);
+            Assert.That(door.gameObject.activeInHierarchy, Is.True, "Dad's way out is open");
+            Assert.That(c.Student.body.gameObject.activeInHierarchy || mom.body.gameObject.activeInHierarchy, Is.False,
+                "the Student and Mom are already outside");
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_extinguisher_"));
+            Assert.That(extinguisher.transform.parent, Is.EqualTo(dad.body.transform));
+            Assert.That(flames.gameObject.activeInHierarchy, Is.True, "the burst starts with the Flames still visible");
+            yield return WaitFor(() => !flames.gameObject.activeInHierarchy, "the small Flames to go out");
+            Assert.That(sparks.gameObject.activeInHierarchy, Is.True, "the outlet stays energized");
+            Assert.That(yard.gameObject.activeInHierarchy, Is.False, "Dad is still on his way out");
+            yield return WaitFor(() => !door.gameObject.activeInHierarchy, "Dad to close the front door behind him");
+            Assert.That(dad.body.gameObject.activeInHierarchy || yard.gameObject.activeInHierarchy, Is.False);
             yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
-            Assert.That(c.Student.X, Is.InRange(18f, 92f), "the Student reaches the front door");
-            Assert.That(dad.X, Is.InRange(18f, 69f), "Dad reaches the front door");
-            Assert.That(mom.X, Is.InRange(18f, 69f), "Mom reaches the front door");
-            Assert.That(mom.AtStart, Is.False, "Mom walks to the front door");
-            Assert.That(outlet.AtStart && sparks.AtStart && flames.gameObject.activeInHierarchy, Is.True,
-                "the fire stays at the outlet while the family leaves");
-            Assert.That(studentFurthest.Value, Is.LessThan(174f), "the Student never reaches the table or the outlet");
+            Assert.That(yard.gameObject.activeInHierarchy, Is.True, "the Level ends outside");
+            Assert.That(c.Student.body.gameObject.activeInHierarchy && dad.body.gameObject.activeInHierarchy &&
+                mom.body.gameObject.activeInHierarchy, Is.True, "Dad has joined the family outside");
+            Assert.That(!flames.gameObject.activeInHierarchy && !discharge.gameObject.activeInHierarchy, Is.True);
+            Assert.That(outlet.AtStart && sparks.AtStart, Is.True, "nobody touches the wiring");
+            Assert.That(studentFurthest.Value, Is.LessThan(174f), "the Student never reaches the table or outlet");
             c.StopCoroutine(trackStudent);
             c.StopCoroutine(trackDad);
             Assert.That(AudioManager.FireBellRinging || c.ActiveSetting.shaker.IsShaking, Is.False);
@@ -727,6 +757,8 @@ namespace DisasterSafety.Tests
             Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_"));
             Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_"));
             yield return FeedbackShown(c);
+            Assert.That(c.feedbackText.text, Is.EqualTo("You warned Dad and went outside with Mom. Mom called 911. " +
+                "Dad used an extinguisher made for electrical fires."));
             c.finishButton.onClick.Invoke();
             Assert.That(c.completedPanel.IsVisible, Is.True);
         }

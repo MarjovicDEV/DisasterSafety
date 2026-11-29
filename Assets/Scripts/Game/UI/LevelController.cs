@@ -285,6 +285,9 @@ namespace DisasterSafety.Game.UI
                 case ActOutStepKind.Face:
                     student.Face(step.faceLeft);
                     return true;
+                case ActOutStepKind.StageActor:
+                    step.Stage(student);
+                    return true;
                 case ActOutStepKind.Overlay:
                     if (step.target == null) { Debug.LogError("An Overlay step in '" + setting.key + "' has no target."); return true; }
                     step.target.SetActive(true);

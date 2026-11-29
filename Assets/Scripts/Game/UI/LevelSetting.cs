@@ -75,13 +75,18 @@ namespace DisasterSafety.Game.UI
             if (selectedStart?.classmateBoy != null) selectedStart.classmateBoy.SetActive(student.Kind == StudentKind.Girl);
             if (selectedStart?.classmateGirl != null) selectedStart.classmateGirl.SetActive(student.Kind == StudentKind.Boy);
             student.PlaceAt(StartX, startY);
+            student.SetVisible(true);
             student.Face(false);
             student.Play(StartPose);
             PositionReaction();
             foreach (var prop in ActiveProps)
                 if (prop != null) prop.CaptureStart();
             foreach (var grownUp in ActiveGrownUps)
-                if (grownUp != null) grownUp.PlaceAtStart();
+            {
+                if (grownUp == null) continue;
+                grownUp.SetVisible(true);
+                grownUp.PlaceAtStart();
+            }
         }
 
         /// <summary>

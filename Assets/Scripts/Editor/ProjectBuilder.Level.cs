@@ -490,21 +490,33 @@ namespace DisasterSafety.EditorTools
             var park = BuildHomeProp(meeting, "park_card", 213, 176, 16, 13);
             var house = BuildHomeProp(meeting, "house_card", 232, 176, 16, 13);
 
-            // Fire Normal 5 uses its own cast. The family reaches the closed front door on the left.
+            // Fire Normal 5 uses its own cast. The yard covers the room during the outdoor beats.
             var outletCast = Stretch(Rect("Fire Normal 5 Cast", shaking));
             var outlet = BuildAnimatedProp(outletCast, "home_outlet", 271, 149, 3, 0.15f);
             var outletFire = outletCast.gameObject.AddComponent<FireEffect>();
             outletFire.start = FireStart.SeenFlames;
             outletFire.layers = BuildFireLayers(outletCast);
+            var outletFlames = outletFire.layers.flames.gameObject.AddComponent<LevelProp>();
+            outletFlames.key = "home_outlet_flames";
+            outletFlames.image = outletFire.layers.flames;
             var flamesAt = Rect("Outlet Flames Base", outletCast);
             flamesAt.anchorMin = flamesAt.anchorMax = flamesAt.pivot = Vector2.zero;
             flamesAt.anchoredPosition = new Vector2(289f * Px, 1080f - 155f * Px);
             // Put the sparks on the right side of the outlet so their silhouette stays clear of the Flames.
             var sparks = BuildAnimatedProp(outletCast, "sparks", 291, 140, 3, 0.11f);
-            var outletMom = BuildMom(outletCast, 42f);
-            outletMom.startY = 18f;
+            var door = BuildProp(outletCast, "home_fire_exit_door", "Level/v2/home_fire_exit_door", 16, 107,
+                Vector2.zero, visible: false);
+            var extinguisher = BuildProp(outletCast, "home_extinguisher", "Level/v2/home_extinguisher", 146, 205,
+                new Vector2(25f, 14f) * Px, visible: false);
+            var discharge = BuildAnimatedProp(outletCast, "home_extinguisher_discharge", 247, 153, 2, 0.18f);
+            discharge.gameObject.SetActive(false);
+            var yard = BuildProp(outletCast, "home_fire_yard", "Level/v2/bg_yard", 0, 0, Vector2.zero, visible: false);
+            var outletMom = BuildMom(outletCast, 72f);
+            outletMom.startY = 4f;
+            outletMom.frames.phone = Frames("GrownUp/mom_fire_call", 2);
             outletMom.PlaceAtStart();
             var outletDad = BuildDad(outletCast, -24f, 0f, Frames("GrownUp/dad_idle", 2));
+            outletDad.frames.useExtinguisher = Frames("GrownUp/dad_extinguisher", 2);
             outletCast.gameObject.SetActive(false);
 
             setting.student = BuildStudent(shaking, withBubble: true);
@@ -526,7 +538,9 @@ namespace DisasterSafety.EditorTools
                 new LevelStart
                 {
                     level = "Fire/Normal/5", x = 128f, cast = outletCast.gameObject,
-                    props = new[] { outlet, sparks }, grownUps = new[] { outletDad, outletMom },
+                    reactionPosition = new Vector2(112f, 8f),
+                    props = new[] { outlet, sparks, outletFlames, door, extinguisher, discharge, yard },
+                    grownUps = new[] { outletDad, outletMom },
                     fire = outletFire, smoke = false, flamesAt = flamesAt,
                 },
                 new LevelStart
@@ -565,16 +579,38 @@ namespace DisasterSafety.EditorTools
                 },
                 new ActOut
                 {
-                    // The Student stays behind Dad, with the Reaction to the right of the family.
-                    key = "tell_dad", placeReaction = true, reactionPosition = new Vector2(172f, 8f),
+                    // Lead with the evacuation. The Student stays outside while the view returns to Dad.
+                    key = "tell_dad", placeReaction = true, reactionPosition = new Vector2(-152f, 16f),
                     steps = new[]
                     {
                         ActOutStep.Walk(104f, -5f), ActOutStep.Face(true), ActOutStep.Pose(StudentPose.Call),
                         ActOutStep.Say(UIStrings.ActOutSparks, 1.2f),
                         ActOutStep.Face(false), ActOutStep.Pose(StudentPose.Idle),
-                        ActOutStep.GrownUpWalk(outletDad, 71f, 4f),
-                        ActOutStep.WalkWith(outletDad, 85f, -5f, new Vector2(55f, 16f)),
-                        ActOutStep.GrownUpWalk(outletMom, 23f, 19f),
+                        ActOutStep.PropShow(door.gameObject),
+                        ActOutStep.WalkWith(outletMom, 83f, -2f, new Vector2(51f, 23f)),
+                        ActOutStep.HideActor(outletMom), ActOutStep.Walk(48f, 22f),
+                        ActOutStep.PropShow(yard.gameObject), ActOutStep.StageStudent(173f, -5f),
+                        ActOutStep.StageActor(outletMom, 210f, -4f), ActOutStep.HideActor(outletDad),
+                        ActOutStep.GrownUpPoseStep(outletMom, GrownUpPose.Phone, 1.4f),
+
+                        ActOutStep.PropHide(yard.gameObject), ActOutStep.HideActor(), ActOutStep.HideActor(outletMom),
+                        ActOutStep.StageActor(outletDad, 127f, -2f),
+                        ActOutStep.PropShow(extinguisher.gameObject),
+                        ActOutStep.GrownUpWalk(outletDad, 134f, -3f),
+                        ActOutStep.GrownUpPickUp(outletDad, extinguisher.gameObject),
+                        ActOutStep.GrownUpWalk(outletDad, 225f, -9f),
+                        ActOutStep.GrownUpPoseStep(outletDad, GrownUpPose.UseExtinguisher),
+                        ActOutStep.PropShow(discharge.gameObject), ActOutStep.Wait(0.54f),
+                        ActOutStep.PropHide(outletFlames.gameObject), ActOutStep.Wait(0.18f),
+                        ActOutStep.PropHide(discharge.gameObject),
+                        ActOutStep.PropPlace(extinguisher.gameObject, PropPlace(231, 214, 26)),
+                        ActOutStep.GrownUpWalk(outletDad, 54f, 22f),
+                        // Dad leaves and closes the door before the family is shown together outside (FI-23).
+                        ActOutStep.HideActor(outletDad), ActOutStep.PropHide(door.gameObject), ActOutStep.Wait(0.35f),
+
+                        ActOutStep.PropShow(yard.gameObject), ActOutStep.StageStudent(173f, -5f),
+                        ActOutStep.StageActor(outletMom, 210f, -4f), ActOutStep.StageActor(outletDad, 246f, -4f),
+                        ActOutStep.GrownUpPoseStep(outletMom, GrownUpPose.Idle),
                         ActOutStep.Pose(StudentPose.Happy),
                     },
                 },

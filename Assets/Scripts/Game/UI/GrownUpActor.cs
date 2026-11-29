@@ -36,7 +36,11 @@ namespace DisasterSafety.Game.UI
         /// <summary>A hand on the stove knob, turning the heat down or off (Mom, Fire Easy 3 and Normal 4).</summary>
         TurnOffStove,
         /// <summary>Walking sideways with the lit candle held out in one hand (Mom, Fire Easy 2).</summary>
-        CarryCandle
+        CarryCandle,
+        /// <summary>Calling for help from outside (Mom, Fire Normal 5).</summary>
+        Phone,
+        /// <summary>Using a fire extinguisher away from the Student (Dad, Fire Normal 5).</summary>
+        UseExtinguisher
     }
 
     /// <summary>The pose frames of one Grown-up. A pose with no frames (Dad has no idle) shows a standing frame of the walk.</summary>
@@ -56,6 +60,8 @@ namespace DisasterSafety.Game.UI
         public Sprite[] coverPan;
         public Sprite[] turnOffStove;
         public Sprite[] carryCandle;
+        public Sprite[] phone;
+        public Sprite[] useExtinguisher;
 
         Sprite[] standing;
 
@@ -75,6 +81,8 @@ namespace DisasterSafety.Game.UI
                 case GrownUpPose.CoverPan: frames = coverPan; break;
                 case GrownUpPose.TurnOffStove: frames = turnOffStove; break;
                 case GrownUpPose.CarryCandle: frames = carryCandle; break;
+                case GrownUpPose.Phone: frames = phone; break;
+                case GrownUpPose.UseExtinguisher: frames = useExtinguisher; break;
                 case GrownUpPose.Count: frames = count; break;
                 default: frames = idle; break;
             }
@@ -92,7 +100,7 @@ namespace DisasterSafety.Game.UI
     public sealed class GrownUpActor : PoseActor
     {
         // Frame durations in seconds, in GrownUpPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.16f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.16f, 0.35f, 0.18f };
 
         public GrownUpKind kind;
         public GrownUpFrames frames;
