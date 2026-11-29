@@ -41,7 +41,7 @@ The place a Scenario happens, such as the classroom or the corridor. The Setting
 _Avoid_: Location, map, background (the background is only the picture)
 
 **Phase**:
-When a Scenario happens compared with the disaster: before, during, or after. In an Earthquake "during" Scenario the scene shakes; in a Fire "during" Scenario Smoke drifts in, the Fire Bell rings or someone shouts "Fire!", and small Flames burn at one side, with no shake; in a Typhoon "during" Scenario Rain, Wind and Dark Sky fade in, a Wind Signal warning is given, and nothing shakes; in a Landslide "during" Scenario Rain and Dark Sky fade in with a Slide Sign or Muddy Runoff, and nothing shakes. A "before" or "after" Scenario starts still, though a Typhoon one may already show Dark Sky or light Wind.
+When a Scenario happens compared with the disaster: before, during, or after. In an Earthquake "during" Scenario the scene shakes; in a Fire "during" Scenario Smoke drifts in, the Fire Bell rings, someone shouts "Fire!" or the Student sees the Flames, and small Flames burn at one side, with no shake; in a Typhoon "during" Scenario Rain, Wind and Dark Sky fade in, a Wind Signal warning is given, and nothing shakes; in a Landslide "during" Scenario Rain and Dark Sky fade in with a Slide Sign or Muddy Runoff, and nothing shakes. A "before" or "after" Scenario starts still, though a Typhoon one may already show Dark Sky or light Wind.
 _Avoid_: Stage, step, timing
 
 **Evacuation Area**:
@@ -109,7 +109,7 @@ In a Fire Level, small fire drawn at one side of the scene, never on a person. A
 _Avoid_: Blaze, inferno
 
 **Fire Bell**:
-The alarm that starts a school or mall fire Scenario. Home Levels use a Grown-up shouting "Fire!" instead, because smoke alarms are not confirmed as common in Philippine homes.
+The alarm that starts a school or mall fire Scenario. Home Levels never use it, because smoke alarms are not confirmed as common in Philippine homes: a Grown-up shouts "Fire!" instead, or the Student smells or sees Smoke or sees small Flames.
 _Avoid_: Fire alarm (the game says Fire Bell), siren
 
 **Crawl Low**:

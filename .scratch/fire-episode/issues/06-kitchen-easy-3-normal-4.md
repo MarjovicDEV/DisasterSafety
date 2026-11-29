@@ -1,6 +1,6 @@
 # 06: Kitchen: Easy 3 pot and Normal 4 oil fire
 
-**What to build:** The new `kitchen` Setting serves two Levels. In Easy 3 ("before"), a pot boils over and Mom is outside: "Call Mom" (Safe: the Student stays away from the stove and calls "Mom, the pot!"; Mom comes and turns the heat down) and "Move the pot yourself". In Normal 4 ("during", with small Flames in the pan), someone shouts "Fire!": "Shout "Fire!" and go out with Mom" (Safe: Mom covers the pan with its lid and turns off the stove, then both go out and close the door), "Throw water on it" and "Carry the pan outside". The Student never touches the pan.
+**What to build:** The new `kitchen` Setting serves two Levels. In Easy 3 ("before"), a pot boils over and Mom is outside: "Call Mom" (Safe: the Student stays away from the stove and calls "Mom, the pot!"; Mom comes and turns the heat down) and "Move the pot yourself". In Normal 4 ("during", with small Flames in the pan), Mom is outside and the Student sees the Flames (changed on 2026-11-29; before, Mom shouted "Fire!" at the stove): "Shout "Fire!" and go out with Mom" (Safe: Mom covers the pan with its lid and turns off the stove, then both go out and close the door), "Throw water on it" and "Carry the pan outside". The Student never touches the pan.
 
 **Blocked by:** 03.
 

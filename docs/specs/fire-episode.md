@@ -10,7 +10,7 @@ A Learner who finishes Earthquake Hard 1 sees Fire become Open, but Fire has no 
 
 ## Solution
 
-Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly like Earthquake: the Learner picks a Choice in the Action Bar and the Student acts it out step by step. Instead of a shake, a Fire "during" Scenario starts with Smoke drifting in, the Fire Bell or a shout of "Fire!", and small Flames at one side. Easy teaches safe habits before a fire, Normal teaches escaping in the school fire drill and in home kitchen and electrical fires, and Hard covers real fires in harder places, ending with the Firefighter. Every safety line cites a Fire research finding (FI-xx), and every rule follows ADR 0004. Fire's Level selection shows its own Difficulty backgrounds and the Fire music (Set B) plays.
+Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly like Earthquake: the Learner picks a Choice in the Action Bar and the Student acts it out step by step. Instead of a shake, a Fire "during" Scenario starts with Smoke drifting in, the Fire Bell, a shout of "Fire!" or the Student seeing the Flames, and small Flames at one side. Easy teaches safe habits before a fire, Normal teaches escaping in the school fire drill and in home kitchen and electrical fires, and Hard covers real fires in harder places, ending with the Firefighter. Every safety line cites a Fire research finding (FI-xx), and every rule follows ADR 0004. Fire's Level selection shows its own Difficulty backgrounds and the Fire music (Set B) plays.
 
 ## User Stories
 
@@ -21,7 +21,7 @@ Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly l
 5. As a Learner, I want Fire Easy's Level selection to show the home living room, Normal's the school corridor with the red Fire Bell box, and Hard's the barangay street at dusk with the fire truck, so that each Difficulty has its own place.
 6. As a Learner, I want Fire to play its own music (Cheery Monday on Easy, B-Roll on Normal, Machinations on Hard, Piano Between on Level Completed), so that Fire sounds different from Earthquake.
 7. As a Learner, I want each Easy Level to show two Choices, each Normal Level three and each Hard Level four, so that the Choices get harder with the Difficulty.
-8. As a Learner, I want a Fire "during" Level to start with Smoke drifting in, the Fire Bell or a shout of "Fire!", and small Flames at one side, so that I see the danger without being scared.
+8. As a Learner, I want a Fire "during" Level to start with Smoke drifting in, the Fire Bell, a shout of "Fire!" or the Student seeing the Flames, and small Flames at one side, so that I see the danger without being scared.
 9. As a Learner, I want the scene never to shake in a Fire Level, so that I do not mix up fire and earthquake.
 10. As a Learner, I want the Action Bar to slide up once the Fire Bell or the shout has started, so that I choose while the danger is clear.
 11. As a Learner, I want "before" and "after" Fire Levels to start still and show the Action Bar after 1 second, as in Earthquake.
@@ -34,7 +34,7 @@ Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly l
 18. As a Learner, in Normal 1 I want to line up and walk out when the Fire Bell rings, and to see that ducking under the desk is for earthquakes, not fires.
 19. As a Learner, in Normal 2 I want to stay low with a handkerchief to my nose and follow the Teacher through the smoky hallway, so that I learn to keep under the Smoke.
 20. As a Learner, in Normal 3 I want to stay with my class at the Evacuation Area, so that the Teacher can count everyone.
-21. As a Learner, in Normal 4 I want to shout "Fire!" and go out with Mom when the oil catches fire, while Mom covers the pan with its lid, so that I learn water never goes on an oil fire.
+21. As a Learner, in Normal 4 I want to shout "Fire!" and go out with Mom when I see the oil in her pan catch fire while she is outside, while Mom comes in and covers the pan with its lid, so that I learn water never goes on an oil fire.
 22. As a Learner, in Normal 5 I want to tell Dad and stay away from the sparking octopus wiring, so that I learn never to touch or wet an electrical fire.
 23. As a Learner, in Hard 1 I want to Crawl Low out of the smoky bedroom at night, so that I learn not to hide or stand up in smoke.
 24. As a Learner, in Hard 2 I want to feel the door with the back of my hand, find it hot, and use the window to the yard, so that I learn to check doors before opening them.
@@ -71,7 +71,7 @@ Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly l
 ### Phase and the "during" effect
 
 - `Scenario.Shakes` becomes true only for an Earthquake "during" Scenario. A new Scenario property, true for a Fire "during" Scenario, starts the Fire effect instead. Both derive from the `level` Episode and the `phase`; there is no new JSON field.
-- The Fire effect, in order: the per-Level Smoke and Flames layers fade in over about 1.5 seconds, then the Fire Bell rings (school and mall Settings) or a Grown-up's or the Student's speech bubble says "Fire!" (home, yard and street Settings), the Student plays the surprised pose, and the Action Bar slides up. The Fire Bell keeps ringing quietly under the music until the Safe Act-out reaches its out-of-danger step. Music ducks under the Fire Bell as it does under the rumble.
+- The Fire effect, in order: the per-Level Smoke and Flames layers fade in over about 1.5 seconds, then the Fire Bell rings (school and mall Settings) or a Grown-up's or the Student's speech bubble says "Fire!" (home, yard and street Settings), or, where the Student sees the Flames first (Normal 4's kitchen), neither happens and the Student's "Whoa!" Reaction shows; then the Student plays the surprised pose, and the Action Bar slides up. The Fire Bell keeps ringing quietly under the music until the Safe Act-out reaches its out-of-danger step. Music ducks under the Fire Bell as it does under the rumble.
 - Pause stops the Smoke drift, the Flame frames and the Fire Bell; Resume continues them.
 
 ### Settings and layers
