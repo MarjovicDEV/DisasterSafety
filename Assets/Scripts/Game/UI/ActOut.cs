@@ -46,6 +46,8 @@ namespace DisasterSafety.Game.UI
         CarryTo,
         /// <summary>Place an actor in the new view of an Act-out, or hide an actor who is offscreen.</summary>
         StageActor,
+        /// <summary>Stop, drop, cover the face and roll to x, with the sleeve flame removed on the drop.</summary>
+        StopDropRoll,
     }
 
     /// <summary>What a GrownUp step makes the Grown-up do.</summary>
@@ -65,7 +67,7 @@ namespace DisasterSafety.Game.UI
     public sealed class ActOutStep
     {
         public ActOutStepKind kind;
-        [Tooltip("Walk, FastWalk, Run, Crouch: the Student's centre x in art pixels. PropSlide: the distance in art pixels.")]
+        [Tooltip("Walk, FastWalk, Run, Crouch, StopDropRoll: the Student's x in art pixels. PropSlide: the distance in art pixels.")]
         public float x;
         [Tooltip("Walk, FastWalk, Run, CarryTo: the height of the feet above the floor line, in art pixels.")]
         public float y;
@@ -98,6 +100,7 @@ namespace DisasterSafety.Game.UI
         public bool Moves => kind == ActOutStepKind.Walk || kind == ActOutStepKind.FastWalk
                              || kind == ActOutStepKind.Run || kind == ActOutStepKind.Crouch
                              || kind == ActOutStepKind.Carry || kind == ActOutStepKind.CarryTo
+                             || kind == ActOutStepKind.StopDropRoll
                              || (kind == ActOutStepKind.StageActor && grownUp == null && showActor);
 
         public void Stage(StudentActor student)
@@ -117,6 +120,7 @@ namespace DisasterSafety.Game.UI
         /// <summary>Crawl low under the Smoke to (x, y), on hands and knees.</summary>
         public static ActOutStep Crawl(float x, float y = 0f) =>
             new ActOutStep { kind = ActOutStepKind.Walk, x = x, y = y, pose = StudentPose.Crawl };
+        public static ActOutStep StopDropRoll(float x) => new ActOutStep { kind = ActOutStepKind.StopDropRoll, x = x };
         public static ActOutStep FastWalk(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.FastWalk, x = x, y = y };
         public static ActOutStep Run(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.Run, x = x, y = y };
         public static ActOutStep Crouch(float x, float lookSeconds = 0f) =>

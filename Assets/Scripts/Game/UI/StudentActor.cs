@@ -44,6 +44,8 @@ namespace DisasterSafety.Game.UI
         FeelDoor,
         /// <summary>Waving a bright cloth at the window for help (front view, 2 frames).</summary>
         Signal,
+        /// <summary>Stop, drop and cover the face, then roll on the ground (side view, 6 frames).</summary>
+        StopDropRoll,
     }
 
     /// <summary>The pose frames of one Student (boy or girl).</summary>
@@ -72,6 +74,7 @@ namespace DisasterSafety.Game.UI
         public Sprite[] crawl;
         public Sprite[] feelDoor;
         public Sprite[] signal;
+        public Sprite[] stopDropRoll;
         public Sprite portrait;
 
         public Sprite[] For(StudentPose pose)
@@ -85,6 +88,7 @@ namespace DisasterSafety.Game.UI
                 case StudentPose.Crawl: return crawl;
                 case StudentPose.FeelDoor: return feelDoor;
                 case StudentPose.Signal: return signal;
+                case StudentPose.StopDropRoll: return stopDropRoll;
                 case StudentPose.Duck: return duck;
                 case StudentPose.Wait: return wait;
                 case StudentPose.Happy: return happy;
@@ -117,10 +121,13 @@ namespace DisasterSafety.Game.UI
         public const float CrawlSpeed = 40f;
 
         // Frame durations in seconds, in StudentPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.16f, 0.14f, 0.3f, 0.45f, 0.26f, 0.18f, 0.3f, 0.14f, 0.3f, 0.3f, 0.26f, 0.3f, 0.3f, 0.3f, 0.35f, 0.5f, 0.16f, 0.35f, 0.16f, 0.3f, 0.22f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.16f, 0.14f, 0.3f, 0.45f, 0.26f, 0.18f, 0.3f, 0.14f, 0.3f, 0.3f, 0.26f, 0.3f, 0.3f, 0.3f, 0.35f, 0.5f, 0.16f, 0.35f, 0.16f, 0.3f, 0.22f, 0.24f };
 
         public StudentFrames boy;
         public StudentFrames girl;
+        public LevelProp sleeveFlame;
+
+        const int FirstGroundRollFrame = 2;
 
         StudentKind kind = StudentKind.Boy;
         StudentPose pose = StudentPose.Idle;
@@ -143,18 +150,75 @@ namespace DisasterSafety.Game.UI
         /// <summary>Plays a pose from its first frame.</summary>
         public void Play(StudentPose value)
         {
+            RestoreBodyAnchor();
             pose = value;
             poseTime = 0f;
             frameRate = 1f;
+            PositionSleeveFlame();
             Apply();
         }
 
         /// <summary>Shows one frame of a pose, for the screenshot tool, which does not run Update.</summary>
         public void ShowFrame(StudentPose value, int frame)
         {
+            RestoreBodyAnchor();
             pose = value;
             poseTime = frame * FrameSeconds[(int)value];
+            PositionSleeveFlame();
             Apply();
+        }
+
+        // Anchor to the same sleeve as the arm moves. The parent Body mirrors the overlay.
+        void PositionSleeveFlame()
+        {
+            if (sleeveFlame == null) return;
+            var anchor = pose switch
+            {
+                StudentPose.Walk => new Vector2(8f, -23f),
+                StudentPose.ReachUp => new Vector2(11f, -20f),
+                StudentPose.StopDropRoll => new Vector2(9f, -21f),
+                _ => new Vector2(1f, -23f),
+            };
+            ((RectTransform)sleeveFlame.transform).anchoredPosition = anchor * unitsPerPixel;
+        }
+
+        void RestoreBodyAnchor()
+        {
+            if (pose == StudentPose.StopDropRoll && body != null)
+                body.rectTransform.anchoredPosition = Vector2.zero;
+        }
+
+        protected override void Update()
+        {
+            // The roll changes pose and ground position together, once per frame of art.
+            if (pose != StudentPose.StopDropRoll) base.Update();
+        }
+
+        /// <summary>Plays the six stop, drop, and roll frames once, moving away from the siga.</summary>
+        public IEnumerator StopDropRollTo(float endX)
+        {
+            var startX = X;
+            for (var frame = 0; frame < Frames.stopDropRoll.Length; frame++)
+            {
+                ShowRollFrame(frame, startX, endX);
+                yield return new WaitForSeconds(CurrentFrameSeconds);
+            }
+        }
+
+        /// <summary>Shows a registered roll frame for the Act-out or the screenshot tool.</summary>
+        public void ShowRollFrame(int frame, float startX, float endX)
+        {
+            Face(endX < startX);
+            var rollIntervals = Frames.stopDropRoll.Length - 1 - FirstGroundRollFrame;
+            var progress = Mathf.Max(0, frame - FirstGroundRollFrame) / (float)rollIntervals;
+            PlaceAt(Mathf.Lerp(startX, endX, progress));
+            if (frame >= 1) sleeveFlame?.Hide();
+            pose = StudentPose.StopDropRoll;
+            body.sprite = Frames.stopDropRoll[frame];
+            // Frames 2-5 register at the hip (8, 41), eight art pixels above the ground.
+            var anchorShift = frame >= FirstGroundRollFrame ? 8f * unitsPerPixel : 0f;
+            body.rectTransform.anchoredPosition = new Vector2(FacingLeft ? -anchorShift : anchorShift, 0f);
+            if (frame == 0) PositionSleeveFlame();
         }
 
         /// <summary>Turns, walks to the x at WalkSpeed on the current level, then stands idle facing the front.</summary>

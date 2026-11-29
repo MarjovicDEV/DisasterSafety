@@ -346,6 +346,9 @@ namespace DisasterSafety.Game.UI
                 case ActOutStepKind.Run:
                     yield return student.WalkTo(step.x, step.y, PoseActor.RunSpeed);
                     break;
+                case ActOutStepKind.StopDropRoll:
+                    yield return student.StopDropRollTo(step.x);
+                    break;
                 case ActOutStepKind.Crouch:
                     yield return student.CrouchTo(step.x, step.seconds);
                     break;
