@@ -126,6 +126,17 @@ namespace DisasterSafety.Tests
             Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Fire/Normal/1.json")), Is.True);
         }
 
+        // Earthquake Normal 1 uses picture, low_shelf and books_top. Fire Hard 1 adds its four bedroom spots.
+        [Test]
+        public void Bedroom_KeepsItsEarthquakeSpotsAndAddsFireHard1()
+        {
+            Assert.That(ScenarioSettings.ActionSpots("bedroom"), Is.EquivalentTo(new[]
+            {
+                "picture", "low_shelf", "books_top", "hide_bed", "crawl_low", "run_standing", "get_toy",
+            }));
+            Assert.That(ScenarioSettings.CanShake("bedroom"), Is.False);
+        }
+
         [Test]
         public void HomeNight_IsAKnownSettingWithTwoSpotsAndNeverShakes()
         {
@@ -154,6 +165,7 @@ namespace DisasterSafety.Tests
         [TestCase("Normal/3", "schoolyard", "after", "stay_class go_home back_bag", "stay_class")]
         [TestCase("Normal/4", "kitchen", "during", "water shout_out carry_pan", "shout_out")]
         [TestCase("Normal/5", "home", "during", "water tell_dad pull_plugs", "tell_dad")]
+        [TestCase("Hard/1", "bedroom", "during", "hide_bed crawl_low run_standing get_toy", "crawl_low")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -177,6 +189,10 @@ namespace DisasterSafety.Tests
         [TestCase("Normal/5", "water", "Pour water on it", "icon_fire_water", "water", "FI-55")]
         [TestCase("Normal/5", "tell_dad", "Tell Dad and go outside", "icon_fire_tell_dad", "tell_dad", "FI-07 FI-12 FI-65 FI-77")]
         [TestCase("Normal/5", "pull_plugs", "Pull the plugs", "icon_fire_pull_plugs", "pull_plugs", "FI-55 FI-07")]
+        [TestCase("Hard/1", "hide_bed", "Hide under the bed", "icon_fire_hide_bed", "hide_bed", "FI-71 FI-18")]
+        [TestCase("Hard/1", "crawl_low", "Crawl low and get out", "icon_fire_crawl", "crawl_low", "FI-17 FI-18 FI-08")]
+        [TestCase("Hard/1", "run_standing", "Run standing up", "icon_fire_run_standing", "run_standing", "FI-17 FI-18")]
+        [TestCase("Hard/1", "get_toy", "Get your toy", "icon_fire_toy", "get_toy", "FI-09 FI-08")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
@@ -294,8 +310,9 @@ namespace DisasterSafety.Tests
             Assert.That(s.phase, Is.EqualTo(ScenarioPhases.Before));
             Assert.That(s.setting, Is.EqualTo(ScenarioSettings.Bedroom));
             Assert.That(ScenarioSettings.CanShake(s.setting), Is.False);
+            // Fire Hard 1 shares the bedroom and adds its own spots (Bedroom_KeepsItsEarthquakeSpotsAndAddsFireHard1).
             Assert.That(ScenarioSettings.ActionSpots(s.setting),
-                Is.EquivalentTo(new[] { "picture", "low_shelf", "books_top" }));
+                Is.SupersetOf(new[] { "picture", "low_shelf", "books_top" }));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(new[] { "picture", "low_shelf", "books_top" }));
             Assert.That(s.choices.Select(c => c.icon),
                 Is.EqualTo(new[] { "icon_picture", "icon_low_shelf", "icon_books" }));

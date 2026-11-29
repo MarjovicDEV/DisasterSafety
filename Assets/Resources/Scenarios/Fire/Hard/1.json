@@ -1,0 +1,47 @@
+{
+    "level": "Fire/Hard/1",
+    "phase": "during",
+    "setting": "bedroom",
+    "goal": { "text": "Crawl low under the smoke and get out.", "sources": ["FI-17", "FI-18"] },
+    "intro": { "text": "Smoke is coming into your bedroom at night. What will you do?", "sources": [] },
+    "hint": { "text": "Smoke rises. Where is the air cleaner?", "sources": ["FI-17"] },
+    "lesson": { "text": "Smoke rises, so get low and crawl under it to the door. Never hide or go back for things.", "sources": ["FI-17", "FI-18", "FI-71", "FI-08"] },
+    "choices": [
+        {
+            "id": "hide_bed",
+            "label": "Hide under the bed",
+            "icon": "icon_fire_hide_bed",
+            "action": "hide_bed",
+            "safe": false,
+            "feedback": "Never hide from a fire. Get low and crawl out.",
+            "sources": ["FI-71", "FI-18"]
+        },
+        {
+            "id": "crawl_low",
+            "label": "Crawl low and get out",
+            "icon": "icon_fire_crawl",
+            "action": "crawl_low",
+            "safe": true,
+            "feedback": "The air is cleaner near the floor. You crawled low and got out. Stay out.",
+            "sources": ["FI-17", "FI-18", "FI-08"]
+        },
+        {
+            "id": "run_standing",
+            "label": "Run standing up",
+            "icon": "icon_fire_run_standing",
+            "action": "run_standing",
+            "safe": false,
+            "feedback": "Smoke rises to the top of the room. Get down and crawl low under it.",
+            "sources": ["FI-17", "FI-18"]
+        },
+        {
+            "id": "get_toy",
+            "label": "Get your toy",
+            "icon": "icon_fire_toy",
+            "action": "get_toy",
+            "safe": false,
+            "feedback": "Leave your toys. Get out fast and never go back inside.",
+            "sources": ["FI-09", "FI-08"]
+        }
+    ]
+}
