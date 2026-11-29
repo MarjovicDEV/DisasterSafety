@@ -159,11 +159,19 @@ namespace DisasterSafety.Tests
                 (night ? "Mom, the candle is near the curtain!" : "Mom, a lighter!"), "report to Mom");
             if (night)
             {
-                yield return WaitFor(() => prop.transform.IsChildOf(mom[0].transform), "Mom carries the candle");
-                yield return WaitFor(() => mom[0].CurrentSprite.name == "mom_reach_1", "flashlight handoff");
+                var carrier = mom[0];
+                yield return WaitFor(() => prop.transform.IsChildOf(carrier.body.transform), "Mom picks up the candle");
+                yield return WaitFor(() => carrier.IsWalking && carrier.X < 248f, "Mom carries the candle past the table edge");
+                Assert.That(carrier.Y, Is.EqualTo(-6f), "Mom's feet are on the floor in front of the table legs.");
+                Assert.That(carrier.Pose, Is.EqualTo(GrownUpPose.CarryCandle));
+                Assert.That(prop.transform.parent, Is.EqualTo(carrier.body.transform));
+                var carryFrame = carrier.CurrentSprite;
+                yield return WaitFor(() => carrier.IsWalking && carrier.Pose == GrownUpPose.CarryCandle &&
+                    carrier.CurrentSprite != carryFrame, "Mom changes stride while carrying the candle");
+                yield return WaitFor(() => carrier.CurrentSprite.name == "mom_reach_1", "flashlight handoff");
             }
             yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!");
-            Assert.That(rect.anchoredPosition, Is.EqualTo(night ? new Vector2(796f, 352f) : start));
+            Assert.That(rect.anchoredPosition, Is.EqualTo(night ? new Vector2(796f, 248f) : start));
             if (night)
                 Assert.That(c.Student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ?
                     "girl_flashlight_" : "boy_flashlight_"));
@@ -451,8 +459,12 @@ namespace DisasterSafety.Tests
             var teacher = Teacher(c);
             var startX = c.ActiveSetting.StartX;
 
+            var openDoor = c.ActiveSetting.ActOutFor("line_up").FirstOverlay;
+            Assert.That(openDoor, Is.Not.Null, "the classroom has an open-door view");
+            Assert.That(openDoor.activeInHierarchy, Is.False, "the door starts closed");
             Tap(c, "line_up");
             yield return WaitFor(() => !teacher.AtStart, "the Teacher to lead the line out");
+            Assert.That(openDoor.activeInHierarchy, Is.True, "the door opens before the class walks out");
             Assert.That(bag.AtStart, Is.True, "the Student leaves the bag on the chair");
             Assert.That(student.X, Is.LessThan(startX), "the Student walks toward the door");
             Assert.That(student.X, Is.GreaterThan(teacher.X), "the Student walks behind the Teacher");
@@ -461,6 +473,7 @@ namespace DisasterSafety.Tests
             Assert.That(AudioManager.FireBellRinging, Is.False, "the bell stops once the Student is out of danger");
             Assert.That(c.ActiveSetting.ActiveFire.IsRinging, Is.False);
             Assert.That(student.X, Is.LessThanOrEqualTo(60f), "the Student reached the door");
+            Assert.That(openDoor.activeInHierarchy, Is.True, "the doorway stays open while the class exits");
             Assert.That(bag.AtStart, Is.True);
             Assert.That(c.feedbackHeading.text, Is.EqualTo(UIStrings.SafeHeading));
 
@@ -573,11 +586,11 @@ namespace DisasterSafety.Tests
             public float Value = float.MinValue;
         }
 
-        static IEnumerator TrackFurthestX(StudentActor student, FurthestX furthest)
+        static IEnumerator TrackFurthestX(PoseActor actor, FurthestX furthest)
         {
-            while (student != null)
+            while (actor != null)
             {
-                furthest.Value = Mathf.Max(furthest.Value, student.X);
+                furthest.Value = Mathf.Max(furthest.Value, actor.X);
                 yield return null;
             }
         }
@@ -607,7 +620,7 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
-        public IEnumerator FireNormal4_OpensWithPanFlames_AndMomShoutsFireWithoutTheBell()
+        public IEnumerator FireNormal4_OpensWithPanFlames_WithoutMomOrTheBell()
         {
             Assert.That(GameServices.LoadScenarios().Playable.IsPlayable(KitchenNormal), Is.True, "Fire Normal 4 must be playable");
             yield return StartLevel(KitchenNormal);
@@ -621,11 +634,14 @@ namespace DisasterSafety.Tests
             Assert.That(layers.flames.sprite.name, Does.StartWith("flames_pan_"), "the Flames are the pan Flames");
             var mom = Mom(c);
             Assert.That(mom, Is.Not.Null);
-            Assert.That(mom.X, Is.EqualTo(258f), "Mom starts at the stove");
-            yield return WaitFor(() => mom.bubble != null && mom.bubble.Line == "Fire!", "Mom to shout Fire!");
+            Assert.That(mom.X, Is.LessThan(0f), "Mom starts outside the screen door");
+            Assert.That(c.ActiveSetting.ActiveFire.start, Is.EqualTo(FireStart.SeenFlames), "the Student sees the Flames");
+            Assert.That(c.ActiveSetting.ActiveFire.Shouts, Is.False, "nobody shouts before the Learner chooses");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionWhoa, "the Student to see the Flames");
             Assert.That(AudioManager.FireBellRinging, Is.False, "a home Fire Level rings no Fire Bell");
             Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Surprised));
-            Assert.That(c.actionBar.IsVisible, Is.False, "the Action Bar waits for the shout");
+            Assert.That(c.actionBar.IsVisible, Is.False, "the Action Bar waits for the Student's surprise");
+            Assert.That(mom.X, Is.LessThan(0f), "Mom stays outside until the Student shouts");
             yield return ReadyToChoose(c);
             Assert.That(c.actionBar.IsVisible, Is.True);
             Assert.That(AudioManager.FireBellRinging, Is.False);
@@ -699,6 +715,8 @@ namespace DisasterSafety.Tests
             Assert.That(lid != null && pan != null && burner != null && cup != null, Is.True,
                 "the lid, the pan, the burner and the cup are props");
             var flames = PanFlames(c).flames;
+            var momFurthest = new FurthestX();
+            var trackMom = c.StartCoroutine(TrackFurthestX(mom, momFurthest));
 
             foreach (var action in new[] { "water", "carry_pan" })
             {
@@ -706,7 +724,7 @@ namespace DisasterSafety.Tests
                 yield return FeedbackShown(c);
                 Assert.That(c.Student.X, Is.GreaterThan(80f).And.LessThanOrEqualTo(StoveSafeX),
                     action + " stops before the stove");
-                Assert.That(c.Student.X, Is.LessThan(mom.X), action + " stops before Mom at the stove");
+                Assert.That(mom.X, Is.LessThan(0f), action + ": Mom stays outside");
                 Assert.That(lid.AtStart && pan.AtStart && burner.AtStart && mom.AtStart, Is.True, action);
                 Assert.That(flames.gameObject.activeInHierarchy, Is.True, "the Flames stay in the pan");
                 if (action == "water")
@@ -718,10 +736,14 @@ namespace DisasterSafety.Tests
                 Assert.That(lid.AtStart && pan.AtStart && burner.AtStart && mom.AtStart && cup.AtStart, Is.True);
                 Assert.That(flames.gameObject.activeInHierarchy, Is.True);
             }
+            c.StopCoroutine(trackMom);
+            Assert.That(momFurthest.Value, Is.LessThan(0f), "Mom never comes in during an Unsafe Choice or Try Again");
 
             Tap(c, "shout_out");
             yield return WaitFor(() => c.Student.bubble.Line == "Fire!", "the Student to shout Fire!");
-            yield return WaitFor(() => lid.transform.IsChildOf(mom.transform), "Mom picks up the lid");
+            Assert.That(mom.X, Is.LessThan(0f), "Mom comes in only after the shout");
+            yield return WaitFor(() => mom.X > 0f, "Mom to come in through the screen door");
+            yield return WaitFor(() => lid.transform.IsChildOf(mom.transform), "Mom picks up the lid", 10f);
             yield return WaitFor(() => mom.CurrentSprite.name == "mom_lid_0", "Mom covers the pan", 10f);
             Assert.That(flames.gameObject.activeInHierarchy, Is.False, "the lid ends the Flames");
             Assert.That(((RectTransform)lid.transform).anchoredPosition, Is.EqualTo(new Vector2(1252f, 396f)),

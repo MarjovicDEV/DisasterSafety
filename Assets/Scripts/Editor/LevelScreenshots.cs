@@ -81,8 +81,22 @@ namespace DisasterSafety.EditorTools
             CaptureKitchen(c, scenarios, Shot);
         }
 
+        // Fire Easy 2's lit candle, the one prop whose pick-up and carry get their own shots.
+        static bool IsCandle(GameObject target)
+        {
+            var prop = target.GetComponent<LevelProp>();
+            return prop != null && prop.key == "candle";
+        }
+
+        static bool HoldsCandle(GrownUpActor who)
+        {
+            foreach (var prop in who.GetComponentsInChildren<LevelProp>())
+                if (IsCandle(prop.gameObject)) return true;
+            return false;
+        }
+
         // Fire Easy 3 and Normal 4 in the kitchen (fire-e3-*, fire-n4-*): the Action Bar, the call to Mom,
-        // Mom's shout of "Fire!", the lid on the pan, the Safe endings and every Unsafe stop, for both Students.
+        // the Student seeing the pan Flames, the lid on the pan, the Safe endings and every Unsafe stop, for both Students.
         static void CaptureKitchen(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
         {
             var easy = new LevelId(Episode.Fire, Difficulty.Easy, 3);
@@ -106,16 +120,17 @@ namespace DisasterSafety.EditorTools
             var fire = setting.ActiveFire;
             fire.layers.ShowAt(2f);
             student.ShowFrame(StudentPose.Surprised, 0);
-            fire.shouter.bubble.Say(UIStrings.ShoutFire);
-            shot("fire-n4-shout", Array.Empty<ScreenPanel>());
-            fire.shouter.bubble.Hide();
+            setting.PositionReaction();
+            student.bubble.Say(UIStrings.ReactionWhoa);
+            shot("fire-n4-start", Array.Empty<ScreenPanel>());
+            student.bubble.Hide();
 
             // Mom slides the lid over the pan: the pan Flames end under it.
             var lidStep = Array.Find(setting.ActOutFor("shout_out").steps, step => step.kind == ActOutStepKind.PropPlace);
             var lid = lidStep.target.GetComponent<LevelProp>();
             var flames = fire.layers.flames.GetComponent<LevelProp>();
             var lidStart = ((RectTransform)lid.transform).anchoredPosition;
-            var cook = fire.shouter;
+            var cook = setting.ActiveGrownUps[0];
             cook.PlaceAt(295f, 20f);
             cook.Play(GrownUpPose.CoverPan);
             lid.Place(lidStep.place);
@@ -326,6 +341,7 @@ namespace DisasterSafety.EditorTools
                             break;
                         case ActOutStepKind.PropPickUp:
                             step.target.GetComponent<LevelProp>().PickUp(step.PropHolder(student));
+                            if (IsCandle(step.target)) shot(prefix + "-candle-pickup", Array.Empty<ScreenPanel>());
                             break;
                         case ActOutStepKind.PropPlace:
                             step.target.GetComponent<LevelProp>().Place(step.place);
@@ -337,9 +353,16 @@ namespace DisasterSafety.EditorTools
                             step.grownUp.Play(GrownUpPose.Idle);
                             break;
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Carry:
-                            step.grownUp.PlaceAt(step.x, step.y);
-                            step.grownUp.Face(false);
-                            step.grownUp.Play(GrownUpPose.Reach);
+                            var carrier = step.grownUp;
+                            carrier.Face(false);
+                            carrier.Play(carrier.CarryPose);
+                            // Show the candle walk halfway along its level leg, across the room.
+                            if (HoldsCandle(carrier) && Mathf.Approximately(carrier.Y, step.y))
+                            {
+                                carrier.PlaceAt((carrier.X + step.x) * 0.5f, step.y);
+                                shot(prefix + "-candle-carry", Array.Empty<ScreenPanel>());
+                            }
+                            carrier.PlaceAt(step.x, step.y);
                             break;
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Walk:
                             step.grownUp.PlaceAt(step.x, step.y);
