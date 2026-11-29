@@ -79,6 +79,9 @@ namespace DisasterSafety.EditorTools
             CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Easy, 2),
                 "fire-e2", "play_candle", StudentKind.Girl);
             CaptureKitchen(c, scenarios, Shot);
+            var outletLevel = new LevelId(Episode.Fire, Difficulty.Normal, 5);
+            CaptureSharedSettingLevel(c, scenarios, Shot, outletLevel, "fire-n5", "water", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, outletLevel, "fire-n5-girl", "water", StudentKind.Girl);
         }
 
         // Fire Easy 2's lit candle, the one prop whose pick-up and carry get their own shots.
@@ -281,10 +284,29 @@ namespace DisasterSafety.EditorTools
             var props = setting.ActiveProps;
             var places = Array.ConvertAll(props, p => ((RectTransform)p.transform).anchoredPosition);
             var visibility = Array.ConvertAll(props, p => p.gameObject.activeSelf);
+            var sparks = Array.Find(props, prop => prop.key == "sparks");
 
             setting.ActiveFire?.layers?.ShowAt(2f);
+            if (sparks != null)
+            {
+                sparks.image.sprite = sparks.GetComponent<SpriteAnimator>().frames[1];
+                student.ShowFrame(StudentPose.Surprised, 0);
+                setting.PositionReaction();
+                student.bubble.Say(UIStrings.ReactionWhoa);
+                shot(prefix + "-start", Array.Empty<ScreenPanel>());
+                student.bubble.Hide();
+                student.ShowFrame(setting.StartPose, 0);
+            }
             SetWobblers(s.Shakes);
             shot(prefix + "-actionbar", new[] { c.actionBar.panel });
+            if (sparks != null)
+            {
+                c.captionBody.text = UIStrings.HintLine(s.hint.text);
+                c.FitCaption();
+                shot(prefix + "-hint", new[] { c.actionBar.panel });
+                c.captionBody.text = s.intro.text;
+                c.FitCaption();
+            }
             if (level.Episode == Episode.Earthquake && difficulty == Difficulty.Hard && number == 4)
                 shot("h4-pause", new[] { c.actionBar.panel, c.dimmer, c.pausePanel });
 
@@ -368,6 +390,13 @@ namespace DisasterSafety.EditorTools
                             step.grownUp.PlaceAt(step.x, step.y);
                             step.grownUp.Face(false);
                             step.grownUp.Play(GrownUpPose.Idle);
+                            if (sparks != null && step.grownUp.kind == GrownUpKind.Dad)
+                            {
+                                student.PlaceAt(x, y);
+                                student.Face(facingLeft);
+                                student.ShowFrame(StudentPose.Idle, 0);
+                                shot(prefix + "-dad-arrives", Array.Empty<ScreenPanel>());
+                            }
                             break;
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Turn:
                             step.grownUp.Face(step.faceLeft);
@@ -386,14 +415,15 @@ namespace DisasterSafety.EditorTools
                         shot(prefix + "-handoff", Array.Empty<ScreenPanel>());
                     }
 
-                    if (act.key == "call_adult" && step.kind == ActOutStepKind.Say && step.line == UIStrings.ActOutHelp)
+                    if (step.kind == ActOutStepKind.Say &&
+                        (step.line == UIStrings.ActOutSparks || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
                     {
                         student.PlaceAt(x, y);
                         student.Face(facingLeft);
                         student.ShowFrame(StudentPose.Call, 0);
                         setting.PositionReaction();
                         student.bubble.Say(step.line);
-                        shot("h5-doorway-call", Array.Empty<ScreenPanel>());
+                        shot(step.line == UIStrings.ActOutSparks ? prefix + "-call" : "h5-doorway-call", Array.Empty<ScreenPanel>());
                         student.bubble.Hide();
                     }
                     if (act.key == "call_adult" && step.kind == ActOutStepKind.GrownUp &&
@@ -451,7 +481,9 @@ namespace DisasterSafety.EditorTools
             }
 
             Outcome("-safe", setting.ActOutFor(s.SafeChoice.action), true);
-            Outcome("-stop", setting.ActOutFor(stopKey), false);
+            Outcome(sparks != null ? "-water-stop" : "-stop", setting.ActOutFor(stopKey), false);
+            if (sparks != null)
+                Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
             if (s.SafeChoice.action == "call_adult")
                 Outcome("-wait-stop", setting.ActOutFor("wait_for_mom"), false);
             if (s.SafeChoice.action == "stay_class")

@@ -18,6 +18,7 @@ namespace DisasterSafety.Tests
     public class FireLevelPlayTests
     {
         static readonly LevelId NormalOne = new LevelId(Episode.Fire, Difficulty.Normal, 1);
+        static readonly LevelId OutletNormal = new LevelId(Episode.Fire, Difficulty.Normal, 5);
         static readonly LevelId EarthquakeEasyOne = new LevelId(Episode.Earthquake, Difficulty.Easy, 1);
 
         string dir;
@@ -262,6 +263,25 @@ namespace DisasterSafety.Tests
             yield return ReadyToChoose(c);
             Assert.That(SmokeShown(c), Is.False, "Fire Normal 4 names no Smoke");
             Assert.That(FlamesShown(c), Is.True, "Fire Normal 4 names the pan Flames");
+
+            foreach (var home in new[]
+            {
+                new LevelId(Episode.Earthquake, Difficulty.Normal, 2),
+                new LevelId(Episode.Earthquake, Difficulty.Normal, 3),
+                new LevelId(Episode.Earthquake, Difficulty.Hard, 1),
+                new LevelId(Episode.Fire, Difficulty.Easy, 1),
+            })
+            {
+                yield return StartLevel(home);
+                c = Level();
+                yield return ReadyToChoose(c);
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("home_v2"), home.Key);
+                Assert.That(SmokeShown(c) || FlamesShown(c), Is.False, home.Key);
+                Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<LevelProp>(),
+                    prop => prop.key == "home_outlet" || prop.key == "sparks"), Is.False, home.Key);
+                Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<GrownUpActor>(),
+                    who => who.kind == GrownUpKind.Dad), Is.False, home.Key);
+            }
         }
 
         [UnityTest]
@@ -580,10 +600,11 @@ namespace DisasterSafety.Tests
 
         static FireLayers PanFlames(LevelController c) => c.ActiveSetting.ActiveFire?.layers;
 
-        // Follows the Student's x for as long as the Level runs, so a test can check the furthest step.
+        // Follows an actor's x so a test can check how far it steps in either direction.
         sealed class FurthestX
         {
             public float Value = float.MinValue;
+            public float Minimum = float.MaxValue;
         }
 
         static IEnumerator TrackFurthestX(PoseActor actor, FurthestX furthest)
@@ -591,8 +612,156 @@ namespace DisasterSafety.Tests
             while (actor != null)
             {
                 furthest.Value = Mathf.Max(furthest.Value, actor.X);
+                furthest.Minimum = Mathf.Min(furthest.Minimum, actor.X);
                 yield return null;
             }
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal5_SeesOnlyTheOutletSparksAndFlamesBeforeChoosing()
+        {
+            yield return StartOutletNormal();
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_v2"));
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False);
+            var fire = c.ActiveSetting.ActiveFire;
+            Assert.That(fire, Is.Not.Null);
+            Assert.That(fire.start, Is.EqualTo(FireStart.SeenFlames));
+            Assert.That(fire.bell, Is.Null);
+            Assert.That(SmokeShown(c), Is.False);
+
+            var outlet = Prop(c, "home_outlet");
+            var sparks = Prop(c, "sparks");
+            Assert.That(outlet, Is.Not.Null);
+            Assert.That(sparks, Is.Not.Null);
+            Assert.That(outlet.gameObject.activeInHierarchy && sparks.gameObject.activeInHierarchy, Is.True);
+            var outletRect = (RectTransform)outlet.transform;
+            var flame = fire.layers.flames;
+            Assert.That(flame.gameObject.activeInHierarchy, Is.True);
+            Assert.That(flame.sprite.name, Does.StartWith("flames_small_"));
+            var flameBase = outletRect.InverseTransformPoint(flame.rectTransform.position);
+            Assert.That(flameBase.x, Is.InRange(outletRect.rect.xMin, outletRect.rect.xMax));
+            Assert.That(flameBase.y, Is.InRange(outletRect.rect.yMin, outletRect.rect.yMax));
+            var sparksCentre = outletRect.InverseTransformPoint(sparks.image.rectTransform.TransformPoint(sparks.image.rectTransform.rect.center));
+            Assert.That(sparksCentre.x, Is.InRange(outletRect.rect.xMin, outletRect.rect.xMax));
+            Assert.That(Mathf.Abs(sparksCentre.y - outletRect.rect.yMax), Is.LessThanOrEqualTo(24f));
+            Assert.That(Array.FindAll(AllFireLayers(), layers => layers.flames.gameObject.activeInHierarchy), Has.Length.EqualTo(1));
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionWhoa, "the Student to see the fire");
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Surprised));
+            Assert.That(c.actionBar.IsVisible, Is.False);
+            yield return ReadyToChoose(c);
+            Assert.That(c.Attempt.Scenario.choices, Has.Length.EqualTo(3));
+            Assert.That(ButtonFor(c, "water").label.text, Is.EqualTo("Pour water\non it"));
+            Assert.That(AudioManager.FireBellRinging || c.ActiveSetting.shaker.IsShaking, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal5_Boy_UnsafeStopsReset_ThenDadLeadsTheFamilyOut() => PlayOutletNormal(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireNormal5_Girl_UnsafeStopsReset_ThenDadLeadsTheFamilyOut() => PlayOutletNormal(StudentKind.Girl);
+
+        IEnumerator PlayOutletNormal(StudentKind kind)
+        {
+            yield return StartOutletNormal();
+            var c = Level();
+            c.ActiveSetting.PrepareStudentStart(OutletNormal.Key, kind);
+            yield return ReadyToChoose(c);
+            var start = c.Student.X;
+            var dad = Array.Find(c.ActiveSetting.ActiveGrownUps, who => who.kind == GrownUpKind.Dad);
+            var mom = Mom(c);
+            var outlet = Prop(c, "home_outlet");
+            var sparks = Prop(c, "sparks");
+            var flames = c.ActiveSetting.ActiveFire.layers.flames;
+            Assert.That(dad, Is.Not.Null);
+            Assert.That(mom, Is.Not.Null);
+            Assert.That(dad.X, Is.LessThan(0f));
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_"));
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_"));
+            Assert.That(outlet, Is.Not.Null);
+            Assert.That(sparks, Is.Not.Null);
+
+            var studentFurthest = new FurthestX();
+            var dadFurthest = new FurthestX();
+            var trackStudent = c.StartCoroutine(TrackFurthestX(c.Student, studentFurthest));
+            var trackDad = c.StartCoroutine(TrackFurthestX(dad, dadFurthest));
+            var dadStart = dad.X;
+            foreach (var action in new[] { "water", "pull_plugs" })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Student.X, Is.GreaterThan(start).And.LessThan(174f), action + " stops before the table and outlet");
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Wait), action);
+                Assert.That(dad.AtStart && mom.AtStart, Is.True, action);
+                Assert.That(outlet.AtStart && sparks.AtStart && flames.gameObject.activeInHierarchy, Is.True, action);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(start));
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Idle));
+                Assert.That(dad.AtStart && mom.AtStart && outlet.AtStart && sparks.AtStart, Is.True);
+                Assert.That(outlet.gameObject.activeInHierarchy && sparks.gameObject.activeInHierarchy &&
+                    flames.gameObject.activeInHierarchy, Is.True);
+            }
+            Assert.That(dadFurthest.Value, Is.EqualTo(dadStart), "Dad stays outside during both Unsafe Choices and Try Again");
+            Assert.That(dadFurthest.Minimum, Is.EqualTo(dadStart), "Dad does not move farther offstage either");
+
+            Tap(c, "tell_dad");
+            yield return WaitFor(() => c.Student.bubble.Line == "Dad, sparks!", "the call to Dad");
+            Assert.That(c.Student.X, Is.LessThan(start), "the Student steps back before calling");
+            Assert.That(dad.AtStart, Is.True, "Dad comes in after the call");
+            yield return WaitFor(() => dad.X > 60f, "Dad to come in and meet the Student");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.X, Is.InRange(18f, 92f), "the Student reaches the front door");
+            Assert.That(dad.X, Is.InRange(18f, 69f), "Dad reaches the front door");
+            Assert.That(mom.X, Is.InRange(18f, 69f), "Mom reaches the front door");
+            Assert.That(mom.AtStart, Is.False, "Mom walks to the front door");
+            Assert.That(outlet.AtStart && sparks.AtStart && flames.gameObject.activeInHierarchy, Is.True,
+                "the fire stays at the outlet while the family leaves");
+            Assert.That(studentFurthest.Value, Is.LessThan(174f), "the Student never reaches the table or the outlet");
+            c.StopCoroutine(trackStudent);
+            c.StopCoroutine(trackDad);
+            Assert.That(AudioManager.FireBellRinging || c.ActiveSetting.shaker.IsShaking, Is.False);
+
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ? "girl_" : "boy_"));
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_"));
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_"));
+            yield return FeedbackShown(c);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FireNormal5_PauseStopsSparksOutletAndFlames_AndResumeRestartsThem()
+        {
+            yield return StartOutletNormal();
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var sparks = Prop(c, "sparks").image;
+            var outlet = Prop(c, "home_outlet").image;
+            var flames = c.ActiveSetting.ActiveFire.layers.flames;
+            c.pauseButton.onClick.Invoke();
+            var sparksFrame = sparks.sprite;
+            var outletFrame = outlet.sprite;
+            var flameFrame = flames.sprite;
+            yield return Wait(0.35f);
+            Assert.That(sparks.sprite, Is.SameAs(sparksFrame));
+            Assert.That(outlet.sprite, Is.SameAs(outletFrame));
+            Assert.That(flames.sprite, Is.SameAs(flameFrame));
+            c.resumeButton.onClick.Invoke();
+            yield return WaitFor(() => sparks.sprite != sparksFrame, "sparks to resume");
+            yield return WaitFor(() => outlet.sprite != outletFrame, "outlet animation to resume");
+            yield return WaitFor(() => flames.sprite != flameFrame, "Flames to resume");
+        }
+
+        IEnumerator StartOutletNormal()
+        {
+            var asset = Resources.Load<TextAsset>("Scenarios/" + OutletNormal.Key);
+            Assert.That(asset, Is.Not.Null, "Fire Normal 5 has Scenario content");
+            var library = new ScenarioLibrary(new[] { Scenario.Parse(asset.text) });
+            Assert.That(library.Playable.IsPlayable(OutletNormal), Is.True,
+                "Fire Normal 5 must be playable: " + string.Join("; ", library.Problems));
+            yield return StartLevel(OutletNormal);
         }
 
         [UnityTest]
