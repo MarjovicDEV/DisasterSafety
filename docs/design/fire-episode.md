@@ -38,11 +38,11 @@ The Safe Choice is listed first here only. Choice counts follow ADR 0002: Easy 2
 | N2 | `corridor` + Smoke | during | Smoke in the hallway during the drill. | Stay low and follow the Teacher | Run through the smoke; Hide in the comfort room | 17, 18, 20, 71 |
 | N3 | `schoolyard` | after | The class reaches the Evacuation Area. | Stay with your class | Go home; Go back for your bag | 42, 45, 10 |
 | N4 | `kitchen` + Flames | during | Oil in Mom's pan catches fire. | Shout "Fire!" and go out with Mom | Throw water on it; Carry the pan outside | 12, 51 |
-| N5 | `home` + Flames | during | The octopus wiring sparks. | Tell Dad and go outside | Pour water on it; Pull the plugs | 07, 12, 54, 55, 65, 77 |
+| N5 | `home` + Flames | during | The octopus wiring sparks. | Tell Dad and go outside | Pour water on it; Pull the plugs | 07, 12, 23, 54, 55, 65, 77 |
 
 In N4, Mom is outside the screen door when the oil catches fire. The Student sees the Flames in the pan and is surprised, so no Fire Bell and no shout start the Level (F5). Mom comes in only after the Student shouts "Fire!" in the Safe Choice, and she stays outside in the Unsafe Choices. Mom covers the pan with the lid and turns off the stove as she leaves (an adult action, FI-51); the Student never touches the pan. The kitchen screen door is drawn closed and has no open frame, so Mom and the Student end at the door, and the Feedback tells the Learner to close the door behind them (FI-23).
 
-In N5, the Student sees the sparks and small Flames at the outlet and says "Whoa!" before the Action Bar appears (F5). In the Safe Choice, the Student steps back and says "Dad, sparks!" Mom takes the Student outside and calls 911 (FI-07, FI-12, FI-77). After the call, trained Dad uses a Class C-rated extinguisher in the background while the fire is small and contained and his exit is clear. Dad then joins the family outside (FI-65, ADR 0004). Both Unsafe Act-outs stop on clear floor. The water Act-out uses no cup or water. The revised ending awaits the approved extinguisher art and Dad pose.
+In N5, the Student sees the sparks and small Flames at the outlet and says "Whoa!" before the Action Bar appears (F5). In the Safe Choice, the Student steps back and says "Dad, sparks!" Mom takes the Student outside and calls 911 (FI-07, FI-12, FI-77). After the call, trained Dad uses a Class C-rated extinguisher in the background while the fire is small and contained and his exit is clear (FI-65, ADR 0004). Dad closes the door behind him and joins the family outside (FI-23). Both Unsafe Act-outs stop on clear floor. The water Act-out uses no cup or water.
 
 ### Hard: real fires
 

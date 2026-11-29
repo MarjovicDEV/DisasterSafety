@@ -19,12 +19,13 @@
         },
         {
             "id": "tell_dad",
-            "label": "Tell Dad and stay away",
+            "label": "Tell Dad and go outside",
+            "labelBreakAfterWords": 3,
             "icon": "icon_fire_tell_dad",
             "action": "tell_dad",
             "safe": true,
-            "feedback": "You warned Dad and stayed away from the outlet. Go outside with your family.",
-            "sources": ["FI-12", "FI-54", "FI-07"]
+            "feedback": "You warned Dad and went outside with Mom. Mom called 911. Dad used an extinguisher made for electrical fires.",
+            "sources": ["FI-07", "FI-12", "FI-65", "FI-77"]
         },
         {
             "id": "pull_plugs",

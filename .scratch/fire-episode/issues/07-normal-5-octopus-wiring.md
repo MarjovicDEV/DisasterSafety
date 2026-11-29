@@ -12,13 +12,14 @@ Sources are FI-07, FI-12, FI-65 and FI-77. The researcher approved this revision
 
 **Blocked by:** 03.
 
-**Status** — The approved revision is blocked on an approved extinguisher sprite and Dad extinguisher pose. Update the Scenario and generated scene together once the art is available.
+**Status** — The researcher approved the extinguisher art on 2026-11-29. The revised Scenario and Act-out passed BuildAllBatch, both test suites and the screenshot review. The user played Fire Normal 5 in the Unity Editor on 2026-11-29. Evidence is in `D:/GameDEV/fire-episode-scratch/07-normal-5-octopus-wiring/extinguisher-revision/`.
 
 Read the [Fire specification](../../../docs/specs/fire-episode.md), the [Fire design](../../../docs/design/fire-episode.md), [ADR 0004](../../../docs/adr/0004-fire-safety-rules.md), the [Fire research](../../../docs/research/fire-safety.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs.
 
 ## Done when
 
 - The Safe Choice completes the Level. Each Unsafe Choice stops on clear ground before the outlet and resets on Try Again.
+- The Student is outside with Mom before Dad uses the extinguisher. Mom calls 911. Dad puts out the small Flames, closes the door as he leaves and joins the family outside (FI-23, FI-65, FI-77). The outlet remains an electrical hazard.
 - Earthquake Levels in `home` keep their art and Act-outs.
 - The user plays Fire Normal in the Unity Editor after this ticket.
 - Tests were written first, and a red run failed on an assertion before the behaviour was built.
