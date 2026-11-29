@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using DisasterSafety.Core;
 using DisasterSafety.Game;
@@ -1533,12 +1534,47 @@ namespace DisasterSafety.EditorTools
                     118, 119, 1000f / 160f, onlyWhileShaking: true),
             };
 
+            // Fire Hard 5's cast: the EXIT sign above the food-court doorway, the toy on the toy-shop shelf, the
+            // Fire Bell, light Smoke at half the band opacity and Mom. The stairs view (bg_mall_b) covers the room
+            // and the Smoke for the Safe walk out, as on the approved sheet, and Mom is drawn over it.
+            // Placements are in ArtSource/README-rollout.md (Fire Batches 9 and 10). Earthquake Hard 3 hides it.
+            var fireMall = Stretch(Rect("Fire Hard 5 Cast", shaking));
+            // As on the approved sheet, the wall shows no hanging food-court sign (55x29 at (118,119)), so the
+            // Fire Bell box reads on its own: the same wall from bg_mall_a covers the sign.
+            var plainWall = Stretch(Rect("Wall Without Food Court Sign", fireMall));
+            plainWall.gameObject.AddComponent<RectMask2D>().padding =
+                new Vector4(118f * Px, (270f - 148f) * Px, (480f - 173f) * Px, 119f * Px);
+            ArtImage(plainWall, "Food Court Wall", background, 0, 0);
+            var exitSign = BuildProp(fireMall, "mall_exit_sign", "Level/v2/mall_exit_sign", 30, 110, Vector2.zero);
+            var shopToy = BuildProp(fireMall, "mall_toy_shop_toy", "Level/v2/mall_toy_shop_toy", 317, 147, Vector2.zero);
+            var mallBell = BuildLevelAnimation(fireMall, "Fire Bell", Frames("Level/v2/fire_bell", 2),
+                158, 126, 1000f / 140f, onlyWhileShaking: true);
+            mallBell.randomStart = false;
+            var mallFire = fireMall.gameObject.AddComponent<FireEffect>();
+            mallFire.bell = mallBell;
+            mallFire.layers = BuildFireLayers(fireMall);
+            mallFire.layers.band.color = mallFire.layers.bandRepeat.color = new Color(1f, 1f, 1f, 0.175f);
+            mallFire.layers.smoke.color = mallFire.layers.repeat.color = new Color(1f, 1f, 1f, 0.5f);
+            var stairsView = BuildProp(fireMall, "mall_fire_stairs", "Level/v2/bg_mall_b", 0, 0, Vector2.zero, visible: false);
+            const float fireStartX = 229f, momStartX = 253f;
+            var mallMom = BuildMom(fireMall, momStartX);
+            fireMall.gameObject.SetActive(false);
+
             setting.startX = 230f;
             setting.student = BuildStudent(shaking, withBubble: true);
             var reaction = (RectTransform)setting.student.bubble.transform;
             reaction.sizeDelta = new Vector2(268f, 104f);
             // 30 art pixels left of centre, so the shop window stop leaves the glass in view.
             reaction.anchoredPosition = new Vector2(-120f, 8f);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Fire/Hard/5", x = fireStartX, cast = fireMall.gameObject, fire = mallFire, smoke = true,
+                    props = new[] { exitSign, shopToy, stairsView }, grownUps = new[] { mallMom },
+                    reactionPosition = reaction.anchoredPosition,
+                },
+            };
             var tableFront = ArtImage(shaking, "Food Court Table Front", S("Level/v2/foodtable_front"), 106, 192).gameObject;
             tableFront.SetActive(false);
             // Subtract the foot row from the floor row to get the Act-out height.
@@ -1583,8 +1619,71 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.Calm(),
                     },
                 },
+                // Fire Hard 5's Unsafe stops stay on open floor, below the Smoke, with Mom at her start.
+                // The elevator walk stops short of the call button (x 376) and the doors (x 390).
+                new ActOut { key = "fire_elevator", stopAfter = 0, steps = new[] { ActOutStep.Walk(340f) } },
+                // The run takes the front floor past the table, as in Earthquake Hard 3, and stops short of the door.
+                new ActOut
+                {
+                    key = "fire_run_push", stopAfter = 1,
+                    steps = new[] { ActOutStep.Run(214f, floorY - 247f), ActOutStep.Run(120f, floorY - 247f) },
+                },
+                // Back for the toy: stop on open floor before the toy-shop window (x 278) and its shelf.
+                new ActOut { key = "back_toy", stopAfter = 0, steps = new[] { ActOutStep.Walk(272f) } },
+                // Fire Hard 5's Safe Choice (FI-66, FI-67, FI-68, FI-69): point out the EXIT sign, walk with Mom
+                // along the front floor to the marked doorway, then down the mall stairs and out to the Meeting
+                // Place in the parking. Mom leads one stair point ahead. The Fire Bell stops once they are out.
+                new ActOut
+                {
+                    // Above Mom's head at the Meeting Place, so the Safe Reaction never covers her face.
+                    key = "exit_stairs", placeReaction = true, reactionPosition = new Vector2(-120f, 56f),
+                    steps = MallFireExit(mallMom, stairsView.gameObject, floorY),
+                },
             };
             return setting;
+        }
+
+        // The mall_b stairs from the upper landing (row 178) to the ground floor (row 230), in art pixels
+        // (ArtSource/scripts/mall_v2.lua). The route follows the tread noses. A point is needed only where the
+        // slope changes. Earthquake Hard 4 and Fire Hard 5 walk the same points.
+        static readonly Vector2[] MallStairs =
+        {
+            new Vector2(155f, 178f),
+            new Vector2(191f, 196f),
+            new Vector2(239f, 224f),
+            new Vector2(251f, 230f),
+        };
+
+        // The Fire Hard 5 route starts at the mall_b landing start (129,178), goes down MallStairs, through the
+        // open threshold and onto the pavement, as in BuildMallBV2. The Meeting Place is (430,230).
+        static ActOutStep[] MallFireExit(GrownUpActor mom, GameObject stairsView, float floorY)
+        {
+            var route = new List<Vector2> { new Vector2(129f, 178f) };
+            route.AddRange(MallStairs);
+            route.AddRange(new[]
+            {
+                new Vector2(305f, 221f), new Vector2(317f, 233f), new Vector2(352f, floorY), new Vector2(376f, floorY),
+            });
+            var steps = new List<ActOutStep>
+            {
+                ActOutStep.Face(left: true),
+                ActOutStep.Say(UIStrings.ActOutExitSign, 1.2f),
+                // In front of the table, then up to the doorway under the EXIT sign.
+                ActOutStep.WalkWith(mom, 214f, floorY - 247f, new Vector2(238f, floorY - 247f)),
+                ActOutStep.WalkWith(mom, 66f, floorY - 247f, new Vector2(90f, floorY - 247f)),
+                ActOutStep.WalkWith(mom, 56f, 0f, new Vector2(80f, floorY - 242f)),
+                ActOutStep.PropShow(stairsView),
+                ActOutStep.StageStudent(route[0].x, floorY - route[0].y),
+                ActOutStep.StageActor(mom, route[1].x, floorY - route[1].y),
+            };
+            for (var i = 1; i + 1 < route.Count; i++)
+                steps.Add(ActOutStep.WalkWith(mom, route[i].x, floorY - route[i].y,
+                    new Vector2(route[i + 1].x, floorY - route[i + 1].y)));
+            // Mom stops on the Student's left, so the assembly sign at x 452 stays in view.
+            steps.Add(ActOutStep.WalkWith(mom, 430f, 0f, new Vector2(404f, 0f)));
+            steps.Add(ActOutStep.Calm());
+            steps.Add(ActOutStep.Pose(StudentPose.Happy));
+            return steps.ToArray();
         }
 
         static LevelSetting BuildMallBV2(RectTransform world)
@@ -1607,14 +1706,7 @@ namespace DisasterSafety.EditorTools
             reaction.sizeDelta = new Vector2(268f, 104f);
             reaction.anchoredPosition = new Vector2(-80f, 8f);
 
-            // The route follows the tread noses. A point is needed only where the slope changes.
-            var stairs = new[]
-            {
-                new Vector2(155f, landingY),
-                new Vector2(191f, 196f),
-                new Vector2(239f, 224f),
-                new Vector2(251f, floorY),
-            };
+            var stairs = MallStairs;
             ActOutStep[] DownStairs(System.Func<float, float, ActOutStep> move) =>
                 System.Array.ConvertAll(stairs, point => move(point.x, floorY - point.y));
             var outside = DownStairs(ActOutStep.Walk).Concat(new[]

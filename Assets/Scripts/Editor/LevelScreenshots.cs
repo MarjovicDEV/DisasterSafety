@@ -92,6 +92,35 @@ namespace DisasterSafety.EditorTools
             var yardHard = new LevelId(Episode.Fire, Difficulty.Hard, 4);
             CaptureSharedSettingLevel(c, scenarios, Shot, yardHard, "fire-h4", "run_help", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, yardHard, "fire-h4-girl", "run_help", StudentKind.Girl);
+            CaptureMallHard(c, scenarios, Shot);
+        }
+
+        // Fire Hard 5 in the mall food court (fire-h5-*): the Fire Bell ringing over light Smoke, then the
+        // Choices, the stops and the Safe walk with Mom for the boy and the girl. The bell box shows its ringing
+        // frame until the Safe ending, which is outside the mall.
+        static void CaptureMallHard(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Fire, Difficulty.Hard, 5);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var setting = c.ActiveSetting;
+            var student = setting.student;
+            var bell = setting.ActiveFire.bell;
+            var bellImage = bell.GetComponent<UnityEngine.UI.Image>();
+            setting.ActiveFire.layers.ShowAt(2f);
+
+            bellImage.sprite = bell.frames[1];
+            student.ShowFrame(StudentPose.Surprised, 0);
+            setting.PositionReaction();
+            student.bubble.Say(UIStrings.ReactionWhoa);
+            shot("fire-h5-bell", Array.Empty<ScreenPanel>());
+            student.bubble.Hide();
+            student.ShowFrame(StudentPose.Idle, 0);
+
+            foreach (var (prefix, kind) in new[] { ("fire-h5", StudentKind.Boy), ("fire-h5-girl", StudentKind.Girl) })
+                CaptureSharedSettingLevel(c, scenarios, shot, level, prefix, "fire_elevator", kind,
+                    safe => bellImage.sprite = bell.frames[safe ? 0 : 1]);
+            bellImage.sprite = bell.frames[1];
+            shot("fire-h5-pause", new[] { c.actionBar.panel, c.dimmer, c.pausePanel });
         }
 
         // Fire Easy 2's lit candle, the one prop whose pick-up and carry get their own shots.
@@ -483,6 +512,16 @@ namespace DisasterSafety.EditorTools
                         shot(prefix + "-handoff", Array.Empty<ScreenPanel>());
                     }
 
+                    if (step.kind == ActOutStepKind.Say && step.line == UIStrings.ActOutExitSign)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(StudentPose.Idle, 0);
+                        setting.PositionReaction();
+                        student.bubble.Say(step.line);
+                        shot(prefix + "-exit-sign", Array.Empty<ScreenPanel>());
+                        student.bubble.Hide();
+                    }
                     if (step.kind == ActOutStepKind.Say &&
                         (step.line == UIStrings.ActOutHot || step.line == UIStrings.ActOutHelpHere))
                     {
@@ -612,6 +651,29 @@ namespace DisasterSafety.EditorTools
             {
                 Outcome("-home-stop", setting.ActOutFor("go_home"), false);
                 Outcome("-phone-stop", setting.ActOutFor("phone_all_day"), false);
+            }
+            // Fire Hard 5: the other two stops, then the walk down the stairs with Mom at the approved
+            // mid-descent places, the Student at (179,190) and Mom one step ahead at (201,203).
+            if (s.SafeChoice.action == "exit_stairs")
+            {
+                Outcome("-run-push-stop", setting.ActOutFor("fire_run_push"), false);
+                Outcome("-toy-stop", setting.ActOutFor("back_toy"), false);
+                var stairsView = Array.Find(props, prop => prop.key == "mall_fire_stairs");
+                var mom = setting.ActiveGrownUps[0];
+                stairsView.Show();
+                const float floorY = 230f;
+                student.PlaceAt(179f, floorY - 190f);
+                student.Face(false);
+                student.ShowFrame(StudentPose.Walk, 1);
+                mom.PlaceAt(201f, floorY - 203f);
+                mom.Face(false);
+                mom.Play(GrownUpPose.Walk);
+                shot(prefix + "-stairs", Array.Empty<ScreenPanel>());
+                stairsView.Hide();
+                mom.Play(GrownUpPose.Idle);
+                mom.PlaceAtStart();
+                student.PlaceAt(setting.StartX, setting.StartY);
+                student.ShowFrame(StudentPose.Idle, 0);
             }
             if (s.SafeChoice.action == "stairs")
             {
