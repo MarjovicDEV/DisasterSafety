@@ -1,0 +1,50 @@
+{
+    "level": "Fire/Hard/5",
+    "phase": "during",
+    "setting": "mall_a",
+    "goal": { "text": "Get out of the mall safely with Mom.", "sources": ["FI-67"] },
+    "intro": { "text": "The fire bell is ringing in the mall! What will you do?", "sources": ["FI-67"] },
+    "hint": { "text": "Look for the EXIT sign. Stay with Mom.", "sources": ["FI-66", "FI-69"] },
+    "lesson": {
+        "text": "When the fire bell rings, get out and stay out. Follow the EXIT signs with your family. Take the stairs, not the elevator. Walk quickly. Do not run.",
+        "sources": ["FI-67", "FI-69", "FI-68", "FI-43"]
+    },
+    "choices": [
+        {
+            "id": "fire_elevator",
+            "label": "Take the elevator",
+            "icon": "icon_elevator",
+            "action": "fire_elevator",
+            "safe": false,
+            "feedback": "Never take the elevator in a fire. Use the stairs.",
+            "sources": ["FI-68"]
+        },
+        {
+            "id": "fire_run_push",
+            "label": "Run and push",
+            "icon": "icon_run_push",
+            "action": "fire_run_push",
+            "safe": false,
+            "feedback": "Do not run or push. Walk quickly and stay calm with Mom.",
+            "sources": ["FI-43", "FI-44"]
+        },
+        {
+            "id": "exit_stairs",
+            "label": "Follow the EXIT sign to the stairs with Mom",
+            "icon": "icon_fire_exit_stairs",
+            "action": "exit_stairs",
+            "safe": true,
+            "feedback": "You followed the EXIT sign with Mom and took the stairs. Once you are out, stay out.",
+            "sources": ["FI-69", "FI-66", "FI-68", "FI-67"]
+        },
+        {
+            "id": "back_toy",
+            "label": "Go back for the toy",
+            "icon": "icon_fire_toy",
+            "action": "back_toy",
+            "safe": false,
+            "feedback": "Leave the toy. Never go back for things in a fire.",
+            "sources": ["FI-09", "FI-10", "FI-08"]
+        }
+    ]
+}
