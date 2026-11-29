@@ -70,8 +70,10 @@ namespace DisasterSafety.Game.UI
         public void PrepareStudentStart(string level, StudentKind kind)
         {
             selectedStart = Array.Find(levelStarts, start => start.level == level);
+            // Levels may share a cast (Fire Hard 2 and 3), so hide every cast before showing the selected one.
             foreach (var start in levelStarts)
-                if (start.cast != null) start.cast.SetActive(start == selectedStart);
+                if (start.cast != null) start.cast.SetActive(false);
+            if (selectedStart?.cast != null) selectedStart.cast.SetActive(true);
 
             ActiveFire?.layers?.Select(selectedStart.smoke, selectedStart.flamesAt);
             student.SetKind(kind);

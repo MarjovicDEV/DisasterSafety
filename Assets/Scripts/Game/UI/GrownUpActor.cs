@@ -9,7 +9,9 @@ namespace DisasterSafety.Game.UI
     {
         Teacher,
         Mom,
-        Dad
+        Dad,
+        /// <summary>A Firefighter in full gear, the mask at the neck so the face shows (Fire Hard 3 and 7).</summary>
+        Firefighter
     }
 
     public enum GrownUpPose
@@ -93,7 +95,7 @@ namespace DisasterSafety.Game.UI
     }
 
     /// <summary>
-    /// A Teacher, Mom or Dad in a Level scene: plays a pose, faces left or right, walks to a point and
+    /// A Teacher, Mom, Dad or Firefighter in a Level scene: plays a pose, faces left or right, walks to a point and
     /// goes back to its start place and pose on Try Again (see PoseActor). Grown-ups only act as an
     /// Act-out's steps say; they never judge a Choice. Everything follows Time.timeScale.
     /// </summary>

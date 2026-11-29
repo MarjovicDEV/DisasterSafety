@@ -205,6 +205,10 @@ namespace DisasterSafety.Game
         public const string ShoutFire = "Fire!"; // FI-12
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
+        /// <summary>The Student feels the closed door with the back of the hand (Fire Hard 2).</summary>
+        public const string ActOutHot = "Hot!"; // FI-21, FI-22
+        /// <summary>The Student signals at the window when trapped (Fire Hard 3).</summary>
+        public const string ActOutHelpHere = "Help! I'm here!"; // FI-24
         /// <summary>The Act-out line of Hard 7's rumor Choice, said to the neighbours (spec item 7).</summary>
         public const string ActOutDidYouHear = "Did you hear...?";
     }
