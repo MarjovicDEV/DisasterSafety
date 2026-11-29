@@ -427,11 +427,11 @@ return function(L, ST)
 
   -- Front figure ------------------------------------------------------------------
   -- Standing, with the arms given by the arms function. face is a FACES name or nil.
-  local function front(who, face, arms)
+  local function front(who, face, arms, legs)
     local g = newGrid(FW, FH)
     local head = headLayer(who)
     if face then FACES[face](head, FACE[who].ey) end
-    paste(g, legsLayer(who), 0, 0)
+    paste(g, legs or legsLayer(who), 0, 0)
     paste(g, torsoLayer(who), 0, 0)
     paste(g, neckLayer(who), 0, 0)
     arms(g)
@@ -796,6 +796,22 @@ return function(L, ST)
     end
     return img
   end
+  local function momCandleCarry(f)
+    -- Small side steps while the same outstretched hand keeps the candle upright.
+    local step = WALK[f + 1]
+    local legs = newGrid(FW, FH)
+    paste(legs, legSpan("mom", true, step.far[1], step.far[2]), 0, 0)
+    paste(legs, legSpan("mom", false, step.near[1], step.near[2]), 0, 0)
+    local hips = legsLayer("mom")
+    for y = 45, FH - 1 do
+      for x = 0, FW - 1 do setc(hips, x, y, ".") end
+    end
+    paste(legs, hips, 0, 0)
+    return toImage(front("mom", nil, function(g)
+      oneArm(g, "mom", lowerPts("mom", HANG))
+      oneArm(g, "mom", {27,23,28,31,32,33})
+    end, legs))
+  end
   local function dadSwitch(f)
     return actionArms("dad",{27,23,31,17,32,9+f*3})
   end
@@ -862,6 +878,7 @@ return function(L, ST)
   function M.saveFirePoses(selected)
     local sets={
       {"mom","lid",2,400,momLid},{"mom","reach",2,400,momReach},
+      {"mom","candle_carry",4,160,momCandleCarry},
       {"dad","switch",2,300,dadSwitch},{"dad","phone",2,350,dadPhone},
       {"teacher","count",2,350,teacherCount},
       {"firefighter","idle",2,500},{"firefighter","walk",4,140},

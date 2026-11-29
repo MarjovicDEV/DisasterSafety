@@ -3,11 +3,19 @@ return function(L, ST, home, kit)
   local P, box = L.P, kit.box
   local M = {}
   function M.background()
-    local img = home.background()
-    -- Low candle table just left of the window. The large table holds the plate.
-    box(img,264,181,4,31,kit.WOOD)
-    box(img,294,181,4,31,kit.WOOD)
-    box(img,261,177,40,6,kit.WOOD)
+    local img = home.background(true)
+    -- Leave floor in front of the plate table and beside the candle stand.
+    local wood = kit.WOOD
+    L.ellipse(img,210,229,37,3,P.brown2)
+    box(img,178,210,5,20,wood)
+    box(img,238,210,5,20,wood)
+    L.poly(img,{173,210,182,201,239,201,248,210},ST.KEY.o)
+    L.poly(img,{176,209,183,202,238,202,245,209},wood[1])
+    box(img,173,210,76,6,wood)
+
+    box(img,288,185,4,30,wood)
+    box(img,300,185,4,30,wood)
+    box(img,282,181,25,6,wood)
     local c = app.pixelColor
     for y=0,269 do
       for x=0,479 do

@@ -291,7 +291,7 @@ return function(L, ST)
     L.vline(img, x + 35, y + 16, y + 20, R.paper[2])
   end
 
-  local function room(drawFrontDoor, drawRightSide, rightSide)
+  local function room(drawFrontDoor, drawRightSide, rightSide, withoutTable)
     local w, h = 480, 270
     local img = L.newImage(w, h)
     L.rect(img, 0, 0, w, 14, CEIL)
@@ -307,7 +307,7 @@ return function(L, ST)
     television(img, table.unpack(A.tv))
     board(img, table.unpack(A.board))
     window(img, table.unpack(A.window))
-    strongTable(img, table.unpack(A.tableFront))
+    if not withoutTable then strongTable(img, table.unpack(A.tableFront)) end
     sofa(img, table.unpack(A.sofa))
     glassCabinet(img, table.unpack(A.cabinet))
     drawRightSide(img, table.unpack(rightSide))
@@ -335,8 +335,8 @@ return function(L, ST)
     return img
   end
 
-  function M.background()
-    return room(door, storage, A.boxes)
+  function M.background(withoutTable)
+    return room(door, storage, A.boxes, withoutTable)
   end
 
   -- The open front door shows sunlit ground beyond the threshold.
