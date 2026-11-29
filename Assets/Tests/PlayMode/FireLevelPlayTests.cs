@@ -1002,5 +1002,167 @@ namespace DisasterSafety.Tests
                 }
             }
         }
+
+        // Fire Hard 1: the bedroom at night with Smoke (design H1, F11).
+        static readonly LevelId BedroomHard = new LevelId(Episode.Fire, Difficulty.Hard, 1);
+        static readonly LevelId EarthquakeBedroom = new LevelId(Episode.Earthquake, Difficulty.Normal, 1);
+        // The left edge of the bedroom door frame, in art pixels (ArtSource/README-rollout.md, Fire Batch 7).
+        const float BedroomDoorLeft = 319f;
+        // The bed spans art x 104 to 216 (bedroom_bed at x 104, 112 pixels wide).
+        const float BedLeft = 104f, BedRight = 216f;
+        // The toy stands with its left edge at art x 287.
+        const float ToyLeft = 287f;
+
+        static bool NightShown() =>
+            Array.Exists(UnityEngine.Object.FindObjectsByType<NightLayer>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+                night => night.gameObject.activeInHierarchy);
+
+        static bool PropShown(LevelController c, string key) =>
+            Array.Exists(c.ActiveSetting.GetComponentsInChildren<LevelProp>(), prop => prop.key == key);
+
+        // The lowest edge of the Smoke, in world units: the bottom of the band and of the drifting layer.
+        static float SmokeBottom(FireLayers layers)
+        {
+            var corners = new Vector3[4];
+            var bottom = float.MaxValue;
+            foreach (var image in new[] { layers.band, layers.smoke })
+            {
+                image.rectTransform.GetWorldCorners(corners);
+                bottom = Mathf.Min(bottom, corners[0].y);
+            }
+            return bottom;
+        }
+
+        // The top of the Student's whole 32x50 frame, in world units. The head is never above it.
+        static float StudentTop(LevelController c)
+        {
+            var corners = new Vector3[4];
+            c.Student.body.rectTransform.GetWorldCorners(corners);
+            return Mathf.Max(corners[1].y, corners[2].y);
+        }
+
+        sealed class CrawlWatch
+        {
+            public int Frames;
+            public float HighestTop = float.MinValue;
+            public float SmokeBottom = float.MaxValue;
+            public readonly System.Collections.Generic.HashSet<string> Sprites = new System.Collections.Generic.HashSet<string>();
+        }
+
+        // Samples every frame of the crawl until the Feedback shows.
+        static IEnumerator WatchCrawl(LevelController c, CrawlWatch watch)
+        {
+            var layers = c.ActiveSetting.ActiveFire.layers;
+            while (c != null && !c.feedbackPanel.IsVisible)
+            {
+                if (c.Student.Pose == StudentPose.Crawl)
+                {
+                    watch.Frames++;
+                    watch.HighestTop = Mathf.Max(watch.HighestTop, StudentTop(c));
+                    watch.SmokeBottom = Mathf.Min(watch.SmokeBottom, SmokeBottom(layers));
+                    watch.Sprites.Add(c.Student.CurrentSprite.name);
+                }
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard1_OpensInTheBedroomAtNightWithSmokeAndFourChoices()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Playable.IsPlayable(BedroomHard), Is.True, "Fire Hard 1 must be playable");
+            yield return StartLevel(BedroomHard);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("bedroom_v2"));
+            var fire = c.ActiveSetting.ActiveFire;
+            Assert.That(fire, Is.Not.Null, "Fire Hard 1 has a Fire effect");
+            Assert.That(fire.start, Is.EqualTo(FireStart.SeenSmoke), "the Student sees the Smoke at home (F5)");
+            Assert.That(NightShown(), Is.True, "Fire Hard 1 is at night");
+            Assert.That(SmokeShown(c), Is.True, "Fire Hard 1 names Smoke");
+            Assert.That(FlamesShown(c), Is.False, "Fire Hard 1 shows no Flames");
+            foreach (var key in new[] { "picture", "books", "box" })
+                Assert.That(PropShown(c, key), Is.False, key + " belongs to Earthquake Normal 1");
+            Assert.That(PropShown(c, "bed"), Is.True);
+            Assert.That(c.Student.Y, Is.GreaterThan(0f), "the Student starts on the bed");
+            Assert.That(c.Student.X, Is.InRange(BedLeft, BedRight));
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionWhoa, "the Student to see the Smoke");
+            Assert.That(AudioManager.FireBellRinging, Is.False, "no Fire Bell at home");
+            yield return ReadyToChoose(c);
+            Assert.That(c.Attempt.Scenario.choices, Has.Length.EqualTo(4));
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit), "the Student sits up in bed");
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard1_NightAndSmokeStayOutOfEarthquakeNormal1()
+        {
+            yield return StartLevel(EarthquakeBedroom);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("bedroom_v2"));
+            yield return ReadyToChoose(c);
+            Assert.That(NightShown(), Is.False);
+            Assert.That(SmokeShown(c) || FlamesShown(c), Is.False);
+            foreach (var key in new[] { "picture", "bed", "books", "box" })
+                Assert.That(PropShown(c, key), Is.True, key);
+            Assert.That(c.Student.X, Is.EqualTo(306f));
+            Assert.That(c.Student.Y, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard1_Boy_UnsafeStopsReset_ThenCrawlsLowUnderTheSmokeAndOut() => PlayBedroomHard(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireHard1_Girl_UnsafeStopsReset_ThenCrawlsLowUnderTheSmokeAndOut() => PlayBedroomHard(StudentKind.Girl);
+
+        IEnumerator PlayBedroomHard(StudentKind kind)
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetStudent(kind);
+            yield return StartLevel(BedroomHard);
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var startX = c.ActiveSetting.StartX;
+            var startY = c.ActiveSetting.StartY;
+            var layers = c.ActiveSetting.ActiveFire.layers;
+
+            foreach (var action in new[] { "hide_bed", "run_standing", "get_toy" })
+            {
+                var furthest = new FurthestX();
+                var track = c.StartCoroutine(TrackFurthestX(c.Student, furthest));
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                c.StopCoroutine(track);
+                Assert.That(c.Student.Y, Is.Zero, action + " stops on the floor");
+                Assert.That(furthest.Value, Is.LessThan(BedroomDoorLeft - 16f), action + " stays clear of the door");
+                Assert.That(StudentTop(c), Is.LessThan(SmokeBottom(layers)), action + " stays below the Smoke");
+                if (action == "hide_bed")
+                {
+                    Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Crouch), "the Student stops beside the bed, not under it");
+                    Assert.That(c.Student.X, Is.InRange(BedLeft, BedRight));
+                }
+                if (action == "get_toy")
+                    Assert.That(furthest.Value + 16f, Is.LessThan(ToyLeft), "the Student stops before reaching the toy");
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(startX), action);
+                Assert.That(c.Student.Y, Is.EqualTo(startY), action + ": back on the bed");
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit), action);
+            }
+
+            var watch = new CrawlWatch();
+            var crawl = c.StartCoroutine(WatchCrawl(c, watch));
+            Tap(c, "crawl_low");
+            yield return FeedbackShown(c);
+            c.StopCoroutine(crawl);
+            Assert.That(watch.Frames, Is.GreaterThan(30), "the Student crawls to the door");
+            Assert.That(watch.HighestTop, Is.LessThan(watch.SmokeBottom), "the head stays below the Smoke for the whole crawl");
+            Assert.That(watch.Sprites, Has.Count.EqualTo(4), "all four crawl frames play");
+            var own = kind == StudentKind.Girl ? "girl_crawl_" : "boy_crawl_";
+            foreach (var sprite in watch.Sprites) Assert.That(sprite, Does.StartWith(own));
+            Assert.That(c.Student.X, Is.GreaterThan(BedroomDoorLeft), "the Student reaches the open door");
+            Assert.That(c.Student.Y, Is.GreaterThan(0f), "the Student goes out through the doorway");
+            Assert.That(StudentTop(c), Is.LessThan(SmokeBottom(layers)));
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
     }
 }

@@ -555,6 +555,10 @@ Run `aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-para
 
 Actor coordinates below refer to the centre of the feet or ground registration in art pixels. The existing bedroom walking line is y=230. The bed is at (104,194). In the Hard 1 preview the Student crawls toward the open door from (299,230). Hard 2 shows the door check at (304,216) and the second exit at (86,221). Hard 3 shows the Student signaling at (86,215). The Firefighter appears outside the window, cropped to the opening at (66,99); the visible portion is 36×41. Approved sheet: `D:/GameDEV/fire-episode-scratch/art/07-bedroom/preview.png`.
 
+### Fire Hard 1 in Unity
+
+Fire Hard 1 shows the open door (`bedroom_door_1`) at (319,102), the toy at (287,198), then `night_overlay` at (0,0) and the Smoke layers over it. The Student is drawn above the Night tint. The Student starts in the `sit` pose on the mattress at x=160, 20 pixels above the floor line, and steps off its front edge to (172,230). The crawl goes to (330,230), then into the doorway at (348,209). The three Unsafe stops are a crouch at (172,230) in front of the bed, a run that stops at (270,230), and a walk that stops at (258,230) before the toy. The Earthquake Normal 1 picture, books and boxes are hidden in this Level.
+
 ## Fire Batch 8 — Yard and siga (approved)
 
 Run `aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param only=yard,icons_fire_yard --script ArtSource/scripts/build.lua`. Use `icons=` to select individual Choice icons. Each basename has an editable source under `ArtSource/<folder>/` and PNG exports under `Assets/Art/<folder>/`.

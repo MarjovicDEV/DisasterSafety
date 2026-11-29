@@ -376,17 +376,51 @@ namespace DisasterSafety.EditorTools
             setting.artAnchorY = 0f;
             ArtImage(group, "Bedroom V2", S("Level/v2/bg_bedroom"), 0, 0);
 
-            // Held props sit centred on the carry pose's hands, about (23, 30) in the 32x50 frame.
-            var picture = BuildProp(group, "picture", "Level/v2/bedroom_picture", 10, 183, new Vector2(20f, 22f));
             var bed = BuildProp(group, "bed", "Level/v2/bedroom_bed", 104, 194, Vector2.zero);
-            var books = BuildProp(group, "books", "Level/v2/bedroom_books", 322, 201, new Vector2(60f, 56f));
-            var box = BuildProp(group, "box", "Level/v2/bedroom_box", 350, 196, new Vector2(44f, 46f));
-            var placed = BuildProp(group, "box_placed", "Level/v2/bedroom_box_placed", 397, 193, Vector2.zero, visible: false);
+
+            // Earthquake Normal 1's cast. Held props sit centred on the carry pose's hands, about (23, 30)
+            // in the 32x50 frame. No prop overlaps the bed, so drawing the picture after it changes nothing.
+            var quake = Stretch(Rect("Earthquake Normal 1 Cast", group));
+            var picture = BuildProp(quake, "picture", "Level/v2/bedroom_picture", 10, 183, new Vector2(20f, 22f));
+            var books = BuildProp(quake, "books", "Level/v2/bedroom_books", 322, 201, new Vector2(60f, 56f));
+            var box = BuildProp(quake, "box", "Level/v2/bedroom_box", 350, 196, new Vector2(44f, 46f));
+            var placed = BuildProp(quake, "box_placed", "Level/v2/bedroom_box_placed", 397, 193, Vector2.zero, visible: false);
             setting.props = new[] { picture, bed, books, box, placed };
+            quake.gameObject.SetActive(false);
+
+            // Fire Hard 1's cast: the open door, the toy by the closet, the Night tint and the Smoke on top.
+            // Placements are in ArtSource/README-rollout.md (Fire Batches 2, 7 and 10).
+            var night = Stretch(Rect("Fire Hard 1 Cast", group));
+            ArtImage(night, "Open Door", S("Level/v2/bedroom_door_1"), 319, 102);
+            ArtImage(night, "Toy", S("Level/v2/bedroom_toy"), 287, 198);
+            ArtImage(night, "Night", S("Level/v2/night_overlay"), 0, 0).gameObject.AddComponent<NightLayer>();
+            var smoke = night.gameObject.AddComponent<FireEffect>();
+            smoke.layers = BuildFireLayers(night);
+            smoke.start = FireStart.SeenSmoke;
+            night.gameObject.SetActive(false);
 
             setting.student = BuildStudent(group, withBubble: true);
+            setting.student.boy.crawl = Frames("Student/boy_crawl", 4);
+            setting.student.girl.crawl = Frames("Student/girl_crawl", 4);
             setting.startX = 306f;
             setting.startPose = StudentPose.Idle;
+
+            // The Student sits up on the mattress (top row about art y 205) in Fire Hard 1, and steps off its
+            // front edge onto the floor line. The open door's threshold is art row 209, 21 above the floor line.
+            const float onBedX = 160f, onBedY = 20f, offBedX = 172f;
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Earthquake/Normal/1", x = 306f, cast = quake.gameObject,
+                    props = new[] { picture, bed, books, box, placed },
+                },
+                new LevelStart
+                {
+                    level = "Fire/Hard/1", x = onBedX, y = onBedY, pose = StudentPose.Sit, cast = night.gameObject,
+                    props = new[] { bed }, fire = smoke, smoke = true,
+                },
+            };
 
             // The reach-up palms are columns 22-25 and 27-30 of the frame: art x 146-154 at x 140 facing right,
             // and art x 257-265 at x 272 facing left. Both props are placed with their bottom row at art y 183,
@@ -445,6 +479,38 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.PropPlace(books.gameObject, PropPlace(251, 172, 12)),
                         ActOutStep.Wait(0.4f),
                     },
+                },
+                // Fire Hard 1's Safe Choice (FI-17, FI-18): step off the bed, get down, and crawl low under the
+                // Smoke to the open door and out through the doorway. The crawl stays down on its last frame.
+                new ActOut
+                {
+                    key = "crawl_low",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(offBedX),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.3f),
+                        ActOutStep.Crawl(330f),
+                        ActOutStep.Crawl(348f, 21f),
+                    },
+                },
+                // The Unsafe stops stay on the floor, clear of the bed, the toy and the door.
+                // Hide: get off the bed and crouch at its front edge, before going under it.
+                new ActOut
+                {
+                    key = "hide_bed", stopAfter = 1, stopPose = StudentPose.Crouch,
+                    steps = new[] { ActOutStep.Walk(offBedX), ActOutStep.Pose(StudentPose.Crouch, 0.35f) },
+                },
+                // Run upright toward the door, and stop on open floor well before it.
+                new ActOut
+                {
+                    key = "run_standing", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(offBedX), ActOutStep.Run(270f) },
+                },
+                // Walk toward the toy by the closet, and stop reaching for it, before the hand gets there.
+                new ActOut
+                {
+                    key = "get_toy", stopAfter = 1, stopPose = StudentPose.Reach,
+                    steps = new[] { ActOutStep.Walk(offBedX), ActOutStep.Walk(258f) },
                 },
             };
             return setting;

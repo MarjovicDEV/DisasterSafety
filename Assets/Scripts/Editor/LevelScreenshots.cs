@@ -82,6 +82,9 @@ namespace DisasterSafety.EditorTools
             var outletLevel = new LevelId(Episode.Fire, Difficulty.Normal, 5);
             CaptureSharedSettingLevel(c, scenarios, Shot, outletLevel, "fire-n5", "water", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, outletLevel, "fire-n5-girl", "water", StudentKind.Girl);
+            var bedroomHard = new LevelId(Episode.Fire, Difficulty.Hard, 1);
+            CaptureSharedSettingLevel(c, scenarios, Shot, bedroomHard, "fire-h1", "run_standing", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, bedroomHard, "fire-h1-girl", "run_standing", StudentKind.Girl);
         }
 
         // Fire Easy 2's lit candle, the one prop whose pick-up and carry get their own shots.
@@ -314,7 +317,7 @@ namespace DisasterSafety.EditorTools
             {
                 var facingLeft = false;
                 var x = setting.StartX;
-                var y = setting.startY;
+                var y = setting.StartY;
                 var capturedDadEntry = false;
                 var last = act.LastStep(!safe);
                 for (var i = 0; i <= last; i++)
@@ -338,6 +341,13 @@ namespace DisasterSafety.EditorTools
                         teacher.PlaceAt((teacher.startX + step.grownUpDestination.x) * 0.5f, 0f);
                         teacher.Play(GrownUpPose.Walk);
                         shot(prefix + "-walk-low", Array.Empty<ScreenPanel>());
+                    }
+                    if (step.pose == StudentPose.Crawl && step.kind == ActOutStepKind.Walk && Mathf.Approximately(step.y, y))
+                    {
+                        student.PlaceAt((x + step.x) * 0.5f, y);
+                        student.Face(step.x < x);
+                        student.ShowFrame(StudentPose.Crawl, 1);
+                        shot(prefix + "-crawl", Array.Empty<ScreenPanel>());
                     }
                     if (step.Moves)
                     {
@@ -523,11 +533,16 @@ namespace DisasterSafety.EditorTools
                 Outcome("-door-stop", setting.ActOutFor("back_bag"), false);
             if (s.SafeChoice.action == "stay_low")
                 Outcome("-door-stop", setting.ActOutFor("hide_cr"), false);
+            if (s.SafeChoice.action == "crawl_low")
+            {
+                Outcome("-bed-stop", setting.ActOutFor("hide_bed"), false);
+                Outcome("-toy-stop", setting.ActOutFor("get_toy"), false);
+            }
             if (s.SafeChoice.action == "line_up")
             {
                 Outcome("-desk-stop", setting.ActOutFor("desk"), false);
                 student.ShowFrame(StudentPose.Idle, 0);
-                student.PlaceAt(setting.StartX, setting.startY);
+                student.PlaceAt(setting.StartX, setting.StartY);
             }
             if (s.SafeChoice.action == "field")
                 Outcome("-tree-stop", setting.ActOutFor("tree"), false);
@@ -575,7 +590,8 @@ namespace DisasterSafety.EditorTools
             var box = Prop("box");
             var placed = Prop("box_placed");
             var books = Prop("books");
-            student.SetKind(StudentKind.Boy);
+            // Shows Normal 1's own cast (the picture, the books and the boxes) and hides Fire Hard 1's.
+            setting.PrepareStudentStart(s.level, StudentKind.Boy);
             student.bubble.Hide();
 
             void Stand(float x, StudentPose pose, bool faceLeft = false, int frame = 0)
