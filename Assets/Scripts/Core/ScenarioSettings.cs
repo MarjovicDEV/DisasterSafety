@@ -71,6 +71,7 @@ namespace DisasterSafety.Core
             "hidden", "go_bag", "toys",
             "glass", "sofa", "table",
             "own_way", "meeting_place", "meet_home", "phone_numbers", "tell_mom", "light_it",
+            "water", "tell_dad", "pull_plugs",
         };
 
         static readonly string[] SchoolyardSpots =

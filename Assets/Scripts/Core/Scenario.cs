@@ -92,6 +92,8 @@ namespace DisasterSafety.Core
     {
         public string id;
         public string label;
+        /// <summary>Optional Action Bar line break after this many words. Zero uses automatic wrapping.</summary>
+        public int labelBreakAfterWords;
         /// <summary>Art key of the 16x16 Action Bar icon, e.g. "icon_desk".</summary>
         public string icon;
         /// <summary>Key of the action spot in the Setting the Student acts out, e.g. "desk".</summary>
