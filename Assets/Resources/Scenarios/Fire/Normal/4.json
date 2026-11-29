@@ -13,7 +13,7 @@
             "icon": "icon_fire_water",
             "action": "water",
             "safe": false,
-            "feedback": "Never throw water on an oil fire. A grown-up slides a lid over the pan.",
+            "feedback": "Never throw water on an oil fire. Water can splash burning oil from the pan and spread the fire.",
             "sources": ["FI-51"]
         },
         {

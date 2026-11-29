@@ -42,6 +42,7 @@ Purpose: Source-backed fire safety facts for the game's Fire Episode (Levels at 
 - [S21] American Red Cross. "Children and Home Fires: Fast Facts" (fact sheet PDF, undated). https://www.redcross.org/content/dam/redcross/atg/PDF_s/Preparedness___Disaster_Recovery/Disaster_Preparedness/Home_Fire/FireChildrenFactSheet.pdf. Accessed 2026-11-26.
 - [S22] American Red Cross. "Frequently Asked Questions (FAQ)" on home fires (PDF, undated). https://www.redcross.org/content/dam/redcross/atg/PDF_s/Preparedness___Disaster_Recovery/Disaster_Preparedness/Home_Fire/FireFAQs.pdf. Accessed 2026-11-26.
 - [S23] Ready.gov (FEMA). "Home Fires" (last updated 26 February 2026). https://www.ready.gov/home-fires. Accessed 2026-11-26.
+- [S24] Nottinghamshire Fire and Rescue Service. "Warnings issued following chip pan fire" (10 July 2023). https://www.notts-fire.gov.uk/news/warnings-issued-following-chip-pan-fire/. Accessed 2026-11-28.
 
 ## 1. Official core wording
 
@@ -133,7 +134,7 @@ Purpose: Source-backed fire safety facts for the game's Fire Episode (Levels at 
 
 - FI-49: Children stay away from the stove. Keep a "safety zone" of 3 feet (1 meter) around it. [S11] "Have a "safety zone" of at least 3 feet (1 meter) around the stove" [S11] (Grade 2) "Only grown-ups should be around items that are hot or could get hot." [S14] "Keep children at least 3 feet away from stoves, heaters or anything that gets hot." BFP's preschool card "Play near the stove." is a thumbs-down item. [S1] "Thumbs down! Please don't do it!"
 - FI-50: Unattended cooking starts kitchen fires. Do not leave the stove on. [S1] (Coco story summary) "When cooking, you need to keep looking." and "Do not leave the stove running." [S11] "The leading cause of fires in the kitchen is unattended cooking."
-- FI-51: Grease or oil fire in a pan: never use water. Slide a lid over the pan and turn off the heat (adult action). Leave the lid on. [S3] "Never pour water into the burning greases or oils of the pry fan." [S13] "slide the lid over the pan and turn off the burner." and "Never throw water on the fire." [S11] "Never pour water on a cooking pan grease fire." [S16] "Keep a pan lid or baking sheet nearby."
+- FI-51: Grease or oil fire in a pan: never use water. Slide a lid over the pan and turn off the heat (adult action). Leave the lid on. Water can splash burning oil out of the pan and spread the fire. [S24] "This then splashes, spatters, and vaporises, carrying burning oil to create a huge fireball." [S3] "Never pour water into the burning greases or oils of the pry fan." [S13] "slide the lid over the pan and turn off the burner." and "Never throw water on the fire." [S11] "Never pour water on a cooking pan grease fire." [S16] "Keep a pan lid or baking sheet nearby."
 - FI-52: If the kitchen fire does not go out, get everyone out and call from outside. [S13] "get everyone out of your home. Call the fire department from outside." [S3] "Remember the most important thing is to get out of the house safely."
 - FI-53: If you smell LPG (gas) or think there is a leak, BFP says: [S3]
   - "Put out all open flames in the area immediately"
@@ -246,7 +247,7 @@ Purpose: Source-backed fire safety facts for the game's Fire Episode (Levels at 
 
 - Never put water on burning oil (FI-51). [S3] [S13] [S11]
 - BFP's manual shows this as a wrong action. [S3] (picture caption) "It shows someone attempting to extinguish a fire from burning oil by using water."
-- Note: no primary source read explains why in words (water makes the burning oil splash and spread). See the last section.
+- Water can splash burning oil out of the pan and spread the fire (FI-51). [S24]
 
 ### Running when clothes catch fire
 
@@ -366,7 +367,6 @@ Candidate situations only. These are not Level designs.
 - National BFP fire statistics for 2024 to 2026 by cause. Seen only in news, for example: SECONDARY ONLY, Manila Bulletin (https://mb.com.ph/2025/1/4/bfp-nationwide-2024-fire-incidents-up-by-1-823-from-previous-year) reports about 18,200 fires in 2024; GMA and Philstar (March 2025) report electrical causes still first, then open flames (candles, gas lamps), unattended cooking and embers. Not read on a BFP page.
 - A BFP number for children playing with fire as a share of all fires in the Philippines. BFP lists it as a common cause [S3] but gives no number. The "child-playing fires" numbers in [S21] are US data.
 - The reason why hiding is dangerous ("firefighters cannot find you"). Seen only in non-primary sources (Nationwide Children's Hospital, KidsHealth, ReadyNH). SECONDARY ONLY.
-- The reason why water on a grease fire is dangerous (splashing burning oil). Not stated in words in any primary source read. [S3] has only a picture caption.
 - The reason why elevators are unsafe in a fire. Not stated in any primary source read.
 - Ice, butter or toothpaste on burns by name. Primary sources read say only "creams, ointments, sprays, or other home remedies" [S11]. A Philippine news article (Philstar, 2015) lists "toothpaste, butter, ice or a slice of tomato" as things not to use. SECONDARY ONLY. No DOH page was read.
 - How common smoke alarms are in Philippine homes. No source found. BFP [S3] still tells families to install and test them.
