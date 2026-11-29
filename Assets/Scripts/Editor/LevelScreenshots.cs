@@ -85,6 +85,10 @@ namespace DisasterSafety.EditorTools
             var bedroomHard = new LevelId(Episode.Fire, Difficulty.Hard, 1);
             CaptureSharedSettingLevel(c, scenarios, Shot, bedroomHard, "fire-h1", "run_standing", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, bedroomHard, "fire-h1-girl", "run_standing", StudentKind.Girl);
+            CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Hard, 2),
+                "fire-h2", "open_door", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Hard, 3),
+                "fire-h3", "jump_window", StudentKind.Girl);
         }
 
         // Fire Easy 2's lit candle, the one prop whose pick-up and carry get their own shots.
@@ -454,6 +458,17 @@ namespace DisasterSafety.EditorTools
                     }
 
                     if (step.kind == ActOutStepKind.Say &&
+                        (step.line == UIStrings.ActOutHot || step.line == UIStrings.ActOutHelpHere))
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(step.line == UIStrings.ActOutHot ? StudentPose.FeelDoor : StudentPose.Signal, 0);
+                        setting.PositionReaction();
+                        student.bubble.Say(step.line);
+                        shot(prefix + (step.line == UIStrings.ActOutHot ? "-hot" : "-signal"), Array.Empty<ScreenPanel>());
+                        student.bubble.Hide();
+                    }
+                    if (step.kind == ActOutStepKind.Say &&
                         (step.line == UIStrings.ActOutSparks || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
                     {
                         student.PlaceAt(x, y);
@@ -533,6 +548,16 @@ namespace DisasterSafety.EditorTools
                 Outcome("-door-stop", setting.ActOutFor("back_bag"), false);
             if (s.SafeChoice.action == "stay_low")
                 Outcome("-door-stop", setting.ActOutFor("hide_cr"), false);
+            if (s.SafeChoice.action == "feel_door")
+            {
+                Outcome("-closet-stop", setting.ActOutFor("hide_closet"), false);
+                Outcome("-bed-stop", setting.ActOutFor("wait_bed"), false);
+            }
+            if (s.SafeChoice.action == "block_signal")
+            {
+                Outcome("-door-stop", setting.ActOutFor("open_hot_door"), false);
+                Outcome("-video-stop", setting.ActOutFor("take_video"), false);
+            }
             if (s.SafeChoice.action == "crawl_low")
             {
                 Outcome("-bed-stop", setting.ActOutFor("hide_bed"), false);

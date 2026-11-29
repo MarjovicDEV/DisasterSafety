@@ -1164,5 +1164,183 @@ namespace DisasterSafety.Tests
             c.finishButton.onClick.Invoke();
             Assert.That(c.completedPanel.IsVisible, Is.True);
         }
+
+        // Fire Hard 2 and 3 share the bedroom at night with Smoke and a closed door (design H2, H3).
+        static readonly LevelId DoorHard = new LevelId(Episode.Fire, Difficulty.Hard, 2);
+        static readonly LevelId TrappedHard = new LevelId(Episode.Fire, Difficulty.Hard, 3);
+        // The bedroom window opening, in art pixels (ArtSource/README-rollout.md, Fire Batch 7).
+        const float WindowLeft = 48f, WindowRight = 118f;
+        // The closet spans art x 236 to 282.
+        const float ClosetLeft = 236f, ClosetRight = 282f;
+
+        static GrownUpActor Firefighter(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveGrownUps, who => who != null && who.kind == GrownUpKind.Firefighter);
+
+        static bool Shown(LevelProp prop) => prop != null && prop.gameObject.activeInHierarchy;
+
+        static bool ShownActor(PoseActor actor) => actor != null && actor.body.gameObject.activeInHierarchy;
+
+        [UnityTest]
+        public IEnumerator FireHard2And3_OpenInTheBedroomAtNightWithSmokeAndAClosedDoor()
+        {
+            var library = GameServices.LoadScenarios();
+            foreach (var level in new[] { DoorHard, TrappedHard })
+            {
+                Assert.That(library.Playable.IsPlayable(level), Is.True, level.Key + " must be playable");
+                yield return StartLevel(level);
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("bedroom_v2"), level.Key);
+                Assert.That(c.ActiveSetting.ActiveFire.start, Is.EqualTo(FireStart.SeenSmoke), level.Key);
+                Assert.That(NightShown(), Is.True, level.Key);
+                Assert.That(SmokeShown(c), Is.True, level.Key);
+                Assert.That(FlamesShown(c), Is.False, level.Key);
+                Assert.That(Shown(Prop(c, "bedroom_door_closed")), Is.True, level.Key + ": the door is closed");
+                Assert.That(Shown(Prop(c, "bedroom_window_open")), Is.False, level.Key);
+                Assert.That(Shown(Prop(c, "bedroom_fire_yard")), Is.False, level.Key);
+                Assert.That(ShownActor(Mom(c)) && Mom(c).X > 0f, Is.False, level.Key + ": Mom is outside");
+                foreach (var key in new[] { "picture", "books", "box" })
+                    Assert.That(PropShown(c, key), Is.False, level.Key + " hides " + key);
+                yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionWhoa, "the Student to see the Smoke");
+                yield return ReadyToChoose(c);
+                Assert.That(c.Attempt.Scenario.choices, Has.Length.EqualTo(4), level.Key);
+            }
+            var hard3 = Level();
+            Assert.That(Firefighter(hard3), Is.Not.Null, "Hard 3 has the Firefighter");
+            Assert.That(Firefighter(hard3).frames.wave, Has.Length.EqualTo(2));
+            Assert.That(Firefighter(hard3).frames.kneel, Has.Length.EqualTo(2));
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard2_Boy_UnsafeStopsReset_ThenFeelsTheHotDoorAndLeavesByTheWindow()
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetStudent(StudentKind.Boy);
+            yield return StartLevel(DoorHard);
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var startX = c.ActiveSetting.StartX;
+            var startY = c.ActiveSetting.StartY;
+            Assert.That(startY, Is.GreaterThan(0f), "the Student starts on the bed");
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit));
+            var layers = c.ActiveSetting.ActiveFire.layers;
+
+            foreach (var action in new[] { "open_door", "hide_closet", "wait_bed" })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(StudentTop(c), Is.LessThan(SmokeBottom(layers)), action + " stays below the Smoke");
+                Assert.That(Shown(Prop(c, "bedroom_door_closed")), Is.True, action + ": the door never opens");
+                if (action == "open_door")
+                {
+                    Assert.That(c.Student.X, Is.LessThan(BedroomDoorLeft), "the Student stops at the door, before opening it");
+                    Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Reach));
+                }
+                if (action == "hide_closet")
+                {
+                    Assert.That(c.Student.X, Is.InRange(ClosetLeft, ClosetRight), "the Student stops at the closet door");
+                    Assert.That(c.Student.Pose, Is.Not.EqualTo(StudentPose.Crouch));
+                }
+                if (action == "wait_bed")
+                {
+                    Assert.That(c.Student.X, Is.EqualTo(startX));
+                    Assert.That(c.Student.Y, Is.EqualTo(startY));
+                    Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit));
+                }
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(startX), action);
+                Assert.That(c.Student.Y, Is.EqualTo(startY), action);
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit), action);
+            }
+
+            var watch = new CrawlWatch();
+            var crawl = c.StartCoroutine(WatchCrawl(c, watch));
+            Tap(c, "feel_door");
+            yield return WaitFor(() => c.Student.Pose == StudentPose.FeelDoor, "the back of the hand on the door");
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith("boy_feel_door_"));
+            Assert.That(c.Student.X, Is.LessThan(BedroomDoorLeft));
+            Assert.That(c.Student.FacingLeft, Is.False, "the Student faces the door");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ActOutHot, "the Student to feel the heat");
+            Assert.That(Shown(Prop(c, "bedroom_door_closed")), Is.True, "the hot door stays closed");
+            yield return WaitFor(() => Shown(Prop(c, "bedroom_window_open")), "the window to open");
+            Assert.That(c.Student.X, Is.InRange(WindowLeft, WindowRight), "the Student opens the window");
+            yield return FeedbackShown(c);
+            c.StopCoroutine(crawl);
+            Assert.That(watch.Frames, Is.GreaterThan(30));
+            Assert.That(watch.HighestTop, Is.LessThan(watch.SmokeBottom), "the crawls stay below the Smoke");
+            Assert.That(Shown(Prop(c, "bedroom_fire_yard")), Is.True, "the Student is outside in the yard");
+            Assert.That(ShownActor(Mom(c)), Is.True, "Mom waits at the Meeting Place");
+            Assert.That(Mathf.Abs(Mom(c).X - c.Student.X), Is.LessThan(60f), "the Student is with Mom");
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy));
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard3_Girl_UnsafeStopsReset_ThenBlocksTheGapSignalsAndTheFirefighterComes()
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetStudent(StudentKind.Girl);
+            yield return StartLevel(TrappedHard);
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var startX = c.ActiveSetting.StartX;
+            var layers = c.ActiveSetting.ActiveFire.layers;
+            var firefighter = Firefighter(c);
+            Assert.That(ShownActor(firefighter) && firefighter.Y >= 70f, Is.False, "no Firefighter at the window yet");
+            Assert.That(Shown(Prop(c, "bedroom_blanket")), Is.True);
+            Assert.That(Shown(Prop(c, "bedroom_cloth")), Is.True);
+            Assert.That(Shown(Prop(c, "bedroom_blanket_gap")), Is.False);
+
+            foreach (var action in new[] { "jump_window", "open_hot_door", "take_video" })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(StudentTop(c), Is.LessThan(SmokeBottom(layers)), action + " stays below the Smoke");
+                Assert.That(Shown(Prop(c, "bedroom_door_closed")), Is.True, action + ": the door never opens");
+                Assert.That(Shown(Prop(c, "bedroom_window_open")), Is.False, action + ": the window stays shut");
+                if (action == "jump_window")
+                {
+                    Assert.That(c.Student.X, Is.InRange(WindowLeft, WindowRight), "the Student stops below the sill");
+                    Assert.That(c.Student.Y, Is.LessThan(20f), "the Student never climbs up");
+                }
+                if (action == "open_hot_door")
+                {
+                    Assert.That(c.Student.X, Is.LessThan(BedroomDoorLeft));
+                    Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Reach));
+                }
+                if (action == "take_video")
+                {
+                    Assert.That(c.Student.X, Is.EqualTo(startX));
+                    Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Phone));
+                }
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(startX), action);
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Idle), action);
+            }
+
+            Tap(c, "block_signal");
+            yield return WaitFor(() => Shown(Prop(c, "bedroom_blanket_gap")), "the blanket in the gap under the door");
+            Assert.That(Shown(Prop(c, "bedroom_blanket")), Is.False, "the blanket left the bed");
+            Assert.That(Shown(Prop(c, "bedroom_door_closed")), Is.True);
+            yield return WaitFor(() => c.Student.Pose == StudentPose.Signal, "the cloth waving at the window");
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith("girl_signal_"));
+            Assert.That(c.Student.X, Is.InRange(WindowLeft, WindowRight));
+            Assert.That(Shown(Prop(c, "bedroom_window_open")), Is.True);
+            Assert.That(Shown(Prop(c, "bedroom_cloth")), Is.False, "the Student holds the cloth");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ActOutHelpHere, "the call for help");
+            yield return WaitFor(() => Mom(c).Pose == GrownUpPose.Phone && ShownActor(Mom(c)), "Mom calling 911 outside");
+            Assert.That(Shown(Prop(c, "bedroom_fire_yard")), Is.True, "Mom is outside in the yard");
+            yield return FeedbackShown(c);
+            Assert.That(Shown(Prop(c, "bedroom_fire_yard")), Is.False, "back in the bedroom");
+            Assert.That(ShownActor(firefighter), Is.True, "the Firefighter reaches the window");
+            Assert.That(firefighter.X, Is.InRange(WindowLeft, WindowRight));
+            Assert.That(firefighter.Pose, Is.EqualTo(GrownUpPose.Wave));
+            Assert.That(firefighter.CurrentSprite.name, Does.StartWith("firefighter_wave_"));
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy));
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
     }
 }

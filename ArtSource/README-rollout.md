@@ -559,6 +559,13 @@ Actor coordinates below refer to the centre of the feet or ground registration i
 
 Fire Hard 1 shows the open door (`bedroom_door_1`) at (319,102), the toy at (287,198), then `night_overlay` at (0,0) and the Smoke layers over it. The Student is drawn above the Night tint. The Student starts in the `sit` pose on the mattress at x=160, 20 pixels above the floor line, and steps off its front edge to (172,230). The crawl goes to (330,230), then into the doorway at (348,209). The three Unsafe stops are a crouch at (172,230) in front of the bed, a run that stops at (270,230), and a walk that stops at (258,230) before the toy. The Earthquake Normal 1 picture, books and boxes are hidden in this Level.
 
+### Fire Hard 2 and 3 in Unity
+
+Fire Hard 2 and 3 share one cast. It holds the closed door (`bedroom_door_0`) at (319,102), the toy, the blanket at (148,191), the hidden blanket gap at (320,205), the cloth at (394,155) and the hidden open window at (50,57), then the Night tint and the Smoke. The Firefighter is drawn over the Smoke and clipped to the window opening, 36×41 at (66,99). It rises from x=84, 20 pixels above the floor line, where it is hidden, to 70 pixels above the floor line, where the helmet reaches the top of the opening. The yard view (`bg_yard`) covers the room for the outdoor beats under a solid tint of the Night colour (35,44,94) at alpha 169, and Mom waits off screen at x=-40 until then.
+
+- **Hard 2.** The Student starts on the bed like Hard 1. The Safe path crawls to (290,230), then (304,216) to feel the door, crawls back to (250,230) and (86,221), reaches up and opens the window. In the yard the Student stands at (196,230) and Mom at (236,230). The stops are a reach at (304,216), the closet door at (259,218), and sitting on the bed.
+- **Hard 3.** The Student starts at (290,230). The Safe path reaches for the blanket from (186,230), carries it to (306,230) and puts it in the gap, reaches up for the cloth at (398,230), and signals at (86,215). Mom calls from (236,230) in the yard. The stops are below the sill at (86,215), a reach at (304,216), and the phone pose at the start.
+
 ## Fire Batch 8 — Yard and siga (approved)
 
 Run `aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param only=yard,icons_fire_yard --script ArtSource/scripts/build.lua`. Use `icons=` to select individual Choice icons. Each basename has an editable source under `ArtSource/<folder>/` and PNG exports under `Assets/Art/<folder>/`.

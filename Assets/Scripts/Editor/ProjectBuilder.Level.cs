@@ -399,15 +399,50 @@ namespace DisasterSafety.EditorTools
             smoke.start = FireStart.SeenSmoke;
             night.gameObject.SetActive(false);
 
+            // Fire Hard 2 and 3's cast: the closed door, the toy, the blanket, the cloth and the window that
+            // opens, under the Night tint and the Smoke. The Firefighter comes up outside the window, clipped to
+            // its opening (36x41 at (66,99)) and drawn over the Smoke so the face always shows. The yard covers
+            // the room for the outdoor beats, with Mom at the Meeting Place; she waits off to the left until then.
+            var trapped = Stretch(Rect("Fire Hard 2 and 3 Cast", group));
+            var closedDoor = BuildProp(trapped, "bedroom_door_closed", "Level/v2/bedroom_door_0", 319, 102, Vector2.zero);
+            ArtImage(trapped, "Toy", S("Level/v2/bedroom_toy"), 287, 198);
+            // Held props sit centred on the carry pose's hands, about (23, 30) in the 32x50 frame.
+            var blanket = BuildProp(trapped, "bedroom_blanket", "Level/v2/bedroom_blanket", 148, 191, new Vector2(7.5f, 12.5f) * Px);
+            var gap = BuildProp(trapped, "bedroom_blanket_gap", "Level/v2/bedroom_blanket_gap", 320, 205, Vector2.zero, visible: false);
+            var cloth = BuildProp(trapped, "bedroom_cloth", "Level/v2/bedroom_cloth", 394, 155, Vector2.zero);
+            var windowOpen = BuildProp(trapped, "bedroom_window_open", "Level/v2/bedroom_window_open", 50, 57, Vector2.zero, visible: false);
+            ArtImage(trapped, "Night", S("Level/v2/night_overlay"), 0, 0).gameObject.AddComponent<NightLayer>();
+            var trappedSmoke = trapped.gameObject.AddComponent<FireEffect>();
+            trappedSmoke.layers = BuildFireLayers(trapped);
+            trappedSmoke.start = FireStart.SeenSmoke;
+            var windowView = Stretch(Rect("Window Opening", trapped));
+            windowView.gameObject.AddComponent<RectMask2D>().padding =
+                new Vector4(66f * Px, (270f - 140f) * Px, (480f - 102f) * Px, 99f * Px);
+            // Below the opening the Firefighter is hidden. At y 70 the helmet top is at the opening's top row.
+            var firefighter = BuildFirefighter(windowView, 84f, 20f);
+            var yard = BuildProp(trapped, "bedroom_fire_yard", "Level/v2/bg_yard", 0, 0, Vector2.zero, visible: false);
+            // The same dark blue as the Night tint, without the bedroom's window and lamp glow.
+            Img(Stretch(Rect("Night Outside", (RectTransform)yard.transform)), S("UI/solid"), new Color32(35, 44, 94, 169));
+            var outsideMom = BuildMom(trapped, -40f);
+            outsideMom.frames.phone = Frames("GrownUp/mom_fire_call", 2);
+            trapped.gameObject.SetActive(false);
+
             setting.student = BuildStudent(group, withBubble: true);
             setting.student.boy.crawl = Frames("Student/boy_crawl", 4);
             setting.student.girl.crawl = Frames("Student/girl_crawl", 4);
+            setting.student.boy.feelDoor = Frames("Student/boy_feel_door", 2);
+            setting.student.girl.feelDoor = Frames("Student/girl_feel_door", 2);
+            setting.student.boy.signal = Frames("Student/boy_signal", 2);
+            setting.student.girl.signal = Frames("Student/girl_signal", 2);
             setting.startX = 306f;
             setting.startPose = StudentPose.Idle;
 
             // The Student sits up on the mattress (top row about art y 205) in Fire Hard 1, and steps off its
             // front edge onto the floor line. The open door's threshold is art row 209, 21 above the floor line.
             const float onBedX = 160f, onBedY = 20f, offBedX = 172f;
+            // Hard 2's door check is at (304,216) and its window at (86,221); Hard 3 signals at (86,215).
+            const float doorCheckX = 304f, doorCheckY = 14f, windowX = 86f, crawlWindowY = 9f, signalY = 15f;
+            const float trappedX = 290f, yardStudentX = 196f, yardMomX = 236f;
             setting.levelStarts = new[]
             {
                 new LevelStart
@@ -419,6 +454,19 @@ namespace DisasterSafety.EditorTools
                 {
                     level = "Fire/Hard/1", x = onBedX, y = onBedY, pose = StudentPose.Sit, cast = night.gameObject,
                     props = new[] { bed }, fire = smoke, smoke = true,
+                },
+                new LevelStart
+                {
+                    level = "Fire/Hard/2", x = onBedX, y = onBedY, pose = StudentPose.Sit, cast = trapped.gameObject,
+                    props = new[] { bed, closedDoor, blanket, gap, cloth, windowOpen, yard },
+                    grownUps = new[] { outsideMom }, fire = trappedSmoke, smoke = true,
+                },
+                // Hard 3 starts after the door was found hot: the Student stands back from it.
+                new LevelStart
+                {
+                    level = "Fire/Hard/3", x = trappedX, cast = trapped.gameObject,
+                    props = new[] { bed, closedDoor, blanket, gap, cloth, windowOpen, yard },
+                    grownUps = new[] { outsideMom, firefighter }, fire = trappedSmoke, smoke = true,
                 },
             };
 
@@ -505,6 +553,97 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "run_standing", stopAfter = 1,
                     steps = new[] { ActOutStep.Walk(offBedX), ActOutStep.Run(270f) },
+                },
+                // Fire Hard 2's Safe Choice (FI-21, FI-22, FI-34, FI-13): crawl to the closed door, feel it with the
+                // back of the hand, find it hot, crawl to the window, open it, and join Mom at the Meeting Place.
+                new ActOut
+                {
+                    key = "feel_door",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(offBedX),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.3f),
+                        ActOutStep.Crawl(290f),
+                        ActOutStep.Crawl(doorCheckX, doorCheckY),
+                        ActOutStep.Pose(StudentPose.FeelDoor, 0.6f),
+                        ActOutStep.Say(UIStrings.ActOutHot, 1f),
+                        ActOutStep.Crawl(250f),
+                        ActOutStep.Crawl(windowX, crawlWindowY),
+                        ActOutStep.Pose(StudentPose.ReachUp, 0.4f),
+                        ActOutStep.PropShow(windowOpen.gameObject),
+                        ActOutStep.Wait(0.4f),
+                        ActOutStep.PropShow(yard.gameObject),
+                        ActOutStep.StageStudent(yardStudentX, 0f),
+                        ActOutStep.StageActor(outsideMom, yardMomX, 0f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Crawl to the door and reach for the handle, and stop before it opens.
+                new ActOut
+                {
+                    key = "open_door", stopAfter = 4, stopPose = StudentPose.Reach,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(offBedX), ActOutStep.Pose(StudentPose.Crouch, 0.3f), ActOutStep.Crawl(290f),
+                        ActOutStep.Crawl(doorCheckX, doorCheckY), ActOutStep.Pose(StudentPose.Reach, 0.4f),
+                    },
+                },
+                // Walk to the closet door (x 236 to 282, foot row 214) and stop there.
+                new ActOut
+                {
+                    key = "hide_closet", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(offBedX), ActOutStep.Walk(259f, 12f) },
+                },
+                new ActOut
+                {
+                    key = "wait_bed", stopAfter = 0, stopPose = StudentPose.Sit,
+                    steps = new[] { ActOutStep.Pose(StudentPose.Sit, 0.6f) },
+                },
+                // Fire Hard 3's Safe Choice (FI-24, FI-77): take the blanket from the bed and push it into the gap
+                // under the hot door, take the cloth from the shelf, open the window and wave it, calling for help.
+                // Outside, Mom calls 911. Back in the bedroom, the Firefighter comes up to the window and waves.
+                new ActOut
+                {
+                    key = "block_signal",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(186f),
+                        ActOutStep.Pose(StudentPose.Reach, 0.3f),
+                        ActOutStep.PropPickUp(blanket.gameObject),
+                        ActOutStep.Carry(306f),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.35f),
+                        ActOutStep.PropHide(blanket.gameObject),
+                        ActOutStep.PropShow(gap.gameObject),
+                        ActOutStep.Walk(398f),
+                        ActOutStep.Pose(StudentPose.ReachUp, 0.35f),
+                        ActOutStep.PropHide(cloth.gameObject),
+                        ActOutStep.Walk(windowX, signalY),
+                        ActOutStep.PropShow(windowOpen.gameObject),
+                        ActOutStep.Pose(StudentPose.Signal),
+                        ActOutStep.Say(UIStrings.ActOutHelpHere, 1.4f),
+                        ActOutStep.PropShow(yard.gameObject),
+                        ActOutStep.HideActor(),
+                        ActOutStep.StageActor(outsideMom, yardMomX, 0f),
+                        ActOutStep.GrownUpPoseStep(outsideMom, GrownUpPose.Phone, 1.4f),
+                        ActOutStep.PropHide(yard.gameObject),
+                        ActOutStep.HideActor(outsideMom),
+                        ActOutStep.StageStudent(windowX, signalY),
+                        ActOutStep.GrownUpWalk(firefighter, 84f, 70f),
+                        ActOutStep.GrownUpPoseStep(firefighter, GrownUpPose.Wave),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // The Unsafe stops stay on the floor: below the sill, at the door before it opens, and in place.
+                new ActOut { key = "jump_window", stopAfter = 0, steps = new[] { ActOutStep.Walk(windowX, signalY) } },
+                new ActOut
+                {
+                    key = "open_hot_door", stopAfter = 1, stopPose = StudentPose.Reach,
+                    steps = new[] { ActOutStep.Walk(doorCheckX, doorCheckY), ActOutStep.Pose(StudentPose.Reach, 0.4f) },
+                },
+                new ActOut
+                {
+                    key = "take_video", stopAfter = 0, stopPose = StudentPose.Phone,
+                    steps = new[] { ActOutStep.Pose(StudentPose.Phone, 0.5f) },
                 },
                 // Walk toward the toy by the closet, and stop reaching for it, before the hand gets there.
                 new ActOut
@@ -819,6 +958,33 @@ namespace DisasterSafety.EditorTools
         {
             var grip = new Vector2(23f - width / 2f, 20f - height / 2f) * Px;
             return BuildProp(parent, key, "Level/v2/home_" + key, x, y, grip, visible);
+        }
+
+        // The Firefighter: 36x62 frames registered at (18,61), the mask at the neck so the face shows
+        // (ArtSource/README-rollout.md, Fire Batch 4).
+        static GrownUpActor BuildFirefighter(RectTransform parent, float startX, float startY)
+        {
+            var r = Rect("Firefighter", parent);
+            r.anchorMin = r.anchorMax = Vector2.zero;
+            r.pivot = new Vector2(0.5f, 0f);
+            r.sizeDelta = new Vector2(36f * Px, 62f * Px);
+
+            var firefighter = r.gameObject.AddComponent<GrownUpActor>();
+            firefighter.kind = GrownUpKind.Firefighter;
+            firefighter.unitsPerPixel = Px;
+            firefighter.feetY = 1080f - 230f * Px;
+            firefighter.startX = startX;
+            firefighter.startY = startY;
+            firefighter.frames = new GrownUpFrames
+            {
+                idle = Frames("GrownUp/firefighter_idle", 2),
+                walk = Frames("GrownUp/firefighter_walk", 4),
+                wave = Frames("GrownUp/firefighter_wave", 2),
+                kneel = Frames("GrownUp/firefighter_kneel", 2),
+            };
+            firefighter.body = Img(Stretch(Rect("Body", r)), firefighter.frames.idle[0], Color.white);
+            firefighter.PlaceAtStart();
+            return firefighter;
         }
 
         static GrownUpActor BuildMom(RectTransform parent, float startX)
