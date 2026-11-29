@@ -490,6 +490,23 @@ namespace DisasterSafety.EditorTools
             var park = BuildHomeProp(meeting, "park_card", 213, 176, 16, 13);
             var house = BuildHomeProp(meeting, "house_card", 232, 176, 16, 13);
 
+            // Fire Normal 5 uses its own cast. The family reaches the closed front door on the left.
+            var outletCast = Stretch(Rect("Fire Normal 5 Cast", shaking));
+            var outlet = BuildAnimatedProp(outletCast, "home_outlet", 271, 149, 3, 0.15f);
+            var outletFire = outletCast.gameObject.AddComponent<FireEffect>();
+            outletFire.start = FireStart.SeenFlames;
+            outletFire.layers = BuildFireLayers(outletCast);
+            var flamesAt = Rect("Outlet Flames Base", outletCast);
+            flamesAt.anchorMin = flamesAt.anchorMax = flamesAt.pivot = Vector2.zero;
+            flamesAt.anchoredPosition = new Vector2(289f * Px, 1080f - 155f * Px);
+            // Put the sparks on the right side of the outlet so their silhouette stays clear of the Flames.
+            var sparks = BuildAnimatedProp(outletCast, "sparks", 291, 140, 3, 0.11f);
+            var outletMom = BuildMom(outletCast, 42f);
+            outletMom.startY = 18f;
+            outletMom.PlaceAtStart();
+            var outletDad = BuildDad(outletCast, -24f, 0f, Frames("GrownUp/dad_idle", 2));
+            outletCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
             setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
@@ -505,6 +522,12 @@ namespace DisasterSafety.EditorTools
                     level = "Fire/Easy/1", x = 237f, cast = fireHome.gameObject,
                     reactionPosition = new Vector2(144f, 44f),
                     props = new[] { lighter }, grownUps = new[] { fireMom },
+                },
+                new LevelStart
+                {
+                    level = "Fire/Normal/5", x = 128f, cast = outletCast.gameObject,
+                    props = new[] { outlet, sparks }, grownUps = new[] { outletDad, outletMom },
+                    fire = outletFire, smoke = false, flamesAt = flamesAt,
                 },
                 new LevelStart
                 {
@@ -539,6 +562,28 @@ namespace DisasterSafety.EditorTools
                 new ActOut
                 {
                     key = "light_it", steps = new[] { ActOutStep.Walk(219f), ActOutStep.Face(true) },
+                },
+                new ActOut
+                {
+                    // The Student stays behind Dad, with the Reaction to the right of the family.
+                    key = "tell_dad", placeReaction = true, reactionPosition = new Vector2(172f, 8f),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(104f, -5f), ActOutStep.Face(true), ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ActOutSparks, 1.2f),
+                        ActOutStep.Face(false), ActOutStep.Pose(StudentPose.Idle),
+                        ActOutStep.GrownUpWalk(outletDad, 71f, 4f),
+                        ActOutStep.WalkWith(outletDad, 85f, -5f, new Vector2(55f, 16f)),
+                        ActOutStep.GrownUpWalk(outletMom, 23f, 19f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Both stops stay on clear floor before the table, well short of the cords.
+                new ActOut { key = "water", stopAfter = 0, steps = new[] { ActOutStep.Walk(145f, -5f) } },
+                new ActOut
+                {
+                    key = "pull_plugs", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(154f, -5f), ActOutStep.Pose(StudentPose.Reach, 0.4f) },
                 },
                 new ActOut
                 {
@@ -782,8 +827,8 @@ namespace DisasterSafety.EditorTools
             // Easy 3: the pot boils over on the lit burner while Mom is outside the screen door. The burner
             // is drawn over the pot so its flames show under the pot.
             var potCast = Stretch(Rect("Fire Easy 3 Cast", group));
-            var pot = BuildKitchenLoop(potCast, "kitchen_pot", 311, 155, 2, 0.26f);
-            var potBurner = BuildKitchenLoop(potCast, "kitchen_burner", 314, 170, 2, 0.18f);
+            var pot = BuildAnimatedProp(potCast, "kitchen_pot", 311, 155, 2, 0.26f);
+            var potBurner = BuildAnimatedProp(potCast, "kitchen_burner", 314, 170, 2, 0.18f);
             var outsideMom = BuildMom(potCast, -20f);
             outsideMom.startY = 20f;
             outsideMom.frames.turnOffStove = new[] { S("GrownUp/mom_lid_1") };
@@ -796,7 +841,7 @@ namespace DisasterSafety.EditorTools
             // over them once it covers the pan.
             var panCast = Stretch(Rect("Fire Normal 4 Cast", group));
             var pan = BuildProp(panCast, "kitchen_pan", "Level/v2/kitchen_pan", 301, 166, Vector2.zero);
-            var panBurner = BuildKitchenLoop(panCast, "kitchen_burner", 314, 170, 2, 0.18f);
+            var panBurner = BuildAnimatedProp(panCast, "kitchen_burner", 314, 170, 2, 0.18f);
             var fire = panCast.gameObject.AddComponent<FireEffect>();
             fire.start = FireStart.SeenFlames;
             fire.layers = BuildFireLayers(panCast, "Level/v2/flames_pan", 3);
@@ -907,8 +952,8 @@ namespace DisasterSafety.EditorTools
             return setting;
         }
 
-        // A kitchen prop that loops its frames (the boiling pot, the lit burner).
-        static LevelProp BuildKitchenLoop(RectTransform parent, string key, int x, int y, int frames, float seconds)
+        // A prop that loops its frames, such as the lit burner or the outlet sparks.
+        static LevelProp BuildAnimatedProp(RectTransform parent, string key, int x, int y, int frames, float seconds)
         {
             var loop = BuildLevelAnimation(parent, key, Frames("Level/v2/" + key, frames), x, y, 1f / seconds,
                 onlyWhileShaking: false);
@@ -1512,7 +1557,7 @@ namespace DisasterSafety.EditorTools
             return setting;
         }
 
-        static GrownUpActor BuildDad(RectTransform parent, float startX, float startY)
+        static GrownUpActor BuildDad(RectTransform parent, float startX, float startY, Sprite[] idle = null)
         {
             var r = Rect("Dad", parent);
             r.anchorMin = r.anchorMax = Vector2.zero;
@@ -1527,10 +1572,11 @@ namespace DisasterSafety.EditorTools
             dad.startY = startY;
             dad.frames = new GrownUpFrames
             {
+                idle = idle,
                 walk = Frames("GrownUp/dad_walk", 4),
                 kneel = Frames("GrownUp/dad_kneel", 2),
             };
-            dad.body = Img(Stretch(Rect("Body", r)), dad.frames.walk[1], Color.white);
+            dad.body = Img(Stretch(Rect("Body", r)), dad.frames.For(GrownUpPose.Idle)[0], Color.white);
             dad.PlaceAtStart();
             return dad;
         }

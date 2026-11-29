@@ -10,7 +10,7 @@ namespace DisasterSafety.Game.UI
         Bell,
         /// <summary>A Grown-up shouts "Fire!" in a speech bubble (home).</summary>
         Shout,
-        /// <summary>The Student sees the Flames: nothing rings and nobody shouts (Normal 4's kitchen).</summary>
+        /// <summary>The Student sees the Flames: nothing rings and nobody shouts.</summary>
         SeenFlames,
     }
 
