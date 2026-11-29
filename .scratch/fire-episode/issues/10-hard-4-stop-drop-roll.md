@@ -4,7 +4,7 @@
 
 **Blocked by:** 03.
 
-**Status:** ready-for-agent
+**Status** — Built on 2026-11-29. The researcher approved the Hard 4 wording on 2026-11-29. BuildAllBatch, EditMode (303/303), PlayMode (150/150) and the screenshot batch pass, and all 400 earlier screenshots are byte-identical. Evidence is in `D:/GameDEV/fire-episode-scratch/10-hard-4-stop-drop-roll/`.
 
 Read the [Fire specification](../../../docs/specs/fire-episode.md), the [Fire design](../../../docs/design/fire-episode.md), [ADR 0004](../../../docs/adr/0004-fire-safety-rules.md), the [Fire research](../../../docs/research/fire-safety.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs.
 

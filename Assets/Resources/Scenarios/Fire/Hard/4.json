@@ -1,0 +1,47 @@
+{
+    "level": "Fire/Hard/4",
+    "phase": "during",
+    "setting": "yard",
+    "goal": { "text": "Put out the flame on your sleeve.", "sources": ["FI-25"] },
+    "intro": { "text": "Your sleeve catches fire near the siga. What will you do?", "sources": ["FI-27"] },
+    "hint": { "text": "How can you put it out while staying on the ground?", "sources": ["FI-25"] },
+    "lesson": { "text": "If your clothes catch fire, stop and drop to the ground. Cover your face with your hands. Roll until the flame is out.", "sources": ["FI-25"] },
+    "choices": [
+        {
+            "id": "run_help",
+            "label": "Run for help",
+            "icon": "icon_fire_run_help",
+            "action": "run_help",
+            "safe": false,
+            "feedback": "Running makes the fire burn faster. Stop, Drop, and Roll.",
+            "sources": ["FI-26", "FI-25"]
+        },
+        {
+            "id": "stop_drop_roll",
+            "label": "Stop, Drop, and Roll",
+            "icon": "icon_fire_stop_drop_roll",
+            "action": "stop_drop_roll",
+            "safe": true,
+            "feedback": "You covered your face and rolled until the flame went out. Cool the burn with cool water and tell an adult.",
+            "sources": ["FI-25", "FI-28", "FI-29"]
+        },
+        {
+            "id": "beat_hands",
+            "label": "Beat it with your hands",
+            "icon": "icon_fire_beat_hands",
+            "action": "beat_hands",
+            "safe": false,
+            "feedback": "Beating at the flame leaves your face uncovered. Cover your face and roll until the flame is out.",
+            "sources": ["FI-25"]
+        },
+        {
+            "id": "wave_arms",
+            "label": "Wave your arms",
+            "icon": "icon_fire_wave_arms",
+            "action": "wave_arms",
+            "safe": false,
+            "feedback": "Waving leaves your face uncovered. Cover your face and roll until the flame is out.",
+            "sources": ["FI-26", "FI-25"]
+        }
+    ]
+}

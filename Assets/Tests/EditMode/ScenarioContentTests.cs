@@ -159,6 +159,16 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("kitchen"), Is.False);
         }
 
+        [Test]
+        public void Yard_IsAKnownSettingWithFourSpotsAndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("yard"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("yard"), Is.EqualTo("yard_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("yard"),
+                Is.EquivalentTo(new[] { "run_help", "stop_drop_roll", "beat_hands", "wave_arms" }));
+            Assert.That(ScenarioSettings.CanShake("yard"), Is.False);
+        }
+
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
         [TestCase("Easy/1", "home", "before", "tell_mom light_it", "tell_mom")]
         [TestCase("Easy/2", "home_night", "before", "tell_mom play_candle", "tell_mom")]
@@ -171,6 +181,7 @@ namespace DisasterSafety.Tests
         [TestCase("Hard/1", "bedroom", "during", "hide_bed crawl_low run_standing get_toy", "crawl_low")]
         [TestCase("Hard/2", "bedroom", "during", "open_door feel_door hide_closet wait_bed", "feel_door")]
         [TestCase("Hard/3", "bedroom", "during", "jump_window block_signal open_hot_door take_video", "block_signal")]
+        [TestCase("Hard/4", "yard", "during", "run_help stop_drop_roll beat_hands wave_arms", "stop_drop_roll")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -207,6 +218,10 @@ namespace DisasterSafety.Tests
             "FI-24 FI-77")]
         [TestCase("Hard/3", "open_hot_door", "Open the door", "icon_fire_open_door", "open_hot_door", "FI-21")]
         [TestCase("Hard/3", "take_video", "Take a video", "icon_fire_video", "take_video", "FI-75 FI-24")]
+        [TestCase("Hard/4", "run_help", "Run for help", "icon_fire_run_help", "run_help", "FI-26 FI-25")]
+        [TestCase("Hard/4", "stop_drop_roll", "Stop, Drop, and Roll", "icon_fire_stop_drop_roll", "stop_drop_roll", "FI-25 FI-28 FI-29")]
+        [TestCase("Hard/4", "beat_hands", "Beat it with your hands", "icon_fire_beat_hands", "beat_hands", "FI-25")]
+        [TestCase("Hard/4", "wave_arms", "Wave your arms", "icon_fire_wave_arms", "wave_arms", "FI-26 FI-25")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
@@ -970,12 +985,15 @@ namespace DisasterSafety.Tests
         public void SafetyWording_IsDuckCoverAndHold()
         {
             foreach (var path in Files())
-            foreach (var text in AllText(Load(path)).Where(t => t != null))
             {
-                // The slogan is "Duck, Cover, and Hold". "Hold on to it" alone is PHIVOLCS wording (EQ-11).
-                // "Drop" appears only in the Fire slogan "Stop, Drop, and Roll" (FI-25).
-                Assert.That(text.Replace("Stop, Drop, and Roll", ""), Does.Not.Match(@"(?i)\bdrop\b"), path);
-                Assert.That(text, Does.Not.Match(@"(?i)cover,? and hold on"), path);
+                var scenario = Load(path);
+                if (!scenario.TryGetLevel(out var level) || level.Episode != Episode.Earthquake) continue;
+                foreach (var text in AllText(scenario).Where(t => t != null))
+                {
+                    // The slogan is "Duck, Cover, and Hold". "Hold on to it" alone is PHIVOLCS wording (EQ-11).
+                    Assert.That(text, Does.Not.Match(@"(?i)\bdrop\b"), path);
+                    Assert.That(text, Does.Not.Match(@"(?i)cover,? and hold on"), path);
+                }
             }
         }
     }

@@ -13,6 +13,7 @@ namespace DisasterSafety.Core
         public const string Bedroom = "bedroom";
         public const string HomeNight = "home_night";
         public const string Kitchen = "kitchen";
+        public const string Yard = "yard";
         public const string Home = "home";
         public const string Schoolyard = "schoolyard";
         public const string Beach = "beach";
@@ -25,7 +26,7 @@ namespace DisasterSafety.Core
             Array.AsReadOnly(new[]
             {
                 Classroom, Corridor, ClassroomAfter, Bedroom, Home, HomeNight, Kitchen, Schoolyard, Beach,
-                MallA, MallB, HomeAfter, EvacuationArea,
+                MallA, MallB, HomeAfter, EvacuationArea, Yard,
             });
 
         public static bool IsKnown(string key) => All.Contains(key);
@@ -45,6 +46,7 @@ namespace DisasterSafety.Core
                 case Home: return HomeSpots;
                 case HomeNight: return HomeNightSpots;
                 case Kitchen: return KitchenSpots;
+                case Yard: return YardSpots;
                 case Schoolyard: return SchoolyardSpots;
                 case Beach: return BeachSpots;
                 case MallA: return MallASpots;
@@ -75,6 +77,7 @@ namespace DisasterSafety.Core
         static readonly string[] HomeNightSpots = { "tell_mom", "play_candle" };
         // Fire Easy 3 uses call_mom and move_pot. Fire Normal 4 uses shout_out, water and carry_pan.
         static readonly string[] KitchenSpots = { "call_mom", "move_pot", "shout_out", "water", "carry_pan" };
+        static readonly string[] YardSpots = { "run_help", "stop_drop_roll", "beat_hands", "wave_arms" };
         static readonly string[] HomeSpots =
         {
             "hidden", "go_bag", "toys",
