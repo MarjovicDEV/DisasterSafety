@@ -1466,5 +1466,226 @@ namespace DisasterSafety.Tests
                 Assert.That(yard.GetComponentsInChildren<LevelProp>(), Is.Empty, level.Key);
             }
         }
+
+        // Fire Hard 5 plays in the mall food court (mall_a) and cuts to the stairs (bg_mall_b) in the Safe
+        // Act-out (design H5). Placements are in ArtSource/README-rollout.md (Fire Batch 9).
+        static readonly LevelId MallHard = new LevelId(Episode.Fire, Difficulty.Hard, 5);
+        static readonly LevelId EarthquakeMallA = new LevelId(Episode.Earthquake, Difficulty.Hard, 3);
+        static readonly LevelId EarthquakeMallB = new LevelId(Episode.Earthquake, Difficulty.Hard, 4);
+        const float MallStartX = 229f, MallMomX = 253f;
+        // The elevator call button is at about art x 376 and the doors start at about x 390.
+        const float MallElevatorButtonX = 376f;
+        // The toy-shop window starts at about art x 278; the toy on its shelf starts at x 317.
+        const float MallShopWindowLeft = 278f;
+        // The mall frontage in bg_mall_b ends at x 373; the Meeting Place is out in the parking.
+        const float MallFrontageRight = 373f, MeetingPlaceX = 430f, MeetingPlaceMomX = 404f;
+        // The upper landing in bg_mall_b is 52 art pixels above the ground-floor line.
+        const float MallLandingY = 52f;
+
+        static readonly string[] MallFireProps = { "mall_exit_sign", "mall_toy_shop_toy", "mall_fire_stairs" };
+
+        [UnityTest]
+        public IEnumerator FireHard5_RingsTheFireBellInTheFoodCourt_WithLightSmokeMomTheExitSignAndTheToy()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Playable.IsPlayable(MallHard), Is.True, "Fire Hard 5 must be playable");
+            yield return StartLevel(MallHard);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo(ScenarioSettings.ActionArtKey(ScenarioSettings.MallA)));
+            Assert.That(c.Attempt.Scenario.Shakes, Is.False, "a Fire Level never shakes");
+            Assert.That(c.Attempt.Scenario.StartsFireEffect, Is.True);
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False);
+            var fire = c.ActiveSetting.ActiveFire;
+            Assert.That(fire, Is.Not.Null, "Fire Hard 5 has its own Fire effect");
+            Assert.That(fire.start, Is.EqualTo(FireStart.Bell), "the mall uses the Fire Bell (F5)");
+            Assert.That(fire.bell, Is.Not.Null);
+            Assert.That(fire.bell.frames, Has.Length.EqualTo(2));
+            Assert.That(fire.bell.frames[0].name, Is.EqualTo("fire_bell_0"));
+            Assert.That(SmokeShown(c), Is.True, "Fire Hard 5 names light Smoke");
+            Assert.That(FlamesShown(c), Is.False, "Fire Hard 5 shows no Flames");
+            Assert.That(fire.layers.smoke.color.a, Is.EqualTo(0.5f).Within(0.001f), "the mall Smoke is light");
+            Assert.That(fire.layers.band.color.a, Is.EqualTo(0.175f).Within(0.001f), "half the band opacity");
+
+            var mom = Mom(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the food court");
+            Assert.That(mom.X, Is.EqualTo(MallMomX));
+            Assert.That(ShownActor(mom), Is.True);
+            Assert.That(c.Student.X, Is.EqualTo(MallStartX));
+            Assert.That(c.Student.Y, Is.Zero);
+            Assert.That(Shown(Prop(c, "mall_exit_sign")), Is.True, "the EXIT sign is above the doorway");
+            Assert.That(Shown(Prop(c, "mall_toy_shop_toy")), Is.True, "the toy is on the toy-shop shelf");
+            Assert.That(Shown(Prop(c, "mall_fire_stairs")), Is.False, "the stairs show only in the Safe Act-out");
+            var plainWall = c.ActiveSetting.transform.Find("Shaking/Fire Hard 5 Cast/Wall Without Food Court Sign");
+            Assert.That(plainWall != null && plainWall.gameObject.activeInHierarchy, Is.True,
+                "the food-court sign is covered, as on the approved sheet");
+
+            yield return WaitFor(() => AudioManager.FireBellRinging, "the Fire Bell to ring");
+            Assert.That(fire.IsRinging, Is.True);
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Surprised));
+            Assert.That(c.actionBar.IsVisible, Is.False, "the Action Bar waits for the bell");
+            yield return ReadyToChoose(c);
+            Assert.That(AudioManager.FireBellRinging, Is.True, "the bell keeps ringing while the Learner chooses");
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False);
+            var choices = c.Attempt.Scenario.choices;
+            Assert.That(choices, Has.Length.EqualTo(4));
+            Assert.That(choices[0].safe, Is.False, "the Safe Choice is not first");
+            Assert.That(ButtonFor(c, "exit_stairs").label.text.Replace('\n', ' '),
+                Is.EqualTo("Follow the EXIT sign to the stairs with Mom"));
+            Assert.That(ButtonFor(c, "exit_stairs").icon.sprite.name, Is.EqualTo("icon_fire_exit_stairs"));
+            Assert.That(ButtonFor(c, "fire_elevator").icon.sprite.name, Is.EqualTo("icon_elevator"));
+            Assert.That(ButtonFor(c, "fire_run_push").icon.sprite.name, Is.EqualTo("icon_run_push"));
+            Assert.That(ButtonFor(c, "back_toy").icon.sprite.name, Is.EqualTo("icon_fire_toy"));
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard5_Boy_UnsafeStopsReset_ThenFollowsTheExitSignDownTheStairsWithMom() => PlayMallHard(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireHard5_Girl_UnsafeStopsReset_ThenFollowsTheExitSignDownTheStairsWithMom() => PlayMallHard(StudentKind.Girl);
+
+        sealed class StairsWatch
+        {
+            public bool SawLanding, SawMidStairs, Ran, BellStoppedInside;
+            public float WidestGap;
+        }
+
+        // Samples the Safe Act-out after the cut to the stairs, until the Feedback shows.
+        static IEnumerator WatchStairs(LevelController c, LevelProp view, GrownUpActor mom, StairsWatch watch)
+        {
+            var lastX = c.Student.X;
+            float windowDistance = 0f, windowSeconds = 0f;
+            while (c != null && !c.feedbackPanel.IsVisible)
+            {
+                // A run moves at RunSpeed; a walk with Mom never goes faster than a quick walk. The speed is averaged
+                // over 0.3 seconds so frame timing does not count as a run. A jump of more than 20 art pixels in
+                // one frame is the cut to the stairs, so it starts a new window.
+                var step = Mathf.Abs(c.Student.X - lastX);
+                lastX = c.Student.X;
+                if (step > 20f) windowDistance = windowSeconds = 0f;
+                else
+                {
+                    windowDistance += step;
+                    windowSeconds += Time.deltaTime;
+                }
+                if (windowSeconds >= 0.3f)
+                {
+                    if (windowDistance / windowSeconds > PoseActor.FastWalkSpeed + 5f) watch.Ran = true;
+                    windowDistance = windowSeconds = 0f;
+                }
+                if (Shown(view))
+                {
+                    var y = c.Student.Y;
+                    if (y >= MallLandingY - 1f) watch.SawLanding = true;
+                    if (y > 1f && y < MallLandingY - 1f) watch.SawMidStairs = true;
+                    if (c.Student.X < MallFrontageRight && !AudioManager.FireBellRinging) watch.BellStoppedInside = true;
+                    if (c.Student.IsWalking) watch.WidestGap = Mathf.Max(watch.WidestGap, Mathf.Abs(mom.X - c.Student.X));
+                }
+                yield return null;
+            }
+        }
+
+        IEnumerator PlayMallHard(StudentKind kind)
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetStudent(kind);
+            yield return StartLevel(MallHard);
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var student = c.Student;
+            var mom = Mom(c);
+            var layers = c.ActiveSetting.ActiveFire.layers;
+            var view = Prop(c, "mall_fire_stairs");
+            var sign = Prop(c, "mall_exit_sign");
+            var toy = Prop(c, "mall_toy_shop_toy");
+            Assert.That(mom, Is.Not.Null);
+            Assert.That(view, Is.Not.Null, "the Safe Act-out cuts to the stairs");
+            Assert.That(student.X, Is.EqualTo(MallStartX));
+
+            foreach (var (action, stopX) in new[]
+            {
+                ("fire_elevator", 340f),
+                ("fire_run_push", 120f),
+                ("back_toy", 272f),
+            })
+            {
+                var furthest = new FurthestX();
+                var track = c.StartCoroutine(TrackFurthestX(student, furthest));
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                c.StopCoroutine(track);
+                Assert.That(student.X, Is.EqualTo(stopX).Within(0.01f), action);
+                Assert.That(student.Pose, Is.EqualTo(StudentPose.Wait), action + " stops and waits");
+                Assert.That(StudentTop(c), Is.LessThan(SmokeBottom(layers)), action + " stays below the Smoke");
+                Assert.That(furthest.Value, Is.LessThan(MallElevatorButtonX), action + " never reaches the elevator");
+                if (action == "back_toy")
+                    Assert.That(furthest.Value, Is.LessThan(MallShopWindowLeft), "the Student stops before the toy shop");
+                Assert.That(mom.AtStart && toy.AtStart && sign.AtStart, Is.True, action);
+                Assert.That(Shown(view), Is.False, action);
+                Assert.That(FlamesShown(c), Is.False, action);
+                Assert.That(AudioManager.FireBellRinging, Is.True, action + ": the bell rings on");
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(student.X, Is.EqualTo(MallStartX), action);
+                Assert.That(student.Y, Is.Zero, action);
+                Assert.That(student.Pose, Is.EqualTo(StudentPose.Idle), action);
+                Assert.That(mom.AtStart && mom.X == MallMomX, Is.True, action + ": Mom is back at the start");
+                Assert.That(Shown(toy) && Shown(sign), Is.True, action);
+            }
+
+            var safe = c.ActiveSetting.ActOutFor("exit_stairs");
+            Assert.That(Array.Exists(safe.steps, step => step.kind == ActOutStepKind.Run), Is.False,
+                "the Safe Act-out has no run step");
+            var watch = new StairsWatch();
+            var stairs = c.StartCoroutine(WatchStairs(c, view, mom, watch));
+            Tap(c, "exit_stairs");
+            yield return WaitFor(() => student.bubble.Line == UIStrings.ActOutExitSign, "the Student to see the EXIT sign");
+            yield return WaitFor(() => !mom.AtStart, "Mom to walk with the Student");
+            Assert.That(student.X, Is.LessThan(MallStartX), "the Student walks toward the EXIT sign");
+            Assert.That(Shown(view), Is.False);
+            yield return WaitFor(() => Shown(view), "the cut to the stairs", 15f);
+            Assert.That(AudioManager.FireBellRinging, Is.True, "the bell still rings on the stairs");
+            yield return FeedbackShown(c);
+            c.StopCoroutine(stairs);
+            Assert.That(watch.Ran, Is.False, "the Student walks quickly and never runs");
+            Assert.That(watch.SawLanding && watch.SawMidStairs, Is.True, "the Student goes down the stairs");
+            Assert.That(watch.WidestGap, Is.LessThan(60f), "the Student stays with Mom");
+            Assert.That(watch.BellStoppedInside, Is.False, "the bell stops only once they are out");
+            Assert.That(AudioManager.FireBellRinging, Is.False, "the bell stops at the Meeting Place");
+            Assert.That(c.ActiveSetting.ActiveFire.IsRinging, Is.False);
+            Assert.That(Shown(view), Is.True, "the Level ends outside the mall");
+            Assert.That(student.X, Is.EqualTo(MeetingPlaceX));
+            Assert.That(student.Y, Is.Zero);
+            Assert.That(mom.X, Is.EqualTo(MeetingPlaceMomX));
+            Assert.That(ShownActor(mom) && ShownActor(student), Is.True, "the Student is with Mom at the Meeting Place");
+            Assert.That(student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ? "girl_" : "boy_"));
+            Assert.That(FlamesShown(c), Is.False);
+            Assert.That(c.feedbackHeading.text, Is.EqualTo(UIStrings.SafeHeading));
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+            Assert.That(GameServices.Progress.IsCompleted(MallHard), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard5_MallCastStaysOutOfEarthquakeHard3And4()
+        {
+            foreach (var level in new[] { EarthquakeMallA, EarthquakeMallB })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                yield return ReadyToChoose(c);
+                Assert.That(SmokeShown(c) || FlamesShown(c), Is.False, level.Key);
+                Assert.That(AudioManager.FireBellRinging, Is.False, level.Key);
+                Assert.That(c.ActiveSetting.ActiveFire, Is.Null, level.Key);
+                foreach (var prop in UnityEngine.Object.FindObjectsByType<LevelProp>(FindObjectsSortMode.None))
+                    Assert.That(MallFireProps, Has.No.Member(prop.key), level.Key + " shows " + prop.key);
+                foreach (var grownUp in UnityEngine.Object.FindObjectsByType<GrownUpActor>(FindObjectsSortMode.None))
+                    Assert.That(ShownActor(grownUp), Is.False, level.Key + " shows " + grownUp.kind);
+                var mallA = Array.Find(c.settings, setting => setting.key == ScenarioSettings.ActionArtKey(ScenarioSettings.MallA));
+                Assert.That(mallA, Is.Not.Null);
+                Assert.That(Array.Exists(mallA.GetComponentsInChildren<FireEffect>(true),
+                    effect => effect.bell != null && effect.bell.enabled), Is.False, level.Key + ": the Fire Bell box rests");
+            }
+        }
     }
 }

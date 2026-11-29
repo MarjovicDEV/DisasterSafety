@@ -182,6 +182,7 @@ namespace DisasterSafety.Tests
         [TestCase("Hard/2", "bedroom", "during", "open_door feel_door hide_closet wait_bed", "feel_door")]
         [TestCase("Hard/3", "bedroom", "during", "jump_window block_signal open_hot_door take_video", "block_signal")]
         [TestCase("Hard/4", "yard", "during", "run_help stop_drop_roll beat_hands wave_arms", "stop_drop_roll")]
+        [TestCase("Hard/5", "mall_a", "during", "fire_elevator fire_run_push exit_stairs back_toy", "exit_stairs")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -222,6 +223,11 @@ namespace DisasterSafety.Tests
         [TestCase("Hard/4", "stop_drop_roll", "Stop, Drop, and Roll", "icon_fire_stop_drop_roll", "stop_drop_roll", "FI-25 FI-28 FI-29")]
         [TestCase("Hard/4", "beat_hands", "Beat it with your hands", "icon_fire_beat_hands", "beat_hands", "FI-25")]
         [TestCase("Hard/4", "wave_arms", "Wave your arms", "icon_fire_wave_arms", "wave_arms", "FI-26 FI-25")]
+        [TestCase("Hard/5", "fire_elevator", "Take the elevator", "icon_elevator", "fire_elevator", "FI-68")]
+        [TestCase("Hard/5", "exit_stairs", "Follow the EXIT sign to the stairs with Mom", "icon_fire_exit_stairs", "exit_stairs",
+            "FI-69 FI-66 FI-68 FI-67")]
+        [TestCase("Hard/5", "fire_run_push", "Run and push", "icon_run_push", "fire_run_push", "FI-43 FI-44")]
+        [TestCase("Hard/5", "back_toy", "Go back for the toy", "icon_fire_toy", "back_toy", "FI-09 FI-10 FI-08")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
@@ -618,6 +624,47 @@ namespace DisasterSafety.Tests
             Assert.That(s.choices[3].sources, Is.EqualTo(new[] { "EQ-53", "EQ-71" }));
         }
 
+        // Earthquake Hard 3 uses run_exit, elevator, shop_window and table. Fire Hard 5 starts one pixel left of
+        // the Earthquake start and stops elsewhere, so it adds its own keys: one key names one Act-out.
+        [Test]
+        public void MallA_KeepsItsEarthquakeSpotsAndAddsFireHard5()
+        {
+            Assert.That(ScenarioSettings.ActionSpots(ScenarioSettings.MallA), Is.EqualTo(new[]
+            {
+                "run_exit", "elevator", "shop_window", "table",
+                "fire_elevator", "exit_stairs", "fire_run_push", "back_toy",
+            }));
+            Assert.That(ScenarioSettings.ActionSpots(ScenarioSettings.MallB),
+                Is.EqualTo(new[] { "stairs", "elevator", "run_push", "mall_wall" }));
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.MallA), Is.True, "Earthquake Hard 3 still shakes");
+        }
+
+        // The wording the researcher reviews for Fire Hard 5 (design H5, F7).
+        [Test]
+        public void FireHard5_KeepsItsWordingAndSources()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Fire/Hard/5.json"));
+            Assert.That(s.level, Is.EqualTo("Fire/Hard/5"));
+            Assert.That(s.StartsFireEffect, Is.True);
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.goal.text, Is.EqualTo("Get out of the mall safely with Mom."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FI-67" }));
+            Assert.That(s.intro.text, Is.EqualTo("The fire bell is ringing in the mall! What will you do?"));
+            Assert.That(s.intro.sources, Is.EqualTo(new[] { "FI-67" }));
+            Assert.That(s.hint.text, Is.EqualTo("Look for the EXIT sign. Stay with Mom."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FI-66", "FI-69" }));
+            Assert.That(s.lesson.text, Is.EqualTo("When the fire bell rings, get out and stay out. " +
+                "Follow the EXIT signs with your family. Take the stairs, not the elevator. Walk quickly. Do not run."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FI-67", "FI-69", "FI-68", "FI-43" }));
+            Assert.That(s.choices.Select(c => c.feedback), Is.EqualTo(new[]
+            {
+                "Never take the elevator in a fire. Use the stairs.",
+                "Do not run or push. Walk quickly and stay calm with Mom.",
+                "You followed the EXIT sign with Mom and took the stairs. Once you are out, stay out.",
+                "Leave the toy. Never go back for things in a fire.",
+            }));
+        }
+
         [Test]
         public void HardLevel3_UsesTheStudentFlow_InTheMallFoodCourt_WithItsTextUnchanged()
         {
@@ -628,7 +675,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.phase, Is.EqualTo(ScenarioPhases.During));
             Assert.That(s.Shakes, Is.True);
             var ids = new[] { "run_exit", "elevator", "shop_window", "table" };
-            Assert.That(ScenarioSettings.ActionSpots(s.setting), Is.EqualTo(ids));
+            Assert.That(ScenarioSettings.ActionSpots(s.setting), Is.SupersetOf(ids));
             Assert.That(s.choices.Select(c => c.id), Is.EqualTo(ids));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(ids));
             Assert.That(s.choices.Select(c => c.icon),
