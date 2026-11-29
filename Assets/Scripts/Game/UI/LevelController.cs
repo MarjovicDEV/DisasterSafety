@@ -333,6 +333,8 @@ namespace DisasterSafety.Game.UI
                     }
                     if (step.kind == ActOutStepKind.CarryTo)
                         yield return student.CarryTo(step.x, step.y);
+                    else if (step.pose == StudentPose.Crawl)
+                        yield return student.CrawlTo(step.x, step.y);
                     else
                         yield return student.WalkTo(step.x, step.y, PoseActor.WalkSpeed,
                             step.pose == StudentPose.WalkLow ? StudentPose.WalkLow : StudentPose.Walk);
@@ -426,7 +428,7 @@ namespace DisasterSafety.Game.UI
             {
                 // A Student already under the desk only needs the short shuffle back to the leg.
                 if (student.X < setting.startCrouchFromX)
-                    yield return student.WalkTo(setting.startCrouchFromX, setting.startY, PoseActor.WalkSpeed);
+                    yield return student.WalkTo(setting.startCrouchFromX, setting.StartY, PoseActor.WalkSpeed);
                 yield return student.CrouchTo(setting.StartX);
             }
             else
@@ -445,7 +447,7 @@ namespace DisasterSafety.Game.UI
                         yield return student.WalkTo(step.x, step.y, PoseActor.WalkSpeed);
                     }
                 }
-                yield return student.WalkTo(setting.StartX, setting.startY, PoseActor.WalkSpeed);
+                yield return student.WalkTo(setting.StartX, setting.StartY, PoseActor.WalkSpeed);
             }
 
             foreach (var reset in resets) yield return reset;

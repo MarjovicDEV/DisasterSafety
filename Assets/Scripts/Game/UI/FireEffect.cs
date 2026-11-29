@@ -12,6 +12,8 @@ namespace DisasterSafety.Game.UI
         Shout,
         /// <summary>The Student sees the Flames: nothing rings and nobody shouts.</summary>
         SeenFlames,
+        /// <summary>The Student sees the Smoke at home: nothing rings and nobody shouts.</summary>
+        SeenSmoke,
     }
 
     /// <summary>

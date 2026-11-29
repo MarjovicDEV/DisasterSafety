@@ -114,6 +114,9 @@ namespace DisasterSafety.Game.UI
         public static ActOutStep Walk(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.Walk, x = x, y = y };
         public static ActOutStep WalkWith(GrownUpActor who, float x, float y, Vector2 destination, StudentPose stride = StudentPose.Walk) =>
             new ActOutStep { kind = ActOutStepKind.Walk, x = x, y = y, pose = stride, grownUp = who, grownUpDestination = destination };
+        /// <summary>Crawl low under the Smoke to (x, y), on hands and knees.</summary>
+        public static ActOutStep Crawl(float x, float y = 0f) =>
+            new ActOutStep { kind = ActOutStepKind.Walk, x = x, y = y, pose = StudentPose.Crawl };
         public static ActOutStep FastWalk(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.FastWalk, x = x, y = y };
         public static ActOutStep Run(float x, float y = 0f) => new ActOutStep { kind = ActOutStepKind.Run, x = x, y = y };
         public static ActOutStep Crouch(float x, float lookSeconds = 0f) =>
@@ -200,13 +203,17 @@ namespace DisasterSafety.Game.UI
         /// <summary>Where an Unsafe Choice stops.</summary>
         public float StopX(float startX) => XAfter(LastStep(true), startX);
 
-        /// <summary>The last pose a Safe Choice plays (Idle when it plays none).</summary>
+        /// <summary>The last pose a Safe Choice plays or ends a crawl in (Idle when it plays none).</summary>
         public StudentPose EndPose
         {
             get
             {
                 for (var i = steps.Length - 1; i >= 0; i--)
+                {
                     if (steps[i].kind == ActOutStepKind.Pose) return steps[i].pose;
+                    // A crawl stays down at its end (StudentActor.CrawlTo).
+                    if (steps[i].kind == ActOutStepKind.Walk && steps[i].pose == StudentPose.Crawl) return StudentPose.Crawl;
+                }
                 return StudentPose.Idle;
             }
         }

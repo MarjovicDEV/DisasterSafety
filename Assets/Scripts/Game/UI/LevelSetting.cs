@@ -10,6 +10,8 @@ namespace DisasterSafety.Game.UI
         public string level;
         public GameObject cast;
         public float x;
+        [Tooltip("The height of the Student's feet above the floor line at the start, such as on a bed, in art pixels. 0 keeps the Setting's startY.")]
+        public float y;
         public StudentPose pose = StudentPose.Idle;
         public Vector2 reactionPosition = new Vector2(0f, 8f);
         [Tooltip("Place the Reaction on the other side of the Student if it would pass the right edge.")]
@@ -58,6 +60,7 @@ namespace DisasterSafety.Game.UI
         LevelStart selectedStart;
 
         public float StartX => selectedStart?.x ?? startX;
+        public float StartY => selectedStart != null && selectedStart.y != 0f ? selectedStart.y : startY;
         public StudentPose StartPose => selectedStart?.pose ?? startPose;
         public LevelProp[] ActiveProps => selectedStart?.props ?? props;
         public GrownUpActor[] ActiveGrownUps => selectedStart?.grownUps ?? grownUps;
@@ -74,7 +77,7 @@ namespace DisasterSafety.Game.UI
             student.SetKind(kind);
             if (selectedStart?.classmateBoy != null) selectedStart.classmateBoy.SetActive(student.Kind == StudentKind.Girl);
             if (selectedStart?.classmateGirl != null) selectedStart.classmateGirl.SetActive(student.Kind == StudentKind.Boy);
-            student.PlaceAt(StartX, startY);
+            student.PlaceAt(StartX, StartY);
             student.SetVisible(true);
             student.Face(false);
             student.Play(StartPose);

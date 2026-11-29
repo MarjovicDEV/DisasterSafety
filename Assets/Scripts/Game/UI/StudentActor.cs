@@ -37,7 +37,9 @@ namespace DisasterSafety.Game.UI
         /// <summary>Sitting cross-legged (front view).</summary>
         Sit,
         WalkLow,
-        Flashlight
+        Flashlight,
+        /// <summary>Crawling low on hands and knees under Smoke (side view, 4 frames, mirrored).</summary>
+        Crawl,
     }
 
     /// <summary>The pose frames of one Student (boy or girl).</summary>
@@ -63,6 +65,7 @@ namespace DisasterSafety.Game.UI
         public Sprite[] sit;
         public Sprite[] walkLow;
         public Sprite[] flashlight;
+        public Sprite[] crawl;
         public Sprite portrait;
 
         public Sprite[] For(StudentPose pose)
@@ -73,6 +76,7 @@ namespace DisasterSafety.Game.UI
                 case StudentPose.Walk: return walk;
                 case StudentPose.Flashlight: return flashlight;
                 case StudentPose.WalkLow: return walkLow;
+                case StudentPose.Crawl: return crawl;
                 case StudentPose.Duck: return duck;
                 case StudentPose.Wait: return wait;
                 case StudentPose.Happy: return happy;
@@ -101,9 +105,11 @@ namespace DisasterSafety.Game.UI
     {
         /// <summary>Art pixels per second while shuffling in under the desk.</summary>
         public const float CrouchSpeed = 30f;
+        /// <summary>Art pixels per second while crawling low under Smoke.</summary>
+        public const float CrawlSpeed = 40f;
 
         // Frame durations in seconds, in StudentPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.16f, 0.14f, 0.3f, 0.45f, 0.26f, 0.18f, 0.3f, 0.14f, 0.3f, 0.3f, 0.26f, 0.3f, 0.3f, 0.3f, 0.35f, 0.5f, 0.16f, 0.35f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.16f, 0.14f, 0.3f, 0.45f, 0.26f, 0.18f, 0.3f, 0.14f, 0.3f, 0.3f, 0.26f, 0.3f, 0.3f, 0.3f, 0.35f, 0.5f, 0.16f, 0.35f, 0.16f };
 
         public StudentFrames boy;
         public StudentFrames girl;
@@ -131,6 +137,7 @@ namespace DisasterSafety.Game.UI
         {
             pose = value;
             poseTime = 0f;
+            frameRate = 1f;
             Apply();
         }
 
@@ -164,6 +171,13 @@ namespace DisasterSafety.Game.UI
         /// <summary>Carries a prop to a point, such as a doorway behind the floor line.</summary>
         public IEnumerator CarryTo(float artX, float artY) =>
             Move(artX, artY, WalkSpeed, () => Play(StudentPose.Carry), null);
+
+        /// <summary>
+        /// Crawls low on hands and knees to the point, facing the way it goes (the frames mirror for left), and
+        /// stays down on the last crawl frame, so the head never rises into the Smoke.
+        /// </summary>
+        public IEnumerator CrawlTo(float artX, float artY) =>
+            Move(artX, artY, CrawlSpeed, () => Play(StudentPose.Crawl), () => { Play(StudentPose.Crawl); frameRate = 0f; });
 
         /// <summary>Crouches and shuffles to x, optionally looking that way before facing front.</summary>
         public IEnumerator CrouchTo(float artX, float lookSeconds = 0f)
