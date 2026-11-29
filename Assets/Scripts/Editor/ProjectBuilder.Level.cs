@@ -54,6 +54,7 @@ namespace DisasterSafety.EditorTools
                 BuildBedroomV2(world), BuildHomeV2(world), BuildHomeNightV2(world), BuildKitchenV2(world),
                 BuildSchoolyardV2(world), BuildBeachV2(world),
                 BuildMallAV2(world), BuildMallBV2(world), BuildHomeAfterV2(world), BuildEvacuationAreaV2(world),
+                BuildYardV2(world),
             };
             for (var i = 1; i < c.settings.Length; i++)
                 c.settings[i].gameObject.SetActive(false);
@@ -1218,6 +1219,74 @@ namespace DisasterSafety.EditorTools
                 new ActOut { key = "carry_pan", stopAfter = 0, steps = new[] { ActOutStep.Walk(234f) } },
             };
             return setting;
+        }
+
+        static LevelSetting BuildYardV2(RectTransform world)
+        {
+            var group = Stretch(Rect("Yard V2", world));
+            var setting = group.gameObject.AddComponent<LevelSetting>();
+            setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.Yard);
+            setting.artAnchorY = 0f;
+
+            var cast = Stretch(Rect("Fire Hard 4 Cast", group));
+            ArtImage(cast, "Yard", S("Level/v2/bg_yard"), 0, 0);
+            var siga = BuildAnimatedProp(cast, "yard_siga", 94, 194, 4, 0.16f);
+            var fire = cast.gameObject.AddComponent<FireEffect>();
+            fire.start = FireStart.SeenFlames;
+            fire.alarmSeconds = 1.2f;
+
+            var student = setting.student = BuildStudent(cast, withBubble: true);
+            student.boy.stopDropRoll = Frames("Student/boy_stop_drop_roll", 6);
+            student.girl.stopDropRoll = Frames("Student/girl_stop_drop_roll", 6);
+
+            var sleeve = student.sleeveFlame = BuildSleeveFlame(student);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Fire/Hard/4", cast = cast.gameObject, x = 181f, pose = StudentPose.Surprised,
+                    props = new[] { siga, sleeve }, fire = fire,
+                },
+            };
+            setting.actOuts = new[]
+            {
+                new ActOut
+                {
+                    key = "run_help", stopPose = StudentPose.Surprised,
+                    steps = new[] { ActOutStep.Run(211f) },
+                },
+                new ActOut
+                {
+                    key = "stop_drop_roll",
+                    steps = new[] { ActOutStep.StopDropRoll(226f), ActOutStep.Pose(StudentPose.Happy) },
+                },
+                new ActOut
+                {
+                    key = "beat_hands", stopPose = StudentPose.Pack,
+                    steps = new[] { ActOutStep.Pose(StudentPose.Pack, 0.25f) },
+                },
+                new ActOut
+                {
+                    key = "wave_arms", stopPose = StudentPose.Surprised,
+                    steps = new[] { ActOutStep.Pose(StudentPose.ReachUp, 0.2f) },
+                },
+            };
+            cast.gameObject.SetActive(false);
+            return setting;
+        }
+
+        static LevelProp BuildSleeveFlame(StudentActor student)
+        {
+            const string key = "sleeve_flame";
+            var frames = Frames("Student/" + key, 3);
+            var loop = BuildLevelAnimation(student.body.rectTransform, key, frames, 0, 0,
+                1f / 0.15f, onlyWhileShaking: false);
+            var rect = (RectTransform)loop.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
+            var prop = loop.gameObject.AddComponent<LevelProp>();
+            prop.key = key;
+            prop.image = loop.GetComponent<Image>();
+            return prop;
         }
 
         // A prop that loops its frames, such as the lit burner or the outlet sparks.

@@ -89,6 +89,9 @@ namespace DisasterSafety.EditorTools
                 "fire-h2", "open_door", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, new LevelId(Episode.Fire, Difficulty.Hard, 3),
                 "fire-h3", "jump_window", StudentKind.Girl);
+            var yardHard = new LevelId(Episode.Fire, Difficulty.Hard, 4);
+            CaptureSharedSettingLevel(c, scenarios, Shot, yardHard, "fire-h4", "run_help", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, yardHard, "fire-h4-girl", "run_help", StudentKind.Girl);
         }
 
         // Fire Easy 2's lit candle, the one prop whose pick-up and carry get their own shots.
@@ -292,11 +295,12 @@ namespace DisasterSafety.EditorTools
             var places = Array.ConvertAll(props, p => ((RectTransform)p.transform).anchoredPosition);
             var visibility = Array.ConvertAll(props, p => p.gameObject.activeSelf);
             var sparks = Array.Find(props, prop => prop.key == "sparks");
+            var sleeve = Array.Find(props, prop => prop.key == "sleeve_flame");
 
             setting.ActiveFire?.layers?.ShowAt(2f);
-            if (sparks != null)
+            if (sparks != null || sleeve != null)
             {
-                sparks.image.sprite = sparks.GetComponent<SpriteAnimator>().frames[1];
+                if (sparks != null) sparks.image.sprite = sparks.GetComponent<SpriteAnimator>().frames[1];
                 student.ShowFrame(StudentPose.Surprised, 0);
                 setting.PositionReaction();
                 student.bubble.Say(UIStrings.ReactionWhoa);
@@ -306,7 +310,7 @@ namespace DisasterSafety.EditorTools
             }
             SetWobblers(s.Shakes);
             shot(prefix + "-actionbar", new[] { c.actionBar.panel });
-            if (sparks != null)
+            if (sparks != null || sleeve != null)
             {
                 c.captionBody.text = UIStrings.HintLine(s.hint.text);
                 c.FitCaption();
@@ -353,13 +357,35 @@ namespace DisasterSafety.EditorTools
                         student.ShowFrame(StudentPose.Crawl, 1);
                         shot(prefix + "-crawl", Array.Empty<ScreenPanel>());
                     }
+                    if (step.kind == ActOutStepKind.StopDropRoll)
+                    {
+                        foreach (var (frame, name) in new[] { (0, "stand"), (1, "drop"), (3, "roll") })
+                        {
+                            student.ShowRollFrame(frame, x, step.x);
+                            shot(prefix + "-" + name, Array.Empty<ScreenPanel>());
+                        }
+                    }
+                    if (sleeve != null && step.kind == ActOutStepKind.Run)
+                    {
+                        student.PlaceAt((x + step.x) * 0.5f, y);
+                        student.Face(step.x < x);
+                        student.ShowFrame(StudentPose.Walk, 0);
+                        shot(prefix + "-run", Array.Empty<ScreenPanel>());
+                    }
+                    if (sleeve != null && step.kind == ActOutStepKind.Pose && step.pose == StudentPose.ReachUp)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(step.pose, 0);
+                        shot(prefix + "-raise-arms", Array.Empty<ScreenPanel>());
+                    }
                     if (step.Moves)
                     {
                         var carrying = step.kind == ActOutStepKind.Carry || step.kind == ActOutStepKind.CarryTo;
                         if (!carrying) facingLeft = false;
                         else if (step.x != x) facingLeft = step.x < x;
                         x = step.x;
-                        if (step.kind != ActOutStepKind.Carry) y = step.y;
+                        if (step.kind != ActOutStepKind.Carry && step.kind != ActOutStepKind.StopDropRoll) y = step.y;
                     }
                     switch (step.kind)
                     {
@@ -539,7 +565,7 @@ namespace DisasterSafety.EditorTools
             }
 
             Outcome("-safe", setting.ActOutFor(s.SafeChoice.action), true);
-            Outcome(sparks != null ? "-water-stop" : "-stop", setting.ActOutFor(stopKey), false);
+            Outcome(sparks != null ? "-water-stop" : sleeve != null ? "-run-stop" : "-stop", setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
             if (s.SafeChoice.action == "call_adult")
@@ -562,6 +588,11 @@ namespace DisasterSafety.EditorTools
             {
                 Outcome("-bed-stop", setting.ActOutFor("hide_bed"), false);
                 Outcome("-toy-stop", setting.ActOutFor("get_toy"), false);
+            }
+            if (s.SafeChoice.action == "stop_drop_roll")
+            {
+                Outcome("-beat-hands-stop", setting.ActOutFor("beat_hands"), false);
+                Outcome("-wave-arms-stop", setting.ActOutFor("wave_arms"), false);
             }
             if (s.SafeChoice.action == "line_up")
             {
