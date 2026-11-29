@@ -200,6 +200,7 @@ namespace DisasterSafety.Game
         public const string ActOutLighter = "Mom, a lighter!"; // FI-56
         public const string ActOutCandle = "Mom, the candle is near the curtain!"; // FI-60
         public const string ActOutPot = "Mom, the pot!"; // FI-49, FI-50
+        public const string ActOutSparks = "Dad, sparks!"; // FI-12, FI-54
         /// <summary>The shout that starts a home Fire Level and warns everyone (F5).</summary>
         public const string ShoutFire = "Fire!"; // FI-12
         public const string ActOutStayStill = "Stay still, Mom.";

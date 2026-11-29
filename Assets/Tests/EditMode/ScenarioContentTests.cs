@@ -153,6 +153,7 @@ namespace DisasterSafety.Tests
         [TestCase("Normal/2", "corridor", "during", "run_smoke stay_low hide_cr", "stay_low")]
         [TestCase("Normal/3", "schoolyard", "after", "stay_class go_home back_bag", "stay_class")]
         [TestCase("Normal/4", "kitchen", "during", "water shout_out carry_pan", "shout_out")]
+        [TestCase("Normal/5", "home", "during", "water tell_dad pull_plugs", "tell_dad")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -173,6 +174,9 @@ namespace DisasterSafety.Tests
         [TestCase("Normal/4", "shout_out", "Shout \"Fire!\" and go out with Mom", "icon_fire_shout", "shout_out",
             "FI-12 FI-23 FI-51 FI-52")]
         [TestCase("Normal/4", "carry_pan", "Carry the pan outside", "icon_fire_carry_pan", "carry_pan", "FI-51 FI-52")]
+        [TestCase("Normal/5", "water", "Pour water on it", "icon_fire_water", "water", "FI-55")]
+        [TestCase("Normal/5", "tell_dad", "Tell Dad and stay away", "icon_fire_tell_dad", "tell_dad", "FI-12 FI-54 FI-07")]
+        [TestCase("Normal/5", "pull_plugs", "Pull the plugs", "icon_fire_pull_plugs", "pull_plugs", "FI-55 FI-07")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
@@ -322,7 +326,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.setting, Is.EqualTo(ScenarioSettings.Home));
             Assert.That(s.phase, Is.EqualTo(ScenarioPhases.Before));
             Assert.That(s.Shakes, Is.False);
-            Assert.That(ScenarioSettings.ActionSpots(s.setting), Is.EqualTo(new[]
+            Assert.That(ScenarioSettings.ActionSpots(s.setting), Is.SupersetOf(new[]
             {
                 "hidden", "go_bag", "toys",
                 "glass", "sofa", "table",

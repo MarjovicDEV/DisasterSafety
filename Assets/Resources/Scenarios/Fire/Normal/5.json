@@ -1,0 +1,39 @@
+{
+    "level": "Fire/Normal/5",
+    "phase": "during",
+    "setting": "home",
+    "goal": { "text": "Warn Dad and get out.", "sources": ["FI-12", "FI-07"] },
+    "intro": { "text": "Sparks jump from an outlet with too many plugs. What will you do?", "sources": ["FI-54"] },
+    "hint": { "text": "Who needs to know about the sparks?", "sources": ["FI-12"] },
+    "lesson": { "text": "Too many plugs can overload an outlet and start a fire. Get out right away.", "sources": ["FI-54", "FI-07"] },
+    "choices": [
+        {
+            "id": "water",
+            "label": "Pour water on it",
+            "labelBreakAfterWords": 2,
+            "icon": "icon_fire_water",
+            "action": "water",
+            "safe": false,
+            "feedback": "Never pour water on an electrical fire. Water can electrocute you or spread the fire.",
+            "sources": ["FI-55"]
+        },
+        {
+            "id": "tell_dad",
+            "label": "Tell Dad and stay away",
+            "icon": "icon_fire_tell_dad",
+            "action": "tell_dad",
+            "safe": true,
+            "feedback": "You warned Dad and stayed away from the outlet. Go outside with your family.",
+            "sources": ["FI-12", "FI-54", "FI-07"]
+        },
+        {
+            "id": "pull_plugs",
+            "label": "Pull the plugs",
+            "icon": "icon_fire_pull_plugs",
+            "action": "pull_plugs",
+            "safe": false,
+            "feedback": "Leave the plugs alone. Get out with a grown-up.",
+            "sources": ["FI-55", "FI-07"]
+        }
+    ]
+}
