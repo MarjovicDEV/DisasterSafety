@@ -815,12 +815,25 @@ return function(L, ST)
   local function dadSwitch(f)
     return actionArms("dad",{27,23,31,17,32,9+f*3})
   end
-  local function dadPhone(f)
-    local img=actionArms("dad",{27,23,32,25,28,15+f})
+  local function phone(who,f)
+    local img=actionArms(who,{27,23,32,25,28,15+f})
     L.rect(img,26,9+f,5,10,P.ink)
     L.rect(img,27,10+f,3,7,P.gray4)
     L.hline(img,27,28,10+f,P.gray2)
     return img
+  end
+  local function dadPhone(f)
+    return phone("dad",f)
+  end
+  function M.momFireCall(f)
+    return phone("mom",f)
+  end
+
+  function M.dadExtinguisher(f)
+    -- Reuse Dad's side silhouette. Both feet stay planted and the near hand holds the nozzle.
+    local stance = { down = 0, far = {44, legXs(14, 13, -0.34)}, near = {44, legXs(14, 13, 0.34)} }
+    local figure = sideFigure("dad", stance, {16,23,22,29,31,25+f})
+    return toImage(figure)
   end
   local function teacherCount(f)
     local img=actionArms("teacher",{27,25,29,31,23,32+f*3},{7,25,5,34,11,37})

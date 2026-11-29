@@ -59,5 +59,38 @@ return function(L,kit)
     for _,x in ipairs({2,19}) do L.px(img,x,26,P.gray4) end
     return img
   end
+
+  function M.extinguisher()
+    local img = L.newImage(19, 26)
+    L.poly(img,{3,7,6,5,11,5,14,8,14,23,12,25,4,25,2,23,2,9},P.ink)
+    L.poly(img,{5,8,7,7,11,7,13,9,13,22,11,24,5,24,3,22,3,10},P.red2)
+    L.rect(img,4,9,7,14,P.red)
+    L.vline(img,4,10,20,P.red3)
+    L.rect(img,5,12,6,7,P.paper2)
+    L.rect(img,5,12,5,6,P.white)
+    L.hline(img,6,9,14,P.gray4)
+    L.hline(img,6,8,16,P.gray3)
+    L.rect(img,6,3,5,4,P.ink)
+    L.hline(img,7,10,4,P.gray2)
+    L.line(img,10,5,13,7,P.ink,2)
+    L.line(img,13,7,15,4,P.ink,2)
+    L.line(img,15,4,17,2,P.ink,2)
+    L.px(img,17,2,P.gray2)
+    return img
+  end
+
+  function M.extinguisherDischarge(f)
+    local img = L.newImage(52, 49)
+    -- A short pale burst keeps the outlet and the hose visible.
+    local grains = {{4,44},{10,38},{15,33},{21,27},{27,22},{33,16},{41,9},{48,4}}
+    for i,grain in ipairs(grains) do
+      local x = grain[1] + (i % 2 == f and 1 or 0)
+      local y = grain[2] + (i % 2 == f and -1 or 1)
+      L.ellipse(img,x,y,i < 4 and 1 or 2,1,P.gray2)
+      L.px(img,x,y-1,P.white)
+      if i > 3 then L.px(img,x-2,y-3,P.gray1) end
+    end
+    return img
+  end
   return M
 end

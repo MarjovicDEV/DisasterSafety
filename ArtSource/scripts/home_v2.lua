@@ -359,6 +359,12 @@ return function(L, ST)
     L.px(img, x + 13, y + 54, R.metal[1])
   end
 
+  function M.fireExitDoor()
+    local img = L.newImage(56, 105)
+    openFrontDoor(img, 2, 0)
+    return img
+  end
+
   -- The right opening leads to a dim interior with a toy on a low shelf.
   local function innerDoor(img, x, y)
     box(img, x, y, 46, 97, R.wood)

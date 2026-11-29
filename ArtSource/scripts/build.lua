@@ -495,6 +495,23 @@ if want("fire_normal_props") then
   L.saveFrames({props.outlet(0),props.outlet(1),props.outlet(2)},path,path,150)
 end
 
+if only.fire_outlet_response then
+  local kit=dofile(here .. "icons_v2.lua")(L,ST)
+  local props=dofile(here .. "fire_normal_v2.lua")(L,kit)
+  local home=dofile(here .. "home_v2.lua")(L,ST)
+  local grownups=dofile(here .. "grownups_v2.lua")(L,ST)
+  local extinguisher="Level/v2/home_extinguisher"
+  L.save(props.extinguisher(),extinguisher,extinguisher)
+  local door="Level/v2/home_fire_exit_door"
+  L.save(home.fireExitDoor(),door,door)
+  local discharge="Level/v2/home_extinguisher_discharge"
+  L.saveFrames({props.extinguisherDischarge(0),props.extinguisherDischarge(1)},discharge,discharge,180)
+  local dad="GrownUp/dad_extinguisher"
+  L.saveFrames({grownups.dadExtinguisher(0),grownups.dadExtinguisher(1)},dad,dad,180)
+  local mom="GrownUp/mom_fire_call"
+  L.saveFrames({grownups.momFireCall(0),grownups.momFireCall(1)},mom,mom,350)
+end
+
 if want("icons_fire_normal") then
   local kit=dofile(here .. "icons_v2.lua")(L,ST)
   local selected={}

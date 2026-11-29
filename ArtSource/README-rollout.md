@@ -526,6 +526,18 @@ The existing classroom and corridor walking lines are y=230. In the corridor pre
 
 Batch 10 supplies the final Smoke animations and playback guidance. The original Smoke source contains three distinct 480×110 frames at 220 ms each. Their patterns shift left by eight art pixels per frame. For continuous drift, play frames 0, 1 and 2 in order, then shift the tiled layer left by 24 art pixels when returning to frame 0. Wrap the displacement at 480 pixels. This produces a seamless 60-step, 13.2-second cycle. The art preview uses the imported PNGs over the Hard 1 bedroom: `D:/GameDEV/fire-episode-scratch/art/07-bedroom/smoke-drift.gif`. Unity playback belongs to the gameplay integration ticket.
 
+### Fire Normal 5 extinguisher ending
+
+The researcher approved this art on 2026-11-29. Use `--script-param only=fire_outlet_response` to export this set from `ArtSource/scripts/build.lua`. The review sheet and animation are in `D:/GameDEV/fire-episode-scratch/07-normal-5-octopus-wiring/extinguisher-preview/`.
+
+| Folder | Basename | Size | Frames and timing |
+| --- | --- | --- | --- |
+| GrownUp | dad_extinguisher | 36×62 | Two frames, 180 ms each |
+| GrownUp | mom_fire_call | 36×62 | Two frames, 350 ms each |
+| Level/v2 | home_extinguisher | 19×26 | Still |
+| Level/v2 | home_fire_exit_door | 56×105 | Still |
+| Level/v2 | home_extinguisher_discharge | 52×49 | Two frames, 180 ms each |
+
 ## Fire Batch 7 — Hard bedroom props and Choices (approved)
 
 Run `aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param only=bedroom_fire,icons_fire_bedroom --script ArtSource/scripts/build.lua`. The icon part accepts an optional `icons=` list. Each basename has a matching editable source under `ArtSource/<folder>/` and PNG under `Assets/Art/<folder>/`.
