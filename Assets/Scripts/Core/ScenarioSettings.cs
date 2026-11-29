@@ -95,7 +95,13 @@ namespace DisasterSafety.Core
 
         static readonly string[] BeachSpots = { "watch", "high_ground", "wait" };
 
-        static readonly string[] MallASpots = { "run_exit", "elevator", "shop_window", "table" };
+        // Earthquake Hard 3 uses run_exit, elevator, shop_window and table. Fire Hard 5 starts at x 229 and stops
+        // elsewhere, so it adds fire_elevator, exit_stairs, fire_run_push and back_toy.
+        static readonly string[] MallASpots =
+        {
+            "run_exit", "elevator", "shop_window", "table",
+            "fire_elevator", "exit_stairs", "fire_run_push", "back_toy",
+        };
 
         static readonly string[] MallBSpots = { "stairs", "elevator", "run_push", "mall_wall" };
 

@@ -209,6 +209,8 @@ namespace DisasterSafety.Game
         public const string ActOutHot = "Hot!"; // FI-21, FI-22
         /// <summary>The Student signals at the window when trapped (Fire Hard 3).</summary>
         public const string ActOutHelpHere = "Help! I'm here!"; // FI-24
+        /// <summary>The Student points out the EXIT sign to Mom in the mall (Fire Hard 5).</summary>
+        public const string ActOutExitSign = "Mom, the EXIT sign!"; // FI-69, FI-66
         /// <summary>The Act-out line of Hard 7's rumor Choice, said to the neighbours (spec item 7).</summary>
         public const string ActOutDidYouHear = "Did you hear...?";
     }
