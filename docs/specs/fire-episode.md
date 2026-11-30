@@ -71,7 +71,7 @@ Fire gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactly l
 ### Phase and the "during" effect
 
 - `Scenario.Shakes` becomes true only for an Earthquake "during" Scenario. A new Scenario property, true for a Fire "during" Scenario, starts the Fire effect instead. Both derive from the `level` Episode and the `phase`; there is no new JSON field.
-- The per-Level Smoke and Flames layers fade in over about 1.5 seconds. Then the Fire Bell rings at school or the mall, or a Grown-up or the Student shouts "Fire!" at home, in the yard or on the street. When the Student sees the Flames first, as in Normal 4 and Normal 5, the Student says "Whoa!" without a bell or shout. The Student plays the surprised pose before the Action Bar slides up. The Fire Bell keeps ringing quietly under the music until the Safe Act-out reaches its out-of-danger step. Music ducks under the Fire Bell as it does under the rumble.
+- The per-Level Smoke and Flames layers fade in over about 1.5 seconds. Then the Fire Bell rings at school or the mall, or a Grown-up or the Student shouts "Fire!" at home, in the yard or on the street. When the Student sees the Flames first, as in Normal 4, Normal 5 and Hard 6 (the neighbor's house across the street), the Student says "Whoa!" without a bell or shout. The Student plays the surprised pose before the Action Bar slides up. The Fire Bell keeps ringing quietly under the music until the Safe Act-out reaches its out-of-danger step. Music ducks under the Fire Bell as it does under the rumble.
 - Pause stops the Smoke drift, the Flame frames and the Fire Bell; Resume continues them.
 
 ### Settings and layers
