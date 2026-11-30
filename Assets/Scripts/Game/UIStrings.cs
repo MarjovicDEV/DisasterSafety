@@ -211,6 +211,16 @@ namespace DisasterSafety.Game
         public const string ActOutHelpHere = "Help! I'm here!"; // FI-24
         /// <summary>The Student points out the EXIT sign to Mom in the mall (Fire Hard 5).</summary>
         public const string ActOutExitSign = "Mom, the EXIT sign!"; // FI-69, FI-66
+        /// <summary>The Student stays back and asks Dad to call (Fire Hard 6).</summary>
+        public const string ActOutCall911 = "Dad, please call 911!"; // FI-77, FI-11
+        /// <summary>Dad on the phone says what is burning and where (Fire Hard 6).</summary>
+        public const string ActOutDadCallsFire = "A house is on fire in Barangay Baluan!"; // FI-78, FI-77
+        /// <summary>Dad keeps the Student away from the burning house (Fire Hard 6).</summary>
+        public const string ActOutDadStayHere = "Stay here with me."; // FI-11, FI-16
+        /// <summary>The Student lets the Firefighter see them instead of hiding (Fire Hard 7).</summary>
+        public const string ActOutWeAreHere = "Hello! We are here!"; // FI-71
+        /// <summary>The friendly Firefighter waves the family to the Meeting Place (Fire Hard 7).</summary>
+        public const string ActOutFirefighterComeWithMe = "Hi! Come with me."; // FI-72, FI-73
         /// <summary>The Act-out line of Hard 7's rumor Choice, said to the neighbours (spec item 7).</summary>
         public const string ActOutDidYouHear = "Did you hear...?";
     }

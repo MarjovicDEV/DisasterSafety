@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using DisasterSafety.Core;
 using UnityEngine;
 
@@ -23,6 +24,10 @@ namespace DisasterSafety.Game.UI
         public bool smoke;
         [Tooltip("Named point at the base of the Flames, or empty for a Level without Flames.")]
         public RectTransform flamesAt;
+        [Tooltip("A Grown-up who walks in from arrivalFromX to its start place and waves before the Choices, or empty.")]
+        public GrownUpActor arrival;
+        [Tooltip("Where the arriving Grown-up starts its walk: the centre x in art pixels, at its start height.")]
+        public float arrivalFromX;
         [Tooltip("Classmates that share the Student's art. Only the one of the other kind shows, so no classmate looks like the Student.")]
         public GameObject classmateBoy;
         public GameObject classmateGirl;
@@ -65,6 +70,21 @@ namespace DisasterSafety.Game.UI
         public LevelProp[] ActiveProps => selectedStart?.props ?? props;
         public GrownUpActor[] ActiveGrownUps => selectedStart?.grownUps ?? grownUps;
         public FireEffect ActiveFire => selectedStart?.fire;
+        public GrownUpActor ActiveArrival => selectedStart?.arrival;
+        public float ArrivalFromX => selectedStart?.arrivalFromX ?? 0f;
+
+        /// <summary>The arriving Grown-up walks from arrivalFromX to its start place, faces the Student and waves.</summary>
+        public IEnumerator PlayArrival()
+        {
+            var who = ActiveArrival;
+            if (who == null) yield break;
+            who.PlaceAt(ArrivalFromX, who.startY);
+            yield return who.WalkTo(who.startX, who.startY);
+            who.Face(who.startFacingLeft);
+            who.Play(GrownUpPose.Wave);
+            yield return new WaitForSeconds(0.8f);
+            who.PlaceAtStart();
+        }
 
         /// <summary>Places the Student and the cast for the selected Level, also used by the screenshot tool.</summary>
         public void PrepareStudentStart(string level, StudentKind kind)

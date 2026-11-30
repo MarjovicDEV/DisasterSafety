@@ -74,7 +74,7 @@ namespace DisasterSafety.Game.UI
         public StudentPose pose;
         [Tooltip("Crouch, Pose, Say, Wait, PropSlide: seconds.")]
         public float seconds;
-        [Tooltip("Say: the line, from UIStrings.")]
+        [Tooltip("Say: the line, from UIStrings. Said by the Grown-up when one is set, else by the Student.")]
         public string line;
         [Tooltip("Overlay: the object shown. Prop steps: the object with the LevelProp.")]
         public GameObject target;
@@ -127,6 +127,9 @@ namespace DisasterSafety.Game.UI
             new ActOutStep { kind = ActOutStepKind.Crouch, x = x, seconds = lookSeconds };
         public static ActOutStep Pose(StudentPose pose, float seconds = 0f) => new ActOutStep { kind = ActOutStepKind.Pose, pose = pose, seconds = seconds };
         public static ActOutStep Say(string line, float seconds = 1f) => new ActOutStep { kind = ActOutStepKind.Say, line = line, seconds = seconds };
+        /// <summary>A Grown-up says the line in its own bubble. The Student's bubble hides first, so one speaks at a time.</summary>
+        public static ActOutStep GrownUpSay(GrownUpActor who, string line, float seconds = 1f) =>
+            new ActOutStep { kind = ActOutStepKind.Say, grownUp = who, line = line, seconds = seconds };
         public static ActOutStep Wait(float seconds) => new ActOutStep { kind = ActOutStepKind.Wait, seconds = seconds };
         public static ActOutStep Calm() => new ActOutStep { kind = ActOutStepKind.Calm };
         public static ActOutStep Overlay(GameObject target) => new ActOutStep { kind = ActOutStepKind.Overlay, target = target };

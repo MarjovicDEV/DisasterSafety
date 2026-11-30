@@ -149,6 +149,11 @@ namespace DisasterSafety.Game.UI
                 yield return new WaitForSeconds(fire.alarmSeconds);
                 student.Play(ActiveSetting.StartPose);
             }
+            else if (ActiveSetting.ActiveArrival != null)
+            {
+                // An "after" Level where a Grown-up walks over before the Choices (Fire Hard 7's Firefighter).
+                yield return ActiveSetting.PlayArrival();
+            }
             else
             {
                 yield return new WaitForSeconds(1f);
@@ -376,7 +381,13 @@ namespace DisasterSafety.Game.UI
                     break;
                 case ActOutStepKind.Say:
                     var seconds = Mathf.Max(1f, step.seconds);
-                    student.Say(step.line, seconds + 0.5f);
+                    if (step.grownUp != null)
+                    {
+                        // One speaker at a time: the Grown-up's bubble shows only while the step lasts.
+                        student.bubble.Hide();
+                        step.grownUp.Say(step.line, seconds);
+                    }
+                    else student.Say(step.line, seconds + 0.5f);
                     yield return new WaitForSeconds(seconds);
                     break;
                 case ActOutStepKind.GrownUp:
