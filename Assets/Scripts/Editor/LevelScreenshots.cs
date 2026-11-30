@@ -93,6 +93,13 @@ namespace DisasterSafety.EditorTools
             CaptureSharedSettingLevel(c, scenarios, Shot, yardHard, "fire-h4", "run_help", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, yardHard, "fire-h4-girl", "run_help", StudentKind.Girl);
             CaptureMallHard(c, scenarios, Shot);
+            // Fire Hard 6 and 7 on the street (fire-h6-*, fire-h7-*), for the boy and the girl.
+            var streetHard = new LevelId(Episode.Fire, Difficulty.Hard, 6);
+            CaptureSharedSettingLevel(c, scenarios, Shot, streetHard, "fire-h6", "go_watch", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, streetHard, "fire-h6-girl", "go_watch", StudentKind.Girl);
+            var streetAfterHard = new LevelId(Episode.Fire, Difficulty.Hard, 7);
+            CaptureSharedSettingLevel(c, scenarios, Shot, streetAfterHard, "fire-h7", "hide_firefighter", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, streetAfterHard, "fire-h7-girl", "hide_firefighter", StudentKind.Girl);
         }
 
         // Fire Hard 5 in the mall food court (fire-h5-*): the Fire Bell ringing over light Smoke, then the
@@ -325,9 +332,21 @@ namespace DisasterSafety.EditorTools
             var visibility = Array.ConvertAll(props, p => p.gameObject.activeSelf);
             var sparks = Array.Find(props, prop => prop.key == "sparks");
             var sleeve = Array.Find(props, prop => prop.key == "sleeve_flame");
+            // Fire Hard 6's roof plume shows a fixed frame (6 of 24). Fire Hard 7's Firefighter walks over first.
+            var plume = Array.Find(props, prop => prop.key == "street_roof_smoke");
+            var arrival = setting.ActiveArrival;
+            if (plume != null) plume.image.sprite = plume.GetComponent<SpriteAnimator>().frames[6];
 
             setting.ActiveFire?.layers?.ShowAt(2f);
-            if (sparks != null || sleeve != null)
+            if (arrival != null)
+            {
+                arrival.PlaceAt((setting.ArrivalFromX + arrival.startX) * 0.5f, arrival.startY);
+                arrival.Face(setting.ArrivalFromX > arrival.startX);
+                arrival.Play(GrownUpPose.Walk);
+                shot(prefix + "-arrives", Array.Empty<ScreenPanel>());
+                arrival.PlaceAtStart();
+            }
+            if (sparks != null || sleeve != null || plume != null)
             {
                 if (sparks != null) sparks.image.sprite = sparks.GetComponent<SpriteAnimator>().frames[1];
                 student.ShowFrame(StudentPose.Surprised, 0);
@@ -339,7 +358,7 @@ namespace DisasterSafety.EditorTools
             }
             SetWobblers(s.Shakes);
             shot(prefix + "-actionbar", new[] { c.actionBar.panel });
-            if (sparks != null || sleeve != null)
+            if (sparks != null || sleeve != null || plume != null || arrival != null)
             {
                 c.captionBody.text = UIStrings.HintLine(s.hint.text);
                 c.FitCaption();
@@ -498,7 +517,15 @@ namespace DisasterSafety.EditorTools
                             if (step.grownUpPose == GrownUpPose.Phone)
                             {
                                 student.ShowFrame(StudentPose.Idle, 0);
-                                shot(prefix + "-mom-calls", Array.Empty<ScreenPanel>());
+                                shot(prefix + (step.grownUp.kind == GrownUpKind.Dad ? "-dad-calls" : "-mom-calls"),
+                                    Array.Empty<ScreenPanel>());
+                            }
+                            if (step.grownUpPose == GrownUpPose.Kneel && step.grownUp.kind == GrownUpKind.Firefighter)
+                            {
+                                student.PlaceAt(x, y);
+                                student.Face(true);
+                                student.ShowFrame(StudentPose.Idle, 0);
+                                shot(prefix + "-firefighter-kneels", Array.Empty<ScreenPanel>());
                             }
                             break;
                     }
@@ -534,15 +561,38 @@ namespace DisasterSafety.EditorTools
                         student.bubble.Hide();
                     }
                     if (step.kind == ActOutStepKind.Say &&
-                        (step.line == UIStrings.ActOutSparks || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
+                        (step.line == UIStrings.ActOutSparks || step.line == UIStrings.ActOutCall911
+                         || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
                     {
                         student.PlaceAt(x, y);
                         student.Face(facingLeft);
                         student.ShowFrame(StudentPose.Call, 0);
                         setting.PositionReaction();
                         student.bubble.Say(step.line);
-                        shot(step.line == UIStrings.ActOutSparks ? prefix + "-call" : "h5-doorway-call", Array.Empty<ScreenPanel>());
+                        shot(step.line == UIStrings.ActOutHelp ? "h5-doorway-call" : prefix + "-call", Array.Empty<ScreenPanel>());
                         student.bubble.Hide();
+                    }
+                    if (step.kind == ActOutStepKind.Say && step.line == UIStrings.ActOutWeAreHere)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(StudentPose.Idle, 0);
+                        setting.PositionReaction();
+                        student.bubble.Say(step.line);
+                        shot(prefix + "-greet", Array.Empty<ScreenPanel>());
+                        student.bubble.Hide();
+                    }
+                    // A Grown-up's line in its own bubble: Dad's call and his "stay here", the Firefighter's wave.
+                    if (step.kind == ActOutStepKind.Say && step.grownUp != null)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(step.grownUp.kind == GrownUpKind.Dad ? StudentPose.Call : StudentPose.Idle, 0);
+                        step.grownUp.bubble.Say(step.line);
+                        var name = step.line == UIStrings.ActOutDadCallsFire ? "-dad-call-line"
+                            : step.line == UIStrings.ActOutDadStayHere ? "-dad-stay-line" : "-firefighter-line";
+                        shot(prefix + name, Array.Empty<ScreenPanel>());
+                        step.grownUp.bubble.Hide();
                     }
                     if (act.key == "call_adult" && step.kind == ActOutStepKind.GrownUp &&
                         step.grownUpAction == GrownUpAction.Walk && !capturedDadEntry)
@@ -674,6 +724,17 @@ namespace DisasterSafety.EditorTools
                 mom.PlaceAtStart();
                 student.PlaceAt(setting.StartX, setting.StartY);
                 student.ShowFrame(StudentPose.Idle, 0);
+            }
+            // Fire Hard 6 and 7: the other two stops of each street Level.
+            if (s.SafeChoice.action == "call_911")
+            {
+                Outcome("-film-stop", setting.ActOutFor("film_it"), false);
+                Outcome("-run-inside-stop", setting.ActOutFor("run_inside"), false);
+            }
+            if (s.SafeChoice.action == "go_firefighter")
+            {
+                Outcome("-cat-stop", setting.ActOutFor("back_cat"), false);
+                Outcome("-run-home-stop", setting.ActOutFor("run_home"), false);
             }
             if (s.SafeChoice.action == "stairs")
             {

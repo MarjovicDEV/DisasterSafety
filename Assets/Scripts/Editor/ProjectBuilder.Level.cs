@@ -55,7 +55,7 @@ namespace DisasterSafety.EditorTools
                 BuildBedroomV2(world), BuildHomeV2(world), BuildHomeNightV2(world), BuildKitchenV2(world),
                 BuildSchoolyardV2(world), BuildBeachV2(world),
                 BuildMallAV2(world), BuildMallBV2(world), BuildHomeAfterV2(world), BuildEvacuationAreaV2(world),
-                BuildYardV2(world),
+                BuildYardV2(world), BuildStreetV2(world), BuildStreetAfterV2(world),
             };
             for (var i = 1; i < c.settings.Length; i++)
                 c.settings[i].gameObject.SetActive(false);
@@ -1270,6 +1270,176 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "wave_arms", stopPose = StudentPose.Surprised,
                     steps = new[] { ActOutStep.Pose(StudentPose.ReachUp, 0.2f) },
+                },
+            };
+            cast.gameObject.SetActive(false);
+            return setting;
+        }
+
+        // Fire Hard 6 (design H6): the neighbor's house across the road shows Flames at its window and a roof
+        // plume. Dad stands by his gate. Placements are in ArtSource/README-rollout.md (Fire Batch 10).
+        static LevelSetting BuildStreetV2(RectTransform world)
+        {
+            var group = Stretch(Rect("Street V2", world));
+            var setting = group.gameObject.AddComponent<LevelSetting>();
+            setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.Street);
+            // On a wide screen, crop more from the sky than from the pavement, so the plume and the feet both read.
+            setting.artAnchorY = 0.6f;
+
+            var cast = Stretch(Rect("Fire Hard 6 Cast", group));
+            ArtImage(cast, "Street", S("Level/v2/bg_street"), 0, 0);
+            var fire = cast.gameObject.AddComponent<FireEffect>();
+            fire.start = FireStart.SeenFlames;
+            fire.alarmSeconds = 1.2f;
+            fire.layers = BuildFireLayers(cast, "Level/v2/flames_pan", 3);
+            // The 16x10 window Flames start at (291,110), so their base is at (299,120).
+            var flamesAt = Rect("Window Flames Base", cast);
+            flamesAt.anchorMin = flamesAt.anchorMax = flamesAt.pivot = Vector2.zero;
+            flamesAt.anchoredPosition = new Vector2(299f * Px, 1080f - 120f * Px);
+            // The plume loops in place at its roof anchor, inside the Fire layers so it fades in with the Flames.
+            var plume = BuildAnimatedProp((RectTransform)fire.layers.transform, "street_roof_smoke", 279, 17, 24, 0.08f);
+
+            // Dad faces his gate and has not seen the fire. Row 234 is 4 art pixels below the floor line.
+            var dad = BuildDad(cast, 126f, -4f, Frames("GrownUp/dad_idle", 2));
+            dad.frames.phone = Frames("GrownUp/dad_phone", 2);
+            dad.startFacingLeft = true;
+            dad.PlaceAtStart();
+            // Wide enough for the call line on two lines.
+            dad.bubble = BuildGrownUpBubble(dad, 640f);
+
+            setting.student = BuildStudent(cast, withBubble: true);
+            // Right of the Student's head, so the Reaction never covers Dad's face.
+            var reaction = new Vector2(88f, 8f);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Fire/Hard/6", cast = cast.gameObject, x = 168f, y = StreetY,
+                    props = new[] { plume }, grownUps = new[] { dad },
+                    fire = fire, smoke = false, flamesAt = flamesAt, reactionPosition = reaction,
+                },
+            };
+            // Every Unsafe stop stays on the near pavement (row 233), left of the burning house and its plume
+            // (x 279), well short of the road and the doorway across it.
+            setting.actOuts = new[]
+            {
+                // The vendor's head is at about art x 265 to 285, so these two Reactions sit left of it.
+                new ActOut
+                {
+                    key = "go_watch", stopAfter = 0, placeReaction = true, reactionPosition = new Vector2(-48f, 8f),
+                    steps = new[] { ActOutStep.Walk(236f, StreetY) },
+                },
+                new ActOut
+                {
+                    key = "film_it", stopAfter = 1, stopPose = StudentPose.Phone,
+                    steps = new[] { ActOutStep.Walk(204f, StreetY), ActOutStep.Pose(StudentPose.Phone, 0.4f) },
+                },
+                new ActOut
+                {
+                    key = "run_inside", stopAfter = 0, placeReaction = true, reactionPosition = new Vector2(-120f, 8f),
+                    steps = new[] { ActOutStep.Run(258f, StreetY) },
+                },
+                // Fire Hard 6's Safe Choice (FI-11, FI-77, FI-78): step back from the fire, ask Dad to call 911,
+                // and Dad calls, saying what is burning and where, then keeps the Student with him.
+                new ActOut
+                {
+                    key = "call_911", placeReaction = true, reactionPosition = new Vector2(100f, 8f),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(150f, StreetY), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ActOutCall911, 1.4f),
+                        ActOutStep.GrownUpTurn(dad, left: false),
+                        ActOutStep.GrownUpPoseStep(dad, GrownUpPose.Phone),
+                        ActOutStep.GrownUpSay(dad, UIStrings.ActOutDadCallsFire, 1.8f),
+                        ActOutStep.Calm(),
+                        ActOutStep.GrownUpSay(dad, UIStrings.ActOutDadStayHere, 1.2f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+            };
+            cast.gameObject.SetActive(false);
+            return setting;
+        }
+
+        // Rows on the street: the Student starts on row 233, 3 art pixels below the floor line at row 230.
+        const float StreetY = -3f;
+
+        // Fire Hard 7 (design H7): the Student's own street after the fire, which is out. The Firefighter walks
+        // over from the front of the parked fire truck toward the family and waves. Mom stands on the Student's left.
+        static LevelSetting BuildStreetAfterV2(RectTransform world)
+        {
+            var group = Stretch(Rect("Street After V2", world));
+            var setting = group.gameObject.AddComponent<LevelSetting>();
+            setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.StreetAfter);
+            // Keep the pavement's front row (the run stop at row 250) on a wide screen; only sky is cropped.
+            setting.artAnchorY = 0f;
+
+            var cast = Stretch(Rect("Fire Hard 7 Cast", group));
+            ArtImage(cast, "Street After", S("Level/v2/bg_street_after"), 0, 0);
+            var cat = BuildProp(cast, "street_cat", "Level/v2/street_cat", 71, 183, Vector2.zero);
+            // By the home's wall, away from the Firefighter, so hiding means walking away from him.
+            var box = BuildProp(cast, "street_hiding_box", "Level/v2/street_hiding_box", 14, 196, Vector2.zero);
+            var mom = BuildMom(cast, 166f);
+            // Row 229 is one art pixel above the floor line.
+            var firefighter = BuildFirefighter(cast, 265f, 1f);
+            firefighter.startFacingLeft = true;
+            firefighter.PlaceAtStart();
+            firefighter.bubble = BuildGrownUpBubble(firefighter, 300f);
+
+            setting.student = BuildStudent(cast, withBubble: true);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Fire/Hard/7", cast = cast.gameObject, x = 191f,
+                    props = new[] { cat, box }, grownUps = new[] { mom, firefighter },
+                    // Right of the Student's head, clear of Mom's face and the Firefighter's.
+                    reactionPosition = new Vector2(96f, 8f),
+                    arrival = firefighter, arrivalFromX = 305f,
+                },
+            };
+            // The Unsafe stops go left, away from the Firefighter. The Reaction sits left of the Student there,
+            // so it never covers Mom's face.
+            var leftReaction = new Vector2(-80f, 8f);
+            setting.actOuts = new[]
+            {
+                // Hide: stop on the pavement right of the box (x 14 to 57), before getting behind it.
+                new ActOut
+                {
+                    key = "hide_firefighter", stopAfter = 0, placeReaction = true, reactionPosition = leftReaction,
+                    steps = new[] { ActOutStep.Walk(78f) },
+                },
+                // Back for the cat: stop before the fence and the home (its wall ends at about x 105).
+                new ActOut
+                {
+                    key = "back_cat", stopAfter = 0, placeReaction = true, reactionPosition = leftReaction,
+                    steps = new[] { ActOutStep.Walk(132f) },
+                },
+                // Run back home: the front row (row 250), well clear of the home's wall.
+                new ActOut
+                {
+                    key = "run_home", stopAfter = 0, placeReaction = true, reactionPosition = leftReaction,
+                    steps = new[] { ActOutStep.Run(140f, -20f) },
+                },
+                // Fire Hard 7's Safe Choice (FI-71, FI-72, FI-73): the Student greets the Firefighter, who waves
+                // and leads the family to the Meeting Place sign, then kneels to the Student's height. The
+                // Reaction sits above the sign and Mom's head.
+                new ActOut
+                {
+                    key = "go_firefighter", placeReaction = true, reactionPosition = new Vector2(0f, 56f),
+                    steps = new[]
+                    {
+                        ActOutStep.Say(UIStrings.ActOutWeAreHere, 1.2f),
+                        ActOutStep.GrownUpPoseStep(firefighter, GrownUpPose.Wave),
+                        ActOutStep.GrownUpSay(firefighter, UIStrings.ActOutFirefighterComeWithMe, 1.4f),
+                        ActOutStep.GrownUpWalk(firefighter, 320f, 1f),
+                        ActOutStep.WalkWith(mom, 347f, 0f, new Vector2(372f, 0f)),
+                        ActOutStep.GrownUpTurn(firefighter, left: false),
+                        ActOutStep.GrownUpPoseStep(firefighter, GrownUpPose.Kneel, 0.4f),
+                        ActOutStep.Face(left: true),
+                        ActOutStep.Calm(),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
                 },
             };
             cast.gameObject.SetActive(false);
