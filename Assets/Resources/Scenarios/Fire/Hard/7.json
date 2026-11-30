@@ -1,0 +1,50 @@
+{
+    "level": "Fire/Hard/7",
+    "phase": "after",
+    "setting": "street_after",
+    "goal": { "text": "Go to the friendly Firefighter.", "sources": ["FI-72", "FI-73"] },
+    "intro": { "text": "The fire is out. A Firefighter walks over. What will you do?", "sources": [] },
+    "hint": { "text": "Firefighters are there to help you. Do not hide.", "sources": ["FI-72", "FI-71"] },
+    "lesson": {
+        "text": "Firefighters are there to help you. Their gear may look strange. Do not be afraid. Never hide from a firefighter. Never go back in for pets or things.",
+        "sources": ["FI-72", "FI-73", "FI-71", "FI-08", "FI-09"]
+    },
+    "choices": [
+        {
+            "id": "hide_firefighter",
+            "label": "Hide from the Firefighter",
+            "icon": "icon_fire_hide_firefighter",
+            "action": "hide_firefighter",
+            "safe": false,
+            "feedback": "Never hide from a firefighter. Firefighters are there to help you.",
+            "sources": ["FI-71", "FI-72"]
+        },
+        {
+            "id": "back_cat",
+            "label": "Go back in for the cat",
+            "icon": "icon_fire_cat",
+            "action": "back_cat",
+            "safe": false,
+            "feedback": "Never go back in for pets. Tell a firefighter about the cat.",
+            "sources": ["FI-08", "FI-09", "FI-11"]
+        },
+        {
+            "id": "go_firefighter",
+            "label": "Go to the Firefighter",
+            "icon": "icon_fire_go_firefighter",
+            "action": "go_firefighter",
+            "safe": true,
+            "feedback": "You went to the Firefighter with Mom. Firefighters are there to help.",
+            "sources": ["FI-72", "FI-73"]
+        },
+        {
+            "id": "run_home",
+            "label": "Run back home",
+            "icon": "icon_fire_run_home",
+            "action": "run_home",
+            "safe": false,
+            "feedback": "Do not go back home. Get out and stay out.",
+            "sources": ["FI-08"]
+        }
+    ]
+}

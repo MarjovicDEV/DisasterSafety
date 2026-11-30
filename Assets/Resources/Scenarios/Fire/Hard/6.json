@@ -1,0 +1,50 @@
+{
+    "level": "Fire/Hard/6",
+    "phase": "during",
+    "setting": "street",
+    "goal": { "text": "Stay back and get an adult to call 911.", "sources": ["FI-77", "FI-11"] },
+    "intro": { "text": "A neighbor's house is on fire! What will you do?", "sources": [] },
+    "hint": { "text": "Stay far from the fire. Who can get help?", "sources": ["FI-16", "FI-77"] },
+    "lesson": {
+        "text": "Fire grows very fast. Stay far away from a burning house. Only firefighters go inside. Tell an adult to call 911. Say what is burning and where.",
+        "sources": ["FI-16", "FI-11", "FI-77", "FI-78"]
+    },
+    "choices": [
+        {
+            "id": "go_watch",
+            "label": "Go near to watch",
+            "icon": "icon_fire_watch",
+            "action": "go_watch",
+            "safe": false,
+            "feedback": "Do not go near to watch. Fire grows very fast.",
+            "sources": ["FI-16", "FI-75"]
+        },
+        {
+            "id": "film_it",
+            "label": "Film it",
+            "icon": "icon_fire_film",
+            "action": "film_it",
+            "safe": false,
+            "feedback": "Do not stop to film a fire. Get an adult to call 911.",
+            "sources": ["FI-75", "FI-77"]
+        },
+        {
+            "id": "run_inside",
+            "label": "Run inside to help",
+            "icon": "icon_fire_run_inside",
+            "action": "run_inside",
+            "safe": false,
+            "feedback": "Never go into a burning house. Only firefighters go inside.",
+            "sources": ["FI-11"]
+        },
+        {
+            "id": "call_911",
+            "label": "Tell an adult to call 911",
+            "icon": "icon_fire_call_911",
+            "action": "call_911",
+            "safe": true,
+            "feedback": "You stayed back and told Dad to call 911. He said what was burning and where.",
+            "sources": ["FI-77", "FI-78", "FI-11"]
+        }
+    ]
+}
