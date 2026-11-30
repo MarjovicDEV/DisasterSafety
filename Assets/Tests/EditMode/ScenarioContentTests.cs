@@ -169,6 +169,28 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("yard"), Is.False);
         }
 
+        // Fire Hard 6: the neighbor's house burns across the road. The street never shakes.
+        [Test]
+        public void Street_IsAKnownSettingWithItsSpotsAndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("street"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("street"), Is.EqualTo("street_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("street"),
+                Is.EquivalentTo(new[] { "call_911", "go_watch", "film_it", "run_inside" }));
+            Assert.That(ScenarioSettings.CanShake("street"), Is.False);
+        }
+
+        // Fire Hard 7: the Student's own street after the fire, with the fire truck parked.
+        [Test]
+        public void StreetAfter_IsAKnownSettingWithItsSpotsAndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("street_after"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("street_after"), Is.EqualTo("street_after_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("street_after"),
+                Is.EquivalentTo(new[] { "go_firefighter", "hide_firefighter", "back_cat", "run_home" }));
+            Assert.That(ScenarioSettings.CanShake("street_after"), Is.False);
+        }
+
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
         [TestCase("Easy/1", "home", "before", "tell_mom light_it", "tell_mom")]
         [TestCase("Easy/2", "home_night", "before", "tell_mom play_candle", "tell_mom")]
@@ -183,6 +205,8 @@ namespace DisasterSafety.Tests
         [TestCase("Hard/3", "bedroom", "during", "jump_window block_signal open_hot_door take_video", "block_signal")]
         [TestCase("Hard/4", "yard", "during", "run_help stop_drop_roll beat_hands wave_arms", "stop_drop_roll")]
         [TestCase("Hard/5", "mall_a", "during", "fire_elevator fire_run_push exit_stairs back_toy", "exit_stairs")]
+        [TestCase("Hard/6", "street", "during", "go_watch film_it run_inside call_911", "call_911")]
+        [TestCase("Hard/7", "street_after", "after", "hide_firefighter back_cat go_firefighter run_home", "go_firefighter")]
         public void FireChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Fire", level + ".json"));
@@ -228,6 +252,16 @@ namespace DisasterSafety.Tests
             "FI-69 FI-66 FI-68 FI-67")]
         [TestCase("Hard/5", "fire_run_push", "Run and push", "icon_run_push", "fire_run_push", "FI-43 FI-44")]
         [TestCase("Hard/5", "back_toy", "Go back for the toy", "icon_fire_toy", "back_toy", "FI-09 FI-10 FI-08")]
+        [TestCase("Hard/6", "go_watch", "Go near to watch", "icon_fire_watch", "go_watch", "FI-16 FI-75")]
+        [TestCase("Hard/6", "film_it", "Film it", "icon_fire_film", "film_it", "FI-75 FI-77")]
+        [TestCase("Hard/6", "run_inside", "Run inside to help", "icon_fire_run_inside", "run_inside", "FI-11")]
+        [TestCase("Hard/6", "call_911", "Tell an adult to call 911", "icon_fire_call_911", "call_911", "FI-77 FI-78 FI-11")]
+        [TestCase("Hard/7", "hide_firefighter", "Hide from the Firefighter", "icon_fire_hide_firefighter", "hide_firefighter",
+            "FI-71 FI-72")]
+        [TestCase("Hard/7", "go_firefighter", "Go to the Firefighter", "icon_fire_go_firefighter", "go_firefighter",
+            "FI-72 FI-73")]
+        [TestCase("Hard/7", "back_cat", "Go back in for the cat", "icon_fire_cat", "back_cat", "FI-08 FI-09 FI-11")]
+        [TestCase("Hard/7", "run_home", "Run back home", "icon_fire_run_home", "run_home", "FI-08")]
         [TestCase("Normal/1", "desk", "Duck under the desk", "icon_desk", "desk", "FI-48 FI-42")]
         [TestCase("Normal/1", "line_up", "Line up and walk out", "icon_fire_line_up", "line_up", "FI-10 FI-42 FI-43 FI-44")]
         [TestCase("Normal/1", "bag", "Get your bag", "icon_fire_bag", "bag", "FI-10")]
@@ -663,6 +697,94 @@ namespace DisasterSafety.Tests
                 "You followed the EXIT sign with Mom and took the stairs. Once you are out, stay out.",
                 "Leave the toy. Never go back for things in a fire.",
             }));
+        }
+
+        // The wording the researcher reviews for Fire Hard 6 (design H6, F7).
+        [Test]
+        public void FireHard6_KeepsItsWordingAndSources()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Fire/Hard/6.json"));
+            Assert.That(s.level, Is.EqualTo("Fire/Hard/6"));
+            Assert.That(s.StartsFireEffect, Is.True);
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.goal.text, Is.EqualTo("Stay back and get an adult to call 911."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FI-77", "FI-11" }));
+            Assert.That(s.intro.text, Is.EqualTo("A neighbor's house is on fire! What will you do?"));
+            Assert.That(s.intro.sources, Is.Empty);
+            Assert.That(s.hint.text, Is.EqualTo("Stay far from the fire. Who can get help?"));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FI-16", "FI-77" }));
+            Assert.That(s.lesson.text, Is.EqualTo("Fire grows very fast. Stay far away from a burning house. " +
+                "Only firefighters go inside. Tell an adult to call 911. Say what is burning and where."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FI-16", "FI-11", "FI-77", "FI-78" }));
+            Assert.That(s.choices.Select(c => c.feedback), Is.EqualTo(new[]
+            {
+                "Do not go near to watch. Fire grows very fast.",
+                "Do not stop to film a fire. Get an adult to call 911.",
+                "Never go into a burning house. Only firefighters go inside.",
+                "You stayed back and told Dad to call 911. He said what was burning and where.",
+            }));
+            Assert.That(s.choices[3].safe, Is.True, "Hard 6's Safe Choice is in slot 4");
+        }
+
+        // The wording the researcher reviews for Fire Hard 7 (design H7, F7).
+        [Test]
+        public void FireHard7_KeepsItsWordingAndSources()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Fire/Hard/7.json"));
+            Assert.That(s.level, Is.EqualTo("Fire/Hard/7"));
+            Assert.That(s.phase, Is.EqualTo(ScenarioPhases.After));
+            Assert.That(s.StartsFireEffect, Is.False, "the fire is out");
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.goal.text, Is.EqualTo("Go to the friendly Firefighter."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FI-72", "FI-73" }));
+            Assert.That(s.intro.text, Is.EqualTo("The fire is out. A Firefighter walks over. What will you do?"));
+            Assert.That(s.intro.sources, Is.Empty);
+            Assert.That(s.hint.text, Is.EqualTo("Firefighters are there to help you. Do not hide."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FI-72", "FI-71" }));
+            Assert.That(s.lesson.text, Is.EqualTo("Firefighters are there to help you. Their gear may look strange. " +
+                "Do not be afraid. Never hide from a firefighter. Never go back in for pets or things."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FI-72", "FI-73", "FI-71", "FI-08", "FI-09" }));
+            Assert.That(s.choices.Select(c => c.feedback), Is.EqualTo(new[]
+            {
+                "Never hide from a firefighter. Firefighters are there to help you.",
+                "Never go back in for pets. Tell a firefighter about the cat.",
+                "You went to the Firefighter with Mom. Firefighters are there to help.",
+                "Do not go back home. Get out and stay out.",
+            }));
+            Assert.That(s.choices[2].safe, Is.True, "Hard 7's Safe Choice is in slot 3, so Hard moves it between slots");
+        }
+
+        static System.Type Strings() => System.Type.GetType("DisasterSafety.Game.UIStrings, DisasterSafety.Game");
+
+        static readonly string[] StreetActOutLines =
+        {
+            "ActOutCall911", "ActOutDadCallsFire", "ActOutDadStayHere", "ActOutWeAreHere", "ActOutFirefighterComeWithMe",
+        };
+
+        // The Act-out lines of the street Levels, said by the Student, Dad and the Firefighter.
+        [TestCase("ActOutCall911", "Dad, please call 911!")]
+        [TestCase("ActOutDadCallsFire", "A house is on fire in Barangay Baluan!")]
+        [TestCase("ActOutDadStayHere", "Stay here with me.")]
+        [TestCase("ActOutWeAreHere", "Hello! We are here!")]
+        [TestCase("ActOutFirefighterComeWithMe", "Hi! Come with me.")]
+        public void FireStreet_ActOutLines_MatchTheApprovedWording(string name, string line)
+        {
+            Assert.That(Strings()?.GetField(name)?.GetRawConstantValue(), Is.EqualTo(line), name);
+        }
+
+        // Every sentence of the street Levels and their Act-out lines has at most 12 words.
+        [TestCase("Fire/Hard/6.json")]
+        [TestCase("Fire/Hard/7.json")]
+        public void FireStreetLevels_KeepEverySentenceShort(string file)
+        {
+            var s = Load(Path.Combine(ScenarioFolder, file));
+            var lines = new[] { s.goal.text, s.intro.text, s.hint.text, s.lesson.text }
+                .Concat(s.choices.Select(c => c.label)).Concat(s.choices.Select(c => c.feedback))
+                .Concat(StreetActOutLines.Select(name => (string)Strings().GetField(name).GetRawConstantValue()));
+            foreach (var line in lines)
+                foreach (var sentence in System.Text.RegularExpressions.Regex.Split(line, @"(?<=[.!?])\s+"))
+                    Assert.That(sentence.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length,
+                        Is.LessThanOrEqualTo(12), sentence);
         }
 
         [Test]

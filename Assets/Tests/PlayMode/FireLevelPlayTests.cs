@@ -1687,5 +1687,371 @@ namespace DisasterSafety.Tests
                     effect => effect.bell != null && effect.bell.enabled), Is.False, level.Key + ": the Fire Bell box rests");
             }
         }
+
+        // Fire Hard 6 plays on the barangay street: the neighbor's house burns across the road (design H6).
+        // Fire Hard 7 plays on the Student's own street after the fire, with the fire truck parked (design H7).
+        // Placements are in ArtSource/README-rollout.md (Fire Batch 10).
+        static readonly LevelId StreetHard = new LevelId(Episode.Fire, Difficulty.Hard, 6);
+        static readonly LevelId StreetAfterHard = new LevelId(Episode.Fire, Difficulty.Hard, 7);
+        // Rows: the Student starts on row 233 and Dad stands on row 234, below the floor line at row 230.
+        const float StreetStartX = 168f, StreetStartY = -3f, StreetCallX = 150f, DadX = 126f, DadY = -4f;
+        // The burning house and its roof plume start at art x 279. Every stop stays left of it, on the near pavement.
+        const float BurningHouseLeft = 279f;
+        const float StreetAfterStartX = 191f, StreetMomX = 166f;
+        const float FirefighterX = 265f, FirefighterY = 1f, FirefighterEnterX = 305f;
+        const float MeetingPlaceStudentX = 347f, StreetMeetingMomX = 372f, FirefighterKneelX = 320f;
+        // The hiding box is 43 art pixels wide at x 14; the Student's frame is 32 wide.
+        const float HidingBoxRight = 57f, StudentHalfWidth = 16f;
+        // The home's wall ends at about art x 105; its fence runs to x 145.
+        const float HomeWallRight = 105f;
+
+        static readonly string[] StreetProps = { "street_roof_smoke", "street_cat", "street_hiding_box" };
+
+        static GrownUpActor Dad(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveGrownUps, who => who != null && who.kind == GrownUpKind.Dad);
+
+        // The bottom of the roof plume, in world units.
+        static float PlumeBottom(LevelProp plume)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)plume.transform).GetWorldCorners(corners);
+            return corners[0].y;
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard6_SeesTheNeighborsWindowFlamesAndRoofPlume_WithDadInPlace()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Playable.IsPlayable(StreetHard), Is.True,
+                "Fire Hard 6 must be playable: " + string.Join("; ", library.Problems));
+            yield return StartLevel(StreetHard);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo(ScenarioSettings.ActionArtKey(ScenarioSettings.Street)));
+            Assert.That(c.ActiveSetting.shaker, Is.Null, "the street never shakes");
+            Assert.That(c.Attempt.Scenario.Shakes, Is.False);
+            Assert.That(c.Attempt.Scenario.StartsFireEffect, Is.True);
+            var fire = c.ActiveSetting.ActiveFire;
+            Assert.That(fire, Is.Not.Null, "Fire Hard 6 has its own Fire effect");
+            Assert.That(fire.start, Is.EqualTo(FireStart.SeenFlames), "the Student sees the Flames first (decision 1)");
+            Assert.That(fire.bell, Is.Null, "no Fire Bell on the street");
+            Assert.That(fire.Shouts, Is.False);
+            Assert.That(SmokeShown(c), Is.False, "only the distant roof plume, no Smoke band (decision 2)");
+            Assert.That(FlamesShown(c), Is.True, "the neighbor's window shows Flames");
+            Assert.That(fire.layers.flames.sprite.name, Does.StartWith("flames_pan_"));
+            var plume = Prop(c, "street_roof_smoke");
+            Assert.That(Shown(plume), Is.True, "the roof plume rises over the neighbor's house");
+            Assert.That(plume.GetComponent<SpriteAnimator>().frames, Has.Length.EqualTo(24));
+            Assert.That(plume.GetComponent<SpriteAnimator>().frames[0].name, Is.EqualTo("street_roof_smoke_0"));
+            Assert.That(Prop(c, "street_cat"), Is.Null, "the cat is in Hard 7 only");
+
+            var dad = Dad(c);
+            Assert.That(dad, Is.Not.Null, "Dad is on the street");
+            Assert.That(ShownActor(dad), Is.True);
+            Assert.That(dad.X, Is.EqualTo(DadX));
+            Assert.That(dad.Y, Is.EqualTo(DadY));
+            Assert.That(dad.FacingLeft, Is.True, "Dad faces his gate and has not seen the fire");
+            Assert.That(dad.frames.phone, Has.Length.EqualTo(2));
+            Assert.That(dad.frames.phone[0].name, Is.EqualTo("dad_phone_0"));
+            Assert.That(Firefighter(c), Is.Null, "no Firefighter in Hard 6");
+            Assert.That(c.Student.X, Is.EqualTo(StreetStartX));
+            Assert.That(c.Student.Y, Is.EqualTo(StreetStartY));
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionWhoa, "the Student to say \"Whoa!\"");
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Surprised));
+            Assert.That(c.actionBar.IsVisible, Is.False, "the Action Bar waits for the Student to see the fire");
+            Assert.That(AudioManager.FireBellRinging, Is.False, "no Fire Bell on the street");
+            yield return ReadyToChoose(c);
+            var choices = c.Attempt.Scenario.choices;
+            Assert.That(choices, Has.Length.EqualTo(4));
+            Assert.That(choices[0].safe, Is.False, "the Safe Choice is not first");
+            Assert.That(ButtonFor(c, "call_911").icon.sprite.name, Is.EqualTo("icon_fire_call_911"));
+            Assert.That(ButtonFor(c, "go_watch").icon.sprite.name, Is.EqualTo("icon_fire_watch"));
+            Assert.That(ButtonFor(c, "film_it").icon.sprite.name, Is.EqualTo("icon_fire_film"));
+            Assert.That(ButtonFor(c, "run_inside").icon.sprite.name, Is.EqualTo("icon_fire_run_inside"));
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard6_PauseStopsTheWindowFlamesAndRoofPlume_AndResumeRestartsThem()
+        {
+            yield return StartLevel(StreetHard);
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var plume = Prop(c, "street_roof_smoke").image;
+            var flames = c.ActiveSetting.ActiveFire.layers.flames;
+            c.pauseButton.onClick.Invoke();
+            var plumeFrame = plume.sprite;
+            var flameFrame = flames.sprite;
+            yield return Wait(0.35f);
+            Assert.That(plume.sprite, Is.SameAs(plumeFrame), "Pause stops the plume");
+            Assert.That(flames.sprite, Is.SameAs(flameFrame), "Pause stops the Flames");
+            c.resumeButton.onClick.Invoke();
+            yield return WaitFor(() => plume.sprite != plumeFrame, "the plume to loop again");
+            yield return WaitFor(() => flames.sprite != flameFrame, "the Flames to resume");
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard6_Boy_UnsafeStopsStayClear_ThenTellsDadToCall911() => PlayStreetHard(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireHard6_Girl_UnsafeStopsStayClear_ThenTellsDadToCall911() => PlayStreetHard(StudentKind.Girl);
+
+        IEnumerator PlayStreetHard(StudentKind kind)
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetStudent(kind);
+            yield return StartLevel(StreetHard);
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var student = c.Student;
+            var dad = Dad(c);
+            var plume = Prop(c, "street_roof_smoke");
+            Assert.That(dad, Is.Not.Null);
+
+            foreach (var (action, stopX, stopPose) in new[]
+            {
+                ("go_watch", 236f, StudentPose.Wait),
+                ("film_it", 204f, StudentPose.Phone),
+                ("run_inside", 258f, StudentPose.Wait),
+            })
+            {
+                var furthest = new FurthestX();
+                var track = c.StartCoroutine(TrackFurthestX(student, furthest));
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                c.StopCoroutine(track);
+                Assert.That(student.X, Is.EqualTo(stopX).Within(0.01f), action);
+                Assert.That(student.Y, Is.EqualTo(StreetStartY), action + " stays on the near pavement");
+                Assert.That(student.Pose, Is.EqualTo(stopPose), action);
+                Assert.That(furthest.Value, Is.LessThan(BurningHouseLeft), action + " stays clear of the burning house");
+                Assert.That(StudentTop(c), Is.LessThan(PlumeBottom(plume)), action + " stays below the plume");
+                Assert.That(dad.AtStart && plume.AtStart, Is.True, action + ": Dad and the plume stay put");
+                Assert.That(FlamesShown(c), Is.True, action);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(student.X, Is.EqualTo(StreetStartX), action);
+                Assert.That(student.Y, Is.EqualTo(StreetStartY), action);
+                Assert.That(student.Pose, Is.EqualTo(StudentPose.Idle), action);
+                Assert.That(dad.AtStart && dad.X == DadX && dad.FacingLeft, Is.True, action + ": Dad is back at the start");
+                Assert.That(Shown(plume), Is.True, action);
+            }
+
+            var safe = c.ActiveSetting.ActOutFor("call_911");
+            Assert.That(Array.Exists(safe.steps, step => step.kind == ActOutStepKind.Run), Is.False,
+                "the Safe Act-out has no run step");
+            var furthestSafe = new FurthestX();
+            var trackSafe = c.StartCoroutine(TrackFurthestX(student, furthestSafe));
+            Tap(c, "call_911");
+            yield return WaitFor(() => student.bubble.Line == UIStrings.ActOutCall911, "the Student to ask Dad to call 911");
+            Assert.That(student.X, Is.EqualTo(StreetCallX), "the Student steps back first");
+            Assert.That(student.FacingLeft, Is.True, "the Student faces Dad");
+            Assert.That(student.Pose, Is.EqualTo(StudentPose.Call));
+            yield return WaitFor(() => dad.Pose == GrownUpPose.Phone, "Dad to call 911");
+            Assert.That(dad.FacingLeft, Is.False, "Dad turns to the Student");
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_phone_"));
+            yield return WaitFor(() => dad.bubble.Line == UIStrings.ActOutDadCallsFire, "Dad to say the emergency and where");
+            yield return WaitFor(() => dad.bubble.Line == UIStrings.ActOutDadStayHere, "Dad to keep the Student back");
+            yield return FeedbackShown(c);
+            c.StopCoroutine(trackSafe);
+            Assert.That(furthestSafe.Value, Is.LessThanOrEqualTo(StreetStartX), "the Student never steps toward the fire");
+            Assert.That(student.X, Is.EqualTo(StreetCallX));
+            Assert.That(dad.X, Is.EqualTo(DadX), "Dad calls from where he stands");
+            Assert.That(student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ? "girl_" : "boy_"));
+            Assert.That(c.feedbackHeading.text, Is.EqualTo(UIStrings.SafeHeading));
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+            Assert.That(GameServices.Progress.IsCompleted(StreetHard), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard7_FirefighterWalksOverBeforeTheChoices_AndTheFireIsOut()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Playable.IsPlayable(StreetAfterHard), Is.True,
+                "Fire Hard 7 must be playable: " + string.Join("; ", library.Problems));
+            yield return StartLevel(StreetAfterHard);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo(ScenarioSettings.ActionArtKey(ScenarioSettings.StreetAfter)));
+            Assert.That(c.ActiveSetting.shaker, Is.Null, "the street never shakes");
+            Assert.That(c.Attempt.Scenario.phase, Is.EqualTo(ScenarioPhases.After));
+            Assert.That(c.Attempt.Scenario.StartsFireEffect, Is.False);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null, "no bell and no shout: the fire is out");
+            Assert.That(SmokeShown(c) || FlamesShown(c), Is.False, "no Smoke or Flames after the fire");
+
+            var firefighter = Firefighter(c);
+            Assert.That(firefighter, Is.Not.Null, "the Firefighter walks over");
+            Assert.That(ShownActor(firefighter), Is.True);
+            Assert.That(firefighter.CurrentSprite.name, Does.StartWith("firefighter_"));
+            var mom = Mom(c);
+            Assert.That(mom, Is.Not.Null, "Mom is with the Student (design H7)");
+            Assert.That(mom.X, Is.EqualTo(StreetMomX));
+            Assert.That(Dad(c), Is.Null, "Dad is in Hard 6 only");
+            Assert.That(c.Student.X, Is.EqualTo(StreetAfterStartX));
+            Assert.That(c.Student.Y, Is.Zero);
+            Assert.That(Shown(Prop(c, "street_cat")), Is.True, "the cat sits by the home");
+            Assert.That(Shown(Prop(c, "street_hiding_box")), Is.True, "the hiding box is by the home's wall");
+            Assert.That(Prop(c, "street_roof_smoke"), Is.Null, "the fire is out");
+
+            yield return WaitFor(() => firefighter.IsWalking, "the Firefighter to walk over");
+            Assert.That(firefighter.X, Is.GreaterThan(FirefighterX), "the Firefighter walks over toward the family");
+            Assert.That(firefighter.X, Is.LessThanOrEqualTo(FirefighterEnterX));
+            Assert.That(firefighter.FacingLeft, Is.True, "the Firefighter walks toward the family");
+            Assert.That(c.actionBar.IsVisible, Is.False, "the Action Bar waits for the Firefighter");
+            yield return ReadyToChoose(c);
+            Assert.That(firefighter.X, Is.EqualTo(FirefighterX));
+            Assert.That(firefighter.Y, Is.EqualTo(FirefighterY));
+            Assert.That(firefighter.AtStart, Is.True);
+            Assert.That(firefighter.FacingLeft, Is.True, "the Firefighter faces the family");
+            Assert.That(AudioManager.FireBellRinging, Is.False);
+            var choices = c.Attempt.Scenario.choices;
+            Assert.That(choices, Has.Length.EqualTo(4));
+            Assert.That(choices[0].safe, Is.False, "the Safe Choice is not first");
+            Assert.That(ButtonFor(c, "go_firefighter").icon.sprite.name, Is.EqualTo("icon_fire_go_firefighter"));
+            Assert.That(ButtonFor(c, "hide_firefighter").icon.sprite.name, Is.EqualTo("icon_fire_hide_firefighter"));
+            Assert.That(ButtonFor(c, "back_cat").icon.sprite.name, Is.EqualTo("icon_fire_cat"));
+            Assert.That(ButtonFor(c, "run_home").icon.sprite.name, Is.EqualTo("icon_fire_run_home"));
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard7_Boy_UnsafeStopsReset_ThenGoesToTheFirefighter() => PlayStreetAfterHard(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FireHard7_Girl_UnsafeStopsReset_ThenGoesToTheFirefighter() => PlayStreetAfterHard(StudentKind.Girl);
+
+        sealed class SafeWalkWatch
+        {
+            public bool Ran, SawWave;
+        }
+
+        // A walk never goes faster than a quick walk. The speed is averaged over 0.3 seconds; a jump of more
+        // than 20 art pixels in one frame is a cut, so it starts a new window.
+        static IEnumerator WatchWalk(LevelController c, GrownUpActor firefighter, SafeWalkWatch watch)
+        {
+            var lastX = c.Student.X;
+            float windowDistance = 0f, windowSeconds = 0f;
+            while (c != null && !c.feedbackPanel.IsVisible)
+            {
+                var step = Mathf.Abs(c.Student.X - lastX);
+                lastX = c.Student.X;
+                if (step > 20f) windowDistance = windowSeconds = 0f;
+                else
+                {
+                    windowDistance += step;
+                    windowSeconds += Time.deltaTime;
+                }
+                if (windowSeconds >= 0.3f)
+                {
+                    if (windowDistance / windowSeconds > PoseActor.FastWalkSpeed + 5f) watch.Ran = true;
+                    windowDistance = windowSeconds = 0f;
+                }
+                if (firefighter.Pose == GrownUpPose.Wave) watch.SawWave = true;
+                yield return null;
+            }
+        }
+
+        IEnumerator PlayStreetAfterHard(StudentKind kind)
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetStudent(kind);
+            yield return StartLevel(StreetAfterHard);
+            var c = Level();
+            yield return ReadyToChoose(c);
+            var student = c.Student;
+            var mom = Mom(c);
+            var firefighter = Firefighter(c);
+            var cat = Prop(c, "street_cat");
+            var box = Prop(c, "street_hiding_box");
+            Assert.That(mom, Is.Not.Null);
+            Assert.That(firefighter, Is.Not.Null);
+
+            foreach (var (action, stopX, stopY) in new[]
+            {
+                ("hide_firefighter", 78f, 0f),
+                ("back_cat", 132f, 0f),
+                ("run_home", 140f, -20f),
+            })
+            {
+                var furthest = new FurthestX();
+                var track = c.StartCoroutine(TrackFurthestX(student, furthest));
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                c.StopCoroutine(track);
+                Assert.That(student.X, Is.EqualTo(stopX).Within(0.01f), action);
+                Assert.That(student.Y, Is.EqualTo(stopY), action);
+                Assert.That(student.Pose, Is.EqualTo(StudentPose.Wait), action);
+                Assert.That(furthest.Value, Is.LessThanOrEqualTo(StreetAfterStartX), action + " never goes to the Firefighter");
+                Assert.That(furthest.Minimum - StudentHalfWidth, Is.GreaterThan(HidingBoxRight),
+                    action + " stops before getting behind the box");
+                if (action != "hide_firefighter")
+                    Assert.That(furthest.Minimum - StudentHalfWidth, Is.GreaterThan(HomeWallRight),
+                        action + " stops well before the house");
+                Assert.That(mom.AtStart && firefighter.AtStart && cat.AtStart && box.AtStart, Is.True, action);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(student.X, Is.EqualTo(StreetAfterStartX), action);
+                Assert.That(student.Y, Is.Zero, action);
+                Assert.That(student.Pose, Is.EqualTo(StudentPose.Idle), action);
+                Assert.That(mom.AtStart && mom.X == StreetMomX, Is.True, action + ": Mom is back at the start");
+                Assert.That(firefighter.AtStart && firefighter.X == FirefighterX && firefighter.FacingLeft, Is.True,
+                    action + ": the Firefighter is back at the start");
+                Assert.That(Shown(cat) && Shown(box), Is.True, action);
+            }
+
+            var safe = c.ActiveSetting.ActOutFor("go_firefighter");
+            Assert.That(Array.Exists(safe.steps, step => step.kind == ActOutStepKind.Run), Is.False,
+                "the Safe Act-out has no run step");
+            var watch = new SafeWalkWatch();
+            var walk = c.StartCoroutine(WatchWalk(c, firefighter, watch));
+            Tap(c, "go_firefighter");
+            yield return WaitFor(() => student.bubble.Line == UIStrings.ActOutWeAreHere, "the Student to greet the Firefighter");
+            yield return WaitFor(() => firefighter.bubble.Line == UIStrings.ActOutFirefighterComeWithMe,
+                "the Firefighter to say \"Hi! Come with me.\"");
+            yield return WaitFor(() => firefighter.Pose == GrownUpPose.Kneel, "the Firefighter to kneel", 15f);
+            yield return FeedbackShown(c);
+            c.StopCoroutine(walk);
+            Assert.That(watch.Ran, Is.False, "the family walks and never runs");
+            Assert.That(watch.SawWave, Is.True, "the Firefighter waves the family over");
+            Assert.That(student.X, Is.EqualTo(MeetingPlaceStudentX), "the Student is at the Meeting Place sign");
+            Assert.That(student.Y, Is.Zero);
+            Assert.That(mom.X, Is.EqualTo(StreetMeetingMomX), "Mom is with the Student");
+            Assert.That(firefighter.X, Is.EqualTo(FirefighterKneelX));
+            Assert.That(firefighter.Pose, Is.EqualTo(GrownUpPose.Kneel), "the Firefighter kneels to the Student's height");
+            Assert.That(firefighter.FacingLeft, Is.False, "the Firefighter faces the Student");
+            Assert.That(student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ? "girl_" : "boy_"));
+            Assert.That(c.feedbackHeading.text, Is.EqualTo(UIStrings.SafeHeading));
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+            Assert.That(GameServices.Progress.IsCompleted(StreetAfterHard), Is.True);
+            Assert.That(c.nextEpisodeButton.gameObject.activeSelf, Is.False,
+                "Fire Hard 7 shows no Next Episode while Typhoon has no Playable Levels");
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard6And7_StreetCastStaysOutOfEveryEarthquakeLevel()
+        {
+            var library = GameServices.LoadScenarios();
+            foreach (var (difficulty, count) in new[] { (Difficulty.Easy, 3), (Difficulty.Normal, 5), (Difficulty.Hard, 7) })
+                for (var n = 1; n <= count; n++)
+                {
+                    var level = new LevelId(Episode.Earthquake, difficulty, n);
+                    if (!library.Playable.IsPlayable(level)) continue;
+                    yield return StartLevel(level);
+                    var c = Level();
+                    yield return ReadyToChoose(c);
+                    foreach (var setting in c.settings)
+                        if (setting.key == ScenarioSettings.ActionArtKey(ScenarioSettings.Street)
+                            || setting.key == ScenarioSettings.ActionArtKey(ScenarioSettings.StreetAfter))
+                            Assert.That(setting.gameObject.activeInHierarchy, Is.False, level.Key + " shows " + setting.key);
+                    foreach (var prop in UnityEngine.Object.FindObjectsByType<LevelProp>(FindObjectsSortMode.None))
+                        Assert.That(StreetProps, Has.No.Member(prop.key), level.Key + " shows " + prop.key);
+                    foreach (var grownUp in UnityEngine.Object.FindObjectsByType<GrownUpActor>(FindObjectsSortMode.None))
+                    {
+                        if (!ShownActor(grownUp)) continue;
+                        Assert.That(grownUp.kind, Is.Not.EqualTo(GrownUpKind.Firefighter), level.Key + " shows the Firefighter");
+                        Assert.That(grownUp.CurrentSprite.name, Does.Not.StartWith("dad_phone_"), level.Key);
+                    }
+                }
+        }
     }
 }

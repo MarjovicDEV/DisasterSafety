@@ -153,6 +153,19 @@ namespace DisasterSafety.Tests
             }
         }
 
+        // Spec: Fire Hard 7 shows no Next Episode while Typhoon has no Playable Levels. The rule stays as it is.
+        [Test]
+        public void FireHardSeven_OffersNoNextEpisode()
+        {
+            var progress = ProgressState.NewGame();
+            progress.Open(Episode.Fire, Difficulty.Hard);
+            for (var n = 1; n <= 7; n++)
+                Assert.That(LevelCompletion.Record(progress, new LevelId(Episode.Fire, Difficulty.Hard, n), 3)
+                    .OffersNextEpisode, Is.False, "Fire Hard " + n);
+            Assert.That(LevelCompletion.Record(progress, new LevelId(Episode.Fire, Difficulty.Hard, 7), 3)
+                .OffersNextEpisode, Is.False, "a replay of Fire Hard 7");
+        }
+
         [Test]
         public void CompletingTheLastEpisode_OpensNothing()
         {
