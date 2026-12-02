@@ -2053,5 +2053,104 @@ namespace DisasterSafety.Tests
                     }
                 }
         }
+
+        // Ticket 13: the whole Fire Episode before the APK.
+
+        static IEnumerator NewActiveScene(string name, Scene previous)
+        {
+            for (var i = 0; i < 600; i++)
+            {
+                var active = SceneManager.GetActiveScene();
+                if (active.name == name && active.handle != previous.handle) yield break;
+                yield return null;
+            }
+            Assert.Fail("timed out waiting for the " + name + " scene");
+        }
+
+        [UnityTest]
+        public IEnumerator FireLevelSelection_ListsEveryLevel_OnItsOwnDifficultyBackground()
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetDisplayName("Ana");
+            GameServices.Progress.SetStudent(StudentKind.Boy);
+            GameServices.Progress.Open(Episode.Earthquake, Difficulty.Hard);
+            foreach (var d in Curriculum.Difficulties) GameServices.Progress.Open(Episode.Fire, d);
+            GameServices.SaveProgress();
+            var previous = SceneManager.GetActiveScene();
+            SceneManager.LoadScene(GameScenes.Boot);
+            yield return NewActiveScene(GameScenes.MainMenu, previous);
+            yield return Wait(0.5f);
+            var c = UnityEngine.Object.FindAnyObjectByType<MainMenuController>();
+
+            c.playButton.onClick.Invoke();
+            yield return Wait(0.5f);
+            c.episodeCards[1].button.onClick.Invoke();
+            yield return Wait(0.5f);
+            Assert.That(c.difficultyPanel.IsVisible, Is.True, "Fire Difficulty selection");
+
+            var backgrounds = new[]
+            {
+                (MenuBackground.FireHome, "bg_menu_fire_easy"),
+                (MenuBackground.FireCorridor, "bg_menu_fire_normal"),
+                (MenuBackground.FireStreet, "bg_menu_fire_hard"),
+            };
+            for (var i = 0; i < Curriculum.Difficulties.Count; i++)
+            {
+                var difficulty = Curriculum.Difficulties[i];
+                var what = "Fire " + difficulty + " Level selection";
+                c.difficultyCards[i].button.onClick.Invoke();
+                yield return Wait(0.5f);
+                Assert.That(c.levelPanel.IsVisible, Is.True, what);
+                Assert.That(c.world.Current, Is.EqualTo(backgrounds[i].Item1), what);
+                Assert.That(c.world.background.sprite.name, Is.EqualTo(backgrounds[i].Item2), what);
+
+                var count = Curriculum.LevelCount(difficulty);
+                var shown = Array.FindAll(c.levelSlots, slot => slot.gameObject.activeInHierarchy);
+                Assert.That(shown, Has.Length.EqualTo(count), what + " shows one slot per Level");
+                for (var n = 1; n <= count; n++)
+                {
+                    Assert.That(shown[n - 1].Number, Is.EqualTo(n), what + " slot " + n);
+                    shown[n - 1].button.onClick.Invoke();
+                    yield return null;
+                    Assert.That(c.startButton.interactable, Is.True, "Fire " + difficulty + " " + n + " can be started");
+                }
+
+                c.levelBack.onClick.Invoke();
+                yield return Wait(0.5f);
+            }
+        }
+
+        // Starts every Level of one Fire Difficulty for the boy and then the girl, and waits for the
+        // Action Bar. Any logged error fails the test.
+        IEnumerator EveryLevelReachesTheActionBar(Difficulty difficulty)
+        {
+            GameServices.Initialize(dir);
+            foreach (var kind in new[] { StudentKind.Boy, StudentKind.Girl })
+            {
+                GameServices.Progress.SetStudent(kind);
+                for (var n = 1; n <= Curriculum.LevelCount(difficulty); n++)
+                {
+                    var id = new LevelId(Episode.Fire, difficulty, n);
+                    yield return StartLevel(id);
+                    var c = Level();
+                    yield return ActionBarShown(c);
+                    Assert.That(c.Attempt.Phase, Is.EqualTo(AttemptPhase.Choosing), id + " " + kind);
+                    Assert.That(c.Student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ? "girl_" : "boy_"),
+                        id + " shows the chosen Student");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FireEasy_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Easy);
+
+        [UnityTest]
+        public IEnumerator FireNormal_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Normal);
+
+        [UnityTest]
+        public IEnumerator FireHard_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Hard);
     }
 }
