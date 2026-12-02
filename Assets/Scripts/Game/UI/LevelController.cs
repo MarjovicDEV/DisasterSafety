@@ -17,6 +17,8 @@ namespace DisasterSafety.Game.UI
     {
         public const float OpenedLineDelay = 2.5f;
         const float ReactionSeconds = 1f;
+        // How long the Student stays surprised after the Typhoon warning, before the Choices.
+        const float TyphoonSurprisedSeconds = 1.2f;
 
         [Header("Scene")]
         public LevelSetting[] settings;
@@ -149,6 +151,15 @@ namespace DisasterSafety.Game.UI
                 yield return new WaitForSeconds(fire.alarmSeconds);
                 student.Play(ActiveSetting.StartPose);
             }
+            else if (scenario.StartsTyphoonEffect && ActiveSetting.ActiveTyphoon != null)
+            {
+                // A Typhoon "during" Level never shakes: the Rain and Wind fade in, a Grown-up says the warning,
+                // and the Student is surprised. The warning is the only line, so the bubbles never overlap.
+                yield return ActiveSetting.ActiveTyphoon.Begin();
+                student.Play(StudentPose.Surprised);
+                yield return new WaitForSeconds(TyphoonSurprisedSeconds);
+                student.Play(ActiveSetting.StartPose);
+            }
             else if (ActiveSetting.ActiveArrival != null)
             {
                 // An "after" Level where a Grown-up walks over before the Choices (Fire Hard 7's Firefighter).
@@ -156,6 +167,8 @@ namespace DisasterSafety.Game.UI
             }
             else
             {
+                // A Typhoon "before" or "after" Level shows its layers still, with the loops quiet.
+                ActiveSetting.ActiveTyphoon?.StartStill();
                 yield return new WaitForSeconds(1f);
             }
             attempt.StartChoosing();
@@ -647,6 +660,7 @@ namespace DisasterSafety.Game.UI
             pausePanel.Show();
             Time.timeScale = 0f;
             AudioManager.PauseFireBell(true);
+            AudioManager.PauseWeather(true);
         }
 
         void Resume()
@@ -654,6 +668,7 @@ namespace DisasterSafety.Game.UI
             if (!IsPaused) return;
             Time.timeScale = 1f;
             AudioManager.PauseFireBell(false);
+            AudioManager.PauseWeather(false);
             pausePanel.Hide();
             if (!feedbackPanel.IsVisible) dimmer.Hide();
         }

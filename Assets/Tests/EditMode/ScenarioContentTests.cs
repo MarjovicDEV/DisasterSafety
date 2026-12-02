@@ -279,13 +279,113 @@ namespace DisasterSafety.Tests
         }
 
         [Test]
+        public void TyphoonLevels_LoadFromTheTyphoonFolder()
+        {
+            var levels = Files().Select(Load).Select(s => s.level).ToList();
+            Assert.That(levels, Does.Contain("Typhoon/Normal/1"));
+            Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon/Normal/1.json")), Is.True);
+        }
+
+        // Earthquake Easy 1 uses door and desk, Fire Normal 1 adds line_up and bag, and Typhoon Normal 1 adds
+        // its own three keys: one key names one Act-out.
+        [Test]
+        public void Classroom_KeepsItsSpotsAndAddsTyphoonNormal1()
+        {
+            Assert.That(ScenarioSettings.ActionSpots("classroom"), Is.EquivalentTo(new[]
+            {
+                "door", "desk", "line_up", "bag", "walk_home", "stay_teacher", "wait_gate",
+            }));
+            Assert.That(ScenarioSettings.CanShake("classroom"), Is.True);
+        }
+
+        // The Typhoon Level list the researcher approved on 2026-11-27 (design N1), with the wording approved on 2026-12-02.
+        [TestCase("Normal/1", "classroom", "during", "walk_home stay_teacher wait_gate", "stay_teacher")]
+        public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json"));
+            Assert.That(s.setting, Is.EqualTo(setting));
+            Assert.That(s.phase, Is.EqualTo(phase));
+            Assert.That(s.choices.Select(choice => choice.id), Is.EqualTo(ids.Split(' ')));
+            Assert.That(s.choices.Single(choice => choice.safe).id, Is.EqualTo(safe));
+            Assert.That(s.choices.Select(choice => choice.action), Is.SubsetOf(ScenarioSettings.ActionSpots(s.setting)));
+        }
+
+        [TestCase("Normal/1", "walk_home", "Walk home alone", "icon_typhoon_walk_home", "walk_home",
+            "Do not walk home alone in a storm. Wait at school with your teacher.", "TY-13 TY-36")]
+        [TestCase("Normal/1", "stay_teacher", "Stay with the Teacher until Mom comes", "icon_typhoon_stay_teacher", "stay_teacher",
+            "The school keeps you safe. Your family comes when travel is safe.", "TY-13 TY-36")]
+        [TestCase("Normal/1", "wait_gate", "Wait outside at the gate", "icon_typhoon_wait_gate", "wait_gate",
+            "Stay indoors during the storm. Wait inside with your teacher.", "TY-32 TY-36")]
+        public void TyphoonChoices_KeepTheirApprovedWordingIconActionAndSources(
+            string level, string id, string label, string icon, string action, string feedback, string sources)
+        {
+            var choice = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")).choices.Single(row => row.id == id);
+            Assert.That(choice.label, Is.EqualTo(label));
+            Assert.That(choice.icon, Is.EqualTo(icon));
+            Assert.That(choice.action, Is.EqualTo(action));
+            Assert.That(choice.feedback, Is.EqualTo(feedback));
+            Assert.That(choice.sources, Is.EqualTo(sources.Split(' ')));
+        }
+
+        [Test]
+        public void TyphoonNormal1_KeepsItsApprovedCaptionHintAndLesson()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon/Normal/1.json"));
+            Assert.That(s.StartsTyphoonEffect, Is.True);
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.goal.text, Is.EqualTo("Stay safe at school when classes stop for a typhoon."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "TY-12", "TY-13" }));
+            Assert.That(s.intro.text, Is.EqualTo("Wind Signal No. 2 is up. What will you do?"));
+            Assert.That(s.intro.sources, Is.EqualTo(new[] { "TY-12" }));
+            Assert.That(s.hint.text, Is.EqualTo("The school keeps you safe until travel is safe."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "TY-13", "TY-36" }));
+            Assert.That(s.lesson.text,
+                Is.EqualTo("When classes stop in a storm, stay with your teacher. Wait until your family comes for you."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-13", "TY-36" }));
+        }
+
+        // The warning bubble of Typhoon Normal 1: the Teacher says it with the voice blip (TY-12).
+        [TestCase("WarningClassesSuspended", "Signal No. 2. Classes are suspended.")]
+        public void TyphoonWarnings_MatchTheApprovedWording(string name, string line)
+        {
+            var value = Strings()?.GetField(name)?.GetRawConstantValue() as string;
+            Assert.That(value, Is.EqualTo(line), name);
+            foreach (var sentence in Regex.Split(value, @"(?<=[.!?])\s+"))
+                Assert.That(sentence.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length,
+                    Is.LessThanOrEqualTo(MaxWordsPerSentence), sentence);
+            Assert.That(ScenarioRules.NamesForbiddenTyphoonSignal(value), Is.False);
+        }
+
+        // TY-38 used to be labelled "- TY-38 (windows):", which the finding pattern below never found.
+        [Test]
+        public void TY38_IsAFindingInTheTyphoonResearch()
+        {
+            var notes = File.ReadAllText(Path.Combine(ResearchFolder, "typhoon-safety.md"));
+            Assert.That(Regex.IsMatch(notes, @"^- TY-38: \(windows\) Taping windows does not protect them\.", RegexOptions.Multiline),
+                Is.True);
+        }
+
+        [Test]
+        public void TyphoonText_NeverSaysDrop()
+        {
+            foreach (var path in Files())
+            {
+                var scenario = Load(path);
+                if (!scenario.TryGetLevel(out var level) || level.Episode != Episode.Typhoon) continue;
+                foreach (var text in AllText(scenario).Where(t => t != null))
+                    Assert.That(text, Does.Not.Match(@"(?i)\bdrops?\b"), path);
+            }
+        }
+
+        [Test]
         public void EveryEpisode_CitesItsOwnResearch()
         {
             foreach (var path in Files())
             {
                 var s = Load(path);
                 Assert.That(s.TryGetLevel(out var level), Is.True, path);
-                var prefix = level.Episode == Episode.Fire ? "FI-" : level.Episode == Episode.Earthquake ? "EQ-" : null;
+                var prefix = level.Episode == Episode.Fire ? "FI-" : level.Episode == Episode.Earthquake ? "EQ-"
+                    : level.Episode == Episode.Typhoon ? "TY-" : null;
                 Assert.That(prefix, Is.Not.Null, path + ": no research notes for " + level.Episode);
                 foreach (var id in AllSources(s))
                     Assert.That(id, Does.StartWith(prefix), path);

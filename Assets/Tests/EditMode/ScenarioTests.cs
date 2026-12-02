@@ -119,6 +119,27 @@ namespace DisasterSafety.Tests
             s.phase = phase;
             Assert.That(s.Shakes, Is.EqualTo(shakes));
             Assert.That(s.StartsFireEffect, Is.False, "an Earthquake Scenario never starts the Fire effect");
+            Assert.That(s.StartsTyphoonEffect, Is.False, "an Earthquake Scenario never starts the Typhoon effect");
+        }
+
+        [TestCase("before", false)]
+        [TestCase("during", true)]
+        [TestCase("after", false)]
+        public void TyphoonDuringScenario_StartsTheTyphoonEffect_AndNeverShakes(string phase, bool typhoon)
+        {
+            var s = TestScenarios.Classroom("Typhoon/Normal/1");
+            s.phase = phase;
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFireEffect, Is.False);
+            Assert.That(s.StartsTyphoonEffect, Is.EqualTo(typhoon));
+        }
+
+        [Test]
+        public void FireDuringScenario_StartsTheFireEffect_NotTheTyphoonEffect()
+        {
+            var s = TestScenarios.Classroom("Fire/Normal/1");
+            Assert.That(s.StartsFireEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect, Is.False);
         }
 
         [TestCase("before", false)]
@@ -132,15 +153,80 @@ namespace DisasterSafety.Tests
             Assert.That(s.StartsFireEffect, Is.EqualTo(fire));
         }
 
-        [TestCase("Typhoon/Normal/1")]
         [TestCase("Flood/Normal/1")]
         [TestCase("Landslide/Normal/1")]
         [TestCase("Nowhere/Normal/1")]
-        public void OtherEpisodes_NeitherShakeNorStartTheFireEffect(string level)
+        public void OtherEpisodes_NeitherShakeNorStartTheFireOrTyphoonEffect(string level)
         {
             var s = TestScenarios.Classroom(level);
             Assert.That(s.Shakes, Is.False);
             Assert.That(s.StartsFireEffect, Is.False);
+            Assert.That(s.StartsTyphoonEffect, Is.False);
+        }
+
+        // ADR 0005: a Typhoon Safe Choice never lights or holds a candle or matches, never tapes, covers or
+        // opens a window, and never goes outside before an all-clear.
+        [TestCase("label", "Light a candle")]
+        [TestCase("label", "Hold the matches")]
+        [TestCase("label", "Tape the window")]
+        [TestCase("label", "Cover the window with cloth")]
+        [TestCase("label", "Open the window")]
+        [TestCase("label", "Go outside to check")]
+        [TestCase("label", "Go out to play")]
+        [TestCase("label", "Go home now")]
+        [TestCase("icon", "icon_typhoon_candle")]
+        [TestCase("icon", "icon_typhoon_open_window")]
+        [TestCase("action", "tape_window")]
+        [TestCase("action", "go_outside")]
+        public void TyphoonSafeChoice_BreakingADR0005_IsAProblem(string field, string value)
+        {
+            var s = TestScenarios.Classroom("Typhoon/Easy/1");
+            var safe = s.choices[TestScenarios.Safe];
+            if (field == "label") safe.label = value;
+            else if (field == "icon") safe.icon = value;
+            else safe.action = value;
+            Assert.That(ScenarioRules.Problems(s), Does.Contain(
+                "Choice 'desk': a Typhoon Safe Choice never uses a candle or matches, tapes, covers or opens a window, " +
+                "or goes outside before an all-clear (ADR 0005)."));
+        }
+
+        [Test]
+        public void TyphoonUnsafeChoice_MayOpenTheWindow_AndSafeChoicesMayBringThingsInside()
+        {
+            var s = TestScenarios.Classroom("Typhoon/Easy/1");
+            s.choices[0].label = "Open the window";
+            s.choices[0].icon = "icon_typhoon_open_window";
+            s.choices[TestScenarios.Safe].label = "Help bring light things inside";
+            s.choices[TestScenarios.Safe].feedback = "Keep the window closed. A candle can start a fire.";
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+        }
+
+        [TestCase("goal", "Signal No. 4 is up.")]
+        [TestCase("intro", "Wind Signal No. 5 is up!")]
+        [TestCase("hint", "At signal 4, stay inside.")]
+        [TestCase("feedback", "Signal No. 5 brings the strongest wind.")]
+        [TestCase("label", "Wait for Signal No. 4")]
+        public void TyphoonText_NamingSignal4Or5_IsAProblem(string field, string text)
+        {
+            var s = TestScenarios.Classroom("Typhoon/Easy/1");
+            if (field == "goal") s.goal.text = text;
+            else if (field == "intro") s.intro.text = text;
+            else if (field == "hint") s.hint.text = text;
+            else if (field == "feedback") s.choices[0].feedback = text;
+            else s.choices[0].label = text;
+            Assert.That(ScenarioRules.Problems(s), Does.Contain("Typhoon text never names Signal No. 4 or Signal No. 5 (ADR 0005)."));
+        }
+
+        [Test]
+        public void TyphoonText_MayNameSignals1To3_AndOtherEpisodesAreNotChecked()
+        {
+            var typhoon = TestScenarios.Classroom("Typhoon/Easy/1");
+            typhoon.intro.text = "Wind Signal No. 2 is up. Classes stop at 3 or 4 pm.";
+            Assert.That(ScenarioRules.Problems(typhoon), Is.Empty);
+
+            var earthquake = TestScenarios.Classroom();
+            earthquake.choices[TestScenarios.Safe].label = "Open the window";
+            Assert.That(ScenarioRules.Problems(earthquake), Is.Empty);
         }
 
         [Test]

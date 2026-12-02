@@ -100,6 +100,49 @@ namespace DisasterSafety.EditorTools
             var streetAfterHard = new LevelId(Episode.Fire, Difficulty.Hard, 7);
             CaptureSharedSettingLevel(c, scenarios, Shot, streetAfterHard, "fire-h7", "hide_firefighter", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, streetAfterHard, "fire-h7-girl", "hide_firefighter", StudentKind.Girl);
+
+            // Typhoon comes after Fire, so its cast never shows in an Earthquake or Fire shot.
+            CaptureTyphoonNormalOne(c, scenarios, Shot);
+        }
+
+        // Typhoon Normal 1 (typhoon-n1-*): the storm fading in at the window, the Teacher's warning, the Action
+        // Bar, the Safe ending with Mom for the boy and the girl, both stops, the Feedback, Pause and Level
+        // Completed. The layers show fixed frames from the same clock as the live Level.
+        static void CaptureTyphoonNormalOne(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Normal, 1);
+            var s = StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var setting = c.ActiveSetting;
+            var student = setting.student;
+            var typhoon = setting.ActiveTyphoon;
+            var mom = Array.Find(typhoon.GetComponentsInChildren<GrownUpActor>(true), g => g.kind == GrownUpKind.Mom);
+
+            typhoon.layers.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("typhoon-n1-fade", Array.Empty<ScreenPanel>());
+            typhoon.layers.ShowAt(2f);
+            student.ShowFrame(StudentPose.Surprised, 0);
+            typhoon.warner.bubble.Say(typhoon.warning);
+            shot("typhoon-n1-warning", Array.Empty<ScreenPanel>());
+            typhoon.warner.bubble.Hide();
+            student.ShowFrame(StudentPose.Idle, 0);
+
+            // Mom is not one of the Level's Grown-ups, so hide her again before each stop.
+            void HideMomAtStops(bool safe) { if (!safe) mom.SetVisible(false); }
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n1", "walk_home", StudentKind.Boy, HideMomAtStops);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n1-girl", "walk_home", StudentKind.Girl, HideMomAtStops);
+            shot("typhoon-n1-pause", new[] { c.actionBar.panel, c.dimmer, c.pausePanel });
+
+            var gate = s.choices[ChoiceIndex(s, "wait_gate")];
+            c.feedbackBanner.sprite = c.unsafeBanner;
+            c.feedbackHeading.text = UIStrings.UnsafeHeading;
+            c.feedbackText.text = gate.feedback;
+            c.tryAgainButton.gameObject.SetActive(true);
+            c.finishButton.gameObject.SetActive(false);
+            shot("typhoon-n1-feedback", new[] { c.dimmer, c.feedbackPanel });
+
+            CompletedWithStudent(c, s, 3, UIStrings.LevelCompletedHeadline("Niña"));
+            shot("typhoon-n1-completed", new[] { c.dimmer, c.completedPanel });
+            c.completedBubble.Hide();
         }
 
         // Fire Hard 5 in the mall food court (fire-h5-*): the Fire Bell ringing over light Smoke, then the
@@ -338,6 +381,7 @@ namespace DisasterSafety.EditorTools
             if (plume != null) plume.image.sprite = plume.GetComponent<SpriteAnimator>().frames[6];
 
             setting.ActiveFire?.layers?.ShowAt(2f);
+            setting.ActiveTyphoon?.layers?.ShowAt(2f);
             if (arrival != null)
             {
                 arrival.PlaceAt((setting.ArrivalFromX + arrival.startX) * 0.5f, arrival.startY);
@@ -602,6 +646,24 @@ namespace DisasterSafety.EditorTools
                         shot("h5-dad-entry", Array.Empty<ScreenPanel>());
                     }
 
+                    // Typhoon Normal 1: the Student sits at the desk and waits, then Mom comes in at the door.
+                    if (act.key == "stay_teacher" && step.kind == ActOutStepKind.Pose && step.pose == StudentPose.Sit)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Sit, 0);
+                        shot(prefix + "-sit", Array.Empty<ScreenPanel>());
+                    }
+                    if (act.key == "stay_teacher" && step.kind == ActOutStepKind.GrownUp &&
+                        step.grownUpAction == GrownUpAction.Walk)
+                    {
+                        step.grownUp.PlaceAt((step.grownUp.startX + step.x) * 0.5f, step.y);
+                        step.grownUp.Play(GrownUpPose.Walk);
+                        shot(prefix + "-mom-arrives", Array.Empty<ScreenPanel>());
+                        step.grownUp.PlaceAt(step.x, step.y);
+                        step.grownUp.Play(GrownUpPose.Idle);
+                    }
+
                     // Hard 2's first step ends at the threshold exit. Its third ends at the shared turn.
                     if (safe && s.SafeChoice.action == "route_field" && (i == 0 || i == 2))
                     {
@@ -663,6 +725,8 @@ namespace DisasterSafety.EditorTools
                 Outcome("-door-stop", setting.ActOutFor("back_bag"), false);
             if (s.SafeChoice.action == "stay_low")
                 Outcome("-door-stop", setting.ActOutFor("hide_cr"), false);
+            if (s.SafeChoice.action == "stay_teacher")
+                Outcome("-gate-stop", setting.ActOutFor("wait_gate"), false);
             if (s.SafeChoice.action == "feel_door")
             {
                 Outcome("-closet-stop", setting.ActOutFor("hide_closet"), false);

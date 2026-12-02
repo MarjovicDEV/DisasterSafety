@@ -1,0 +1,60 @@
+using System.Collections;
+using UnityEngine;
+
+namespace DisasterSafety.Game.UI
+{
+    /// <summary>
+    /// What starts a Typhoon "during" Level instead of a shake (design T3, T4). The Level's Rain, Wind and Dark
+    /// Sky fade in over about 1.5 seconds with the rain and wind loops under the music, then the warning is said
+    /// in a speech bubble with the voice blip (the Teacher, the radio, the TV or the Barangay Tanod). There is
+    /// no lightning and no thunder. Pause stops the layers and the loops, and Resume continues them
+    /// (LevelController). A "before" or "after" Level shows its layers still, with quiet loops, from the start.
+    /// </summary>
+    public sealed class TyphoonEffect : MonoBehaviour
+    {
+        public TyphoonLayers layers;
+        [Tooltip("Who says the warning in a speech bubble, or empty when the Caption tells the situation.")]
+        public GrownUpActor warner;
+        [Tooltip("The warning line, from UIStrings.")]
+        public string warning;
+        [Tooltip("How long the warning bubble shows before the Student is surprised.")]
+        public float warningSeconds = 2.5f;
+
+        TyphoonRain rain;
+        bool wind;
+
+        public TyphoonRain Rain => rain;
+        public bool Wind => wind;
+
+        /// <summary>Chooses the selected Level's layers. Called when the Level's start entry is placed.</summary>
+        public void Select(TyphoonRain rainKind, bool windOn, bool darkSky)
+        {
+            rain = rainKind;
+            wind = windOn;
+            layers?.Select(rainKind, windOn, darkSky);
+        }
+
+        /// <summary>The layers and the loops fade in, then the warning bubble shows. It is still showing when this returns.</summary>
+        public IEnumerator Begin()
+        {
+            AudioManager.StartWeather(rain, wind, TyphoonLayers.FadeSeconds);
+            if (layers != null && layers.HasLayers)
+                yield return new WaitUntil(() => layers.opacity.alpha >= 1f);
+            if (warner != null && !string.IsNullOrEmpty(warning))
+            {
+                warner.Say(warning, warningSeconds);
+                yield return new WaitForSeconds(warningSeconds * 0.6f);
+            }
+        }
+
+        /// <summary>A "before" or "after" Level: the layers show at once and the loops play quietly.</summary>
+        public void StartStill()
+        {
+            layers?.ShowWithoutFade();
+            AudioManager.StartWeather(rain, wind, 0f, quiet: true);
+        }
+
+        // Leaving the Level never leaves the rain and wind playing.
+        void OnDisable() => AudioManager.StopWeather();
+    }
+}

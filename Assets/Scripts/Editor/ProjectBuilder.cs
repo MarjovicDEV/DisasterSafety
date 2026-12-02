@@ -159,6 +159,10 @@ namespace DisasterSafety.EditorTools
             lib.blip = Clip("Sfx/sfx_blip");
             // The Fire Bell: a recorded school alarm bell (CC0), looped by the game. See ArtSource/audio/prepare_recorded.py.
             lib.fireBell = Clip("Sfx/sfx_fire_bell");
+            // The Typhoon loops: recorded rain and wind (CC0), looped under the music. Long, so kept compressed.
+            lib.rainLight = ImportLoop("Sfx/sfx_rain_light");
+            lib.rainHeavy = ImportLoop("Sfx/sfx_rain_heavy");
+            lib.wind = ImportLoop("Sfx/sfx_wind");
             EditorUtility.SetDirty(lib);
         }
 
@@ -178,6 +182,29 @@ namespace DisasterSafety.EditorTools
                 compressionFormat = AudioCompressionFormat.Vorbis,
                 sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate,
                 quality = 0.22f,
+                preloadAudioData = true
+            };
+            if (!importer.defaultSampleSettings.Equals(settings))
+            {
+                importer.defaultSampleSettings = settings;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+        }
+
+        // A long weather loop: Vorbis in memory, as the music, so the three loops add little to the APK.
+        static AudioClip ImportLoop(string rel)
+        {
+            var path = AudioRoot + rel + ".wav";
+            if (!(AssetImporter.GetAtPath(path) is AudioImporter importer))
+                throw new FileNotFoundException("Missing approved Typhoon loop. Run ArtSource/audio/prepare_recorded.py.", path);
+
+            var settings = new AudioImporterSampleSettings
+            {
+                loadType = AudioClipLoadType.CompressedInMemory,
+                compressionFormat = AudioCompressionFormat.Vorbis,
+                sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate,
+                quality = 0.3f,
                 preloadAudioData = true
             };
             if (!importer.defaultSampleSettings.Equals(settings))
@@ -733,16 +760,17 @@ namespace DisasterSafety.EditorTools
                 top += 38f;
             }
 
-            // Six footer lines, all above the BACK button (its top is about 798 below the box top).
+            // Seven footer lines, all above the BACK button (its top is about 798 below the box top).
             foreach (var (name, copy) in new[]
             {
                 ("Formats", UIStrings.MusicFormatCredit), ("Trims", UIStrings.MusicTrimCredit),
                 ("Fades", UIStrings.MusicFadeCredit), ("Sounds", UIStrings.SoundCredit),
                 ("Completed", UIStrings.CompletedCredit), ("FireBell", UIStrings.FireBellCredit),
+                ("TyphoonSounds", UIStrings.TyphoonSoundCredit),
             })
             {
                 CreditLine(box, name, copy, 44f, top, 1632f);
-                top += 30f;
+                top += 26f;
             }
             c.musicCreditsBack = DialogButton(box, "Back", "orange", UIStrings.Back, S("Icons/icon_back"), Sfx.Back, 0f, 320f);
         }

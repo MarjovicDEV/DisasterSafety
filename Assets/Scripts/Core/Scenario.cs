@@ -44,6 +44,9 @@ namespace DisasterSafety.Core
         /// <summary>True for a Fire "during" Scenario: the Fire effect starts instead of a shake.</summary>
         public bool StartsFireEffect => phase == ScenarioPhases.During && IsEpisode(Episode.Fire);
 
+        /// <summary>True for a Typhoon "during" Scenario: Rain, Wind and Dark Sky fade in instead of a shake.</summary>
+        public bool StartsTyphoonEffect => phase == ScenarioPhases.During && IsEpisode(Episode.Typhoon);
+
         bool IsEpisode(Episode episode) => TryGetLevel(out var id) && id.Episode == episode;
 
         public bool TryGetLevel(out LevelId id) => LevelId.TryParse(level, out id);

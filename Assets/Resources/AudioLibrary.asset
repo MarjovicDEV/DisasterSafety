@@ -39,3 +39,6 @@ MonoBehaviour:
   opened: {fileID: 8300000, guid: fbb4ef22a9da78f4a84ca89d1d0b0ed9, type: 3}
   blip: {fileID: 8300000, guid: f056921414e21e24295c3312ad303f4c, type: 3}
   fireBell: {fileID: 8300000, guid: d6a8cd8e19e76dd45a19ed57e578184a, type: 3}
+  rainLight: {fileID: 8300000, guid: 51db966523da730478973c868ba58e8e, type: 3}
+  rainHeavy: {fileID: 8300000, guid: 766ebec258a930c44849dfca6ea13b9e, type: 3}
+  wind: {fileID: 8300000, guid: 8de817665a016614bafe690a7052d259, type: 3}

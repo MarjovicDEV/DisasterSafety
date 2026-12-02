@@ -145,9 +145,36 @@ namespace DisasterSafety.EditorTools
                 new Vector2(23f - 9f, 20f - 11.5f) * Px);
             fireDrill.gameObject.SetActive(false);
 
+            // Typhoon Normal 1's cast: the storm in the window, the Teacher by her desk, and Mom, who comes in
+            // with her umbrella at the end of the Safe Act-out. Placements are in ArtSource/README-rollout.md
+            // (Typhoon Batch 2, window registration, and Batch 6, Normal 1). The door stays closed.
+            var storm = Stretch(Rect("Typhoon Normal 1 Cast", shaking));
+            var typhoon = storm.gameObject.AddComponent<TyphoonEffect>();
+            typhoon.layers = BuildTyphoonLayers(storm, "Level/v2/classroom_window_storm", 341, 67);
+            var stormTeacher = BuildTeacher(storm, 290f);
+            stormTeacher.startY = 230f - 220f;
+            stormTeacher.startPose = GrownUpPose.Idle;
+            stormTeacher.startFacingLeft = true;
+            stormTeacher.PlaceAtStart();
+            stormTeacher.bubble = BuildGrownUpBubble(stormTeacher, 600f);
+            typhoon.warner = stormTeacher;
+            typhoon.warning = UIStrings.WarningClassesSuspended;
+            // Mom is not one of the Level's Grown-ups, so she stays hidden at the start and after Try Again.
+            var umbrellaMom = BuildMom(storm, 46f);
+            umbrellaMom.frames.walk = Frames("GrownUp/mom_umbrella", 4);
+            umbrellaMom.frames.idle = new[] { umbrellaMom.frames.walk[0] };
+            umbrellaMom.startY = 230f - 214f;
+            umbrellaMom.PlaceAtStart();
+            umbrellaMom.SetVisible(false);
+            storm.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             var deskFront = ArtImage(shaking, "Desk Front", S("Level/v2/desk_front"), 198, 188);
             deskFront.gameObject.SetActive(false);
+            // Typhoon Normal 1 sits the Student behind the desk and stands up again when Mom comes, so its
+            // desk front is a prop that Try Again hides again. It draws over the Student.
+            var stormDeskFront = BuildProp(shaking, "typhoon_desk_front", "Level/v2/desk_front", 198, 188,
+                Vector2.zero, visible: false);
 
             setting.startX = 126f;
             setting.levelStarts = new[]
@@ -156,6 +183,12 @@ namespace DisasterSafety.EditorTools
                 {
                     level = "Fire/Normal/1", x = 126f, cast = fireDrill.gameObject, fire = fire,
                     props = new[] { bag }, grownUps = new[] { fireTeacher },
+                },
+                new LevelStart
+                {
+                    level = "Typhoon/Normal/1", x = 146f, cast = storm.gameObject, typhoon = typhoon,
+                    rain = TyphoonRain.Heavy, wind = true, darkSky = true,
+                    props = new[] { stormDeskFront }, grownUps = new[] { stormTeacher },
                 },
             };
             setting.actOuts = new[]
@@ -197,6 +230,33 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "bag", stopAfter = 1,
                     steps = new[] { ActOutStep.Walk(276f), ActOutStep.PropPickUp(bag.gameObject) },
+                },
+                // Typhoon Normal 1's Unsafe Choices stop inside the room, clear of the closed door (x 46).
+                new ActOut { key = "walk_home", stopAfter = 0, steps = new[] { ActOutStep.Walk(114f) } },
+                new ActOut
+                {
+                    key = "wait_gate", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(92f), ActOutStep.Face(left: true) },
+                },
+                // Typhoon Normal 1's Safe Choice: walk to the Teacher, sit at the desk and wait. Mom comes in at
+                // the door with her umbrella; the Student stands up and meets her inside the room.
+                new ActOut
+                {
+                    // The Reaction sits right of the Student, so it never covers Mom beside the door.
+                    key = "stay_teacher", placeReaction = true, reactionPosition = new Vector2(200f, 8f),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(270f),
+                        ActOutStep.PropShow(stormDeskFront.gameObject),
+                        ActOutStep.StageStudent(242f, 230f - 207f),
+                        ActOutStep.Pose(StudentPose.Sit, 0.6f),
+                        ActOutStep.StageActor(umbrellaMom, 46f, 230f - 214f),
+                        ActOutStep.GrownUpWalk(umbrellaMom, 79f, 230f - 214f),
+                        ActOutStep.PropHide(stormDeskFront.gameObject),
+                        ActOutStep.StageStudent(242f, 0f),
+                        ActOutStep.Walk(103f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
                 },
             };
             return setting;
@@ -294,6 +354,22 @@ namespace DisasterSafety.EditorTools
             layers.repeat = ArtImage(root, "Smoke Repeat", layers.driftFrames[0], 480, 0).GetComponent<Image>();
             layers.flames = ArtImage(root, "Flames", layers.flameFrames[0], 0, 0).GetComponent<Image>();
             layers.flames.rectTransform.pivot = new Vector2(0.5f, 0f);
+            return layers;
+        }
+
+        // An indoor Setting shows the storm only in its window view (art x, y of the window's upper left). The
+        // outdoor Rain and Dark Sky images come later; their Rain frames are already here for them.
+        static TyphoonLayers BuildTyphoonLayers(RectTransform cast, string window, int windowX, int windowY)
+        {
+            var root = Stretch(Rect("Typhoon Layers", cast));
+            var layers = root.gameObject.AddComponent<TyphoonLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.lightRainFrames = Frames("Level/v2/typhoon_rain_light", 3);
+            layers.heavyRainFrames = Frames("Level/v2/typhoon_rain_heavy", 3);
+            layers.windowFrames = Frames(window, 4);
+            layers.window = ArtImage(root, "Window Storm", layers.windowFrames[0], windowX, windowY).GetComponent<Image>();
             return layers;
         }
 

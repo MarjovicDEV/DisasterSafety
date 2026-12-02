@@ -23,6 +23,18 @@ namespace DisasterSafety.Core
         // ADR 0004: the Student never uses a fire extinguisher, never takes an elevator, never puts water on a fire.
         static readonly Regex FireNeverSafe = new Regex(@"(?i)\b(extinguishers?|elevators?|water)\b");
 
+        // ADR 0005: a Typhoon Safe Choice never lights or holds a candle or matches, never tapes, covers or opens a
+        // window, and never goes outside (or home) before officials or the radio say it is safe.
+        static readonly Regex TyphoonNeverSafe = new Regex(
+            @"(?i)\b(candles?|match(es)?|matchbox|tap(e|es|ed|ing))\b|\b(cover(s|ed|ing)?|open(s|ed|ing)?)\b.*\bwindows?\b" +
+            @"|\boutside\b|\bgo(es|ing)? (out|home)\b");
+
+        // ADR 0005: only Wind Signals 1, 2 and 3 appear in the game.
+        static readonly Regex TyphoonForbiddenSignal = new Regex(@"(?i)\bsignal\s+(no\.?\s*)?[45]\b");
+
+        /// <summary>True when the text names Wind Signal No. 4 or No. 5, which never appear in the game (ADR 0005).</summary>
+        public static bool NamesForbiddenTyphoonSignal(string text) => text != null && TyphoonForbiddenSignal.IsMatch(text);
+
         public static List<string> Problems(Scenario s)
         {
             var problems = new List<string>();
@@ -71,7 +83,12 @@ namespace DisasterSafety.Core
                 if (c.safe) safe++;
                 if (c.safe && validLevel && level.Episode == Episode.Fire && UsesFireNeverSafe(c))
                     problems.Add(name + ": a Fire Safe Choice never uses an extinguisher, an elevator or water (ADR 0004).");
+                if (c.safe && validLevel && level.Episode == Episode.Typhoon && UsesTyphoonNeverSafe(c))
+                    problems.Add(name + ": a Typhoon Safe Choice never uses a candle or matches, tapes, covers or opens a window, " +
+                                 "or goes outside before an all-clear (ADR 0005).");
             }
+            if (validLevel && level.Episode == Episode.Typhoon && NamesForbiddenSignal(s))
+                problems.Add("Typhoon text never names Signal No. 4 or Signal No. 5 (ADR 0005).");
             if (safe != 1) problems.Add("A Scenario needs exactly one Safe Choice, not " + safe + ".");
             return problems;
         }
@@ -81,6 +98,24 @@ namespace DisasterSafety.Core
         {
             foreach (var text in new[] { c.label, c.icon, c.action })
                 if (text != null && FireNeverSafe.IsMatch(text.Replace('_', ' '))) return true;
+            return false;
+        }
+
+        // The label, the icon and the action name what the Student does. Feedback may still say "keep the window closed".
+        static bool UsesTyphoonNeverSafe(ScenarioChoice c)
+        {
+            foreach (var text in new[] { c.label, c.icon, c.action })
+                if (text != null && TyphoonNeverSafe.IsMatch(text.Replace('_', ' '))) return true;
+            return false;
+        }
+
+        static bool NamesForbiddenSignal(Scenario s)
+        {
+            foreach (var line in new[] { s.goal, s.intro, s.hint, s.lesson })
+                if (NamesForbiddenTyphoonSignal(line?.text)) return true;
+            foreach (var c in s.choices ?? new ScenarioChoice[0])
+                if (c != null && (NamesForbiddenTyphoonSignal(c.label) || NamesForbiddenTyphoonSignal(c.heading)
+                                  || NamesForbiddenTyphoonSignal(c.feedback))) return true;
             return false;
         }
 

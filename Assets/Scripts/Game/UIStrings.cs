@@ -53,6 +53,7 @@ namespace DisasterSafety.Game
         public const string SoundCredit = "Button sounds: Kenney (kenney.nl), CC0.";
         public const string CompletedCredit = "Level Completed: ukulele by Tetoszka (freesound.org), CC0.";
         public const string FireBellCredit = "Fire Bell: school bell by sbyandiji (freesound.org), CC0.";
+        public const string TyphoonSoundCredit = "Rain and wind: xkeril, MrFossy and BudJillett (freesound.org), CC0.";
 
         public const string Done = "DONE";
         public static string TutorialPageTitle(int index, string title) => "Step " + (index + 1) + ": " + title;
@@ -203,6 +204,8 @@ namespace DisasterSafety.Game
         public const string ActOutSparks = "Dad, sparks!"; // FI-12, FI-54
         /// <summary>The shout that starts a home Fire Level and warns everyone (F5).</summary>
         public const string ShoutFire = "Fire!"; // FI-12
+        /// <summary>The Teacher's warning that starts Typhoon Normal 1 (design T4).</summary>
+        public const string WarningClassesSuspended = "Signal No. 2. Classes are suspended."; // TY-12
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Student feels the closed door with the back of the hand (Fire Hard 2).</summary>

@@ -64,7 +64,8 @@ namespace DisasterSafety.Core
         public static bool HasActionSpot(string setting, string action) => ActionSpots(setting).Contains(action);
 
         // Earthquake Easy 1 uses door and desk. Fire Normal 1 reuses desk and adds line_up and bag.
-        static readonly string[] ClassroomSpots = { "door", "desk", "line_up", "bag" };
+        // Typhoon Normal 1 adds walk_home, stay_teacher and wait_gate.
+        static readonly string[] ClassroomSpots = { "door", "desk", "line_up", "bag", "walk_home", "stay_teacher", "wait_gate" };
         static readonly string[] CorridorSpots = { "cover", "stairs", "stay_low", "run_smoke", "hide_cr" };
         static readonly string[] ClassroomAfterSpots = { "stay", "walk" };
         // Earthquake Normal 1 uses picture, low_shelf and books_top. Fire Hard 1 adds hide_bed, crawl_low,

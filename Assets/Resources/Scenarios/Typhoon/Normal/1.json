@@ -1,0 +1,41 @@
+{
+    "level": "Typhoon/Normal/1",
+    "phase": "during",
+    "setting": "classroom",
+    "goal": { "text": "Stay safe at school when classes stop for a typhoon.", "sources": ["TY-12", "TY-13"] },
+    "intro": { "text": "Wind Signal No. 2 is up. What will you do?", "sources": ["TY-12"] },
+    "hint": { "text": "The school keeps you safe until travel is safe.", "sources": ["TY-13", "TY-36"] },
+    "lesson": {
+        "text": "When classes stop in a storm, stay with your teacher. Wait until your family comes for you.",
+        "sources": ["TY-13", "TY-36"]
+    },
+    "choices": [
+        {
+            "id": "walk_home",
+            "label": "Walk home alone",
+            "icon": "icon_typhoon_walk_home",
+            "action": "walk_home",
+            "safe": false,
+            "feedback": "Do not walk home alone in a storm. Wait at school with your teacher.",
+            "sources": ["TY-13", "TY-36"]
+        },
+        {
+            "id": "stay_teacher",
+            "label": "Stay with the Teacher until Mom comes",
+            "icon": "icon_typhoon_stay_teacher",
+            "action": "stay_teacher",
+            "safe": true,
+            "feedback": "The school keeps you safe. Your family comes when travel is safe.",
+            "sources": ["TY-13", "TY-36"]
+        },
+        {
+            "id": "wait_gate",
+            "label": "Wait outside at the gate",
+            "icon": "icon_typhoon_wait_gate",
+            "action": "wait_gate",
+            "safe": false,
+            "feedback": "Stay indoors during the storm. Wait inside with your teacher.",
+            "sources": ["TY-32", "TY-36"]
+        }
+    ]
+}

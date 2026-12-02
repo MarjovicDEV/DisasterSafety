@@ -32,6 +32,13 @@ namespace DisasterSafety.Game
         /// The Fire Bell: a recorded, human-made CC0 school alarm bell (sfx_fire_bell), which AudioManager loops.
         /// </summary>
         public AudioClip fireBell;
+        /// <summary>
+        /// The Typhoon loops: recorded, human-made CC0 light rain on a roof, heavy rain on a tin roof and wind
+        /// gusts (sfx_rain_light, sfx_rain_heavy, sfx_wind), which AudioManager loops under the music.
+        /// </summary>
+        public AudioClip rainLight;
+        public AudioClip rainHeavy;
+        public AudioClip wind;
 
         public AudioClip Get(MusicTrack track) => (int)track < music.Length ? music[(int)track] : null;
 

@@ -1,6 +1,7 @@
 using System.Collections;
 using DisasterSafety.Core;
 using UnityEngine;
+using DisasterSafety.Game.UI;
 using UnityEngine.SceneManagement;
 
 namespace DisasterSafety.Game
@@ -54,6 +55,20 @@ namespace DisasterSafety.Game
         bool bellOn;
         bool bellPaused;
         float bellQuietAt;
+        AudioSource rain;
+        AudioSource wind;
+        bool weatherOn;
+        bool weatherPaused;
+        bool weatherQuiet;
+        bool heavyRain;
+        float weatherStartedAt;
+        float weatherFadeSeconds;
+
+        // The Typhoon loops' share of the sound volume, and the share left in a "before" or "after" Level.
+        const float HeavyRainShare = 0.8f;
+        const float LightRainShare = 0.6f;
+        const float WindShare = 0.6f;
+        const float WeatherQuietShare = 0.5f;
 
         public static void EnsureExists()
         {
@@ -71,6 +86,73 @@ namespace DisasterSafety.Game
 
         /// <summary>True while the Fire Bell rings: started, not paused, and not stopped. For tests.</summary>
         public static bool FireBellRinging => instance != null && instance.bellOn && !instance.bellPaused;
+
+        /// <summary>True while a rain loop plays: started, not paused, and not stopped. For tests.</summary>
+        public static bool RainLoopPlaying => instance != null && instance.weatherOn && !instance.weatherPaused && instance.rain.clip != null;
+
+        /// <summary>True while the wind loop plays: started, not paused, and not stopped. For tests.</summary>
+        public static bool WindLoopPlaying => instance != null && instance.weatherOn && !instance.weatherPaused && instance.wind.clip != null;
+
+        /// <summary>True while the heavy rain on a tin roof plays; the music is ducked under it.</summary>
+        public static bool HeavyRainPlaying => RainLoopPlaying && instance.heavyRain;
+
+        /// <summary>
+        /// Starts the Typhoon loops under the music (design T11): light rain or heavy rain on a tin roof, and wind
+        /// with gusts. They fade in over fadeSeconds with the Rain and Wind layers. A "before" or "after" Level
+        /// plays them quietly. The music ducks under heavy rain, as under the rumble, until StopWeather.
+        /// </summary>
+        public static void StartWeather(TyphoonRain rainKind, bool windOn, float fadeSeconds, bool quiet = false)
+        {
+            EnsureExists();
+            var m = instance;
+            m.rain.clip = rainKind == TyphoonRain.Heavy ? m.library?.rainHeavy : rainKind == TyphoonRain.Light ? m.library?.rainLight : null;
+            m.wind.clip = windOn ? m.library?.wind : null;
+            m.weatherOn = m.rain.clip != null || m.wind.clip != null;
+            m.weatherPaused = false;
+            m.weatherQuiet = quiet;
+            m.weatherStartedAt = Time.unscaledTime;
+            m.weatherFadeSeconds = fadeSeconds;
+            m.heavyRain = rainKind == TyphoonRain.Heavy && m.rain.clip != null;
+            m.ApplyWeatherVolume();
+            foreach (var source in new[] { m.rain, m.wind })
+            {
+                source.Stop();
+                if (source.clip != null) source.Play();
+            }
+            m.ApplyPreferences();
+        }
+
+        public static void StopWeather()
+        {
+            if (instance == null || !instance.weatherOn) return;
+            instance.weatherOn = false;
+            instance.weatherPaused = false;
+            instance.heavyRain = false;
+            instance.rain.Stop();
+            instance.wind.Stop();
+            instance.rain.clip = instance.wind.clip = null;
+            instance.ApplyPreferences();
+        }
+
+        /// <summary>Pause stops the rain and wind; Resume continues them.</summary>
+        public static void PauseWeather(bool paused)
+        {
+            if (instance == null || !instance.weatherOn) return;
+            instance.weatherPaused = paused;
+            foreach (var source in new[] { instance.rain, instance.wind })
+            {
+                if (paused) source.Pause();
+                else source.UnPause();
+            }
+        }
+
+        void ApplyWeatherVolume()
+        {
+            var fade = weatherFadeSeconds <= 0f ? 1f : Mathf.Clamp01((Time.unscaledTime - weatherStartedAt) / weatherFadeSeconds);
+            var share = GameServices.Audio?.SoundOn != true ? 0f : SfxVolume * fade * (weatherQuiet ? WeatherQuietShare : 1f);
+            rain.volume = share * (heavyRain ? HeavyRainShare : LightRainShare);
+            wind.volume = share * WindShare;
+        }
 
         /// <summary>Rings the Fire Bell in a loop: loudly for loudSeconds, then quietly until StopFireBell.</summary>
         public static void StartFireBell(float loudSeconds)
@@ -156,6 +238,12 @@ namespace DisasterSafety.Game
             bell = gameObject.AddComponent<AudioSource>();
             bell.playOnAwake = false;
             bell.loop = true;
+            rain = gameObject.AddComponent<AudioSource>();
+            rain.playOnAwake = false;
+            rain.loop = true;
+            wind = gameObject.AddComponent<AudioSource>();
+            wind.playOnAwake = false;
+            wind.loop = true;
 
             SceneManager.activeSceneChanged += OnSceneChanged;
             BindPreferences();
@@ -191,6 +279,7 @@ namespace DisasterSafety.Game
         {
             BindPreferences();
             StopFireBell();
+            StopWeather();
             if (library == null) return;
 
             if (to.name == GameScenes.Level)
@@ -244,7 +333,10 @@ namespace DisasterSafety.Game
         }
 
         float TargetVolume => GameServices.Audio?.MusicOn != true ? 0f
-            : Time.unscaledTime < duckUntil ? MusicVolume * DuckedShare : MusicVolume;
+            : Time.unscaledTime < duckUntil || HeavyRainUnderMusic ? MusicVolume * DuckedShare : MusicVolume;
+
+        // The music ducks under the heavy rain as it does under the rumble, while the rain is heard.
+        bool HeavyRainUnderMusic => weatherOn && heavyRain && !weatherQuiet;
 
         void ApplyPreferences()
         {
@@ -256,6 +348,7 @@ namespace DisasterSafety.Game
         void Update()
         {
             if (bellOn) ApplyBellVolume();
+            if (weatherOn) ApplyWeatherVolume();
             if (ducked && Time.unscaledTime >= duckUntil)
             {
                 ducked = false;

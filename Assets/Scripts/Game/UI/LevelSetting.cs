@@ -24,6 +24,11 @@ namespace DisasterSafety.Game.UI
         public bool smoke;
         [Tooltip("Named point at the base of the Flames, or empty for a Level without Flames.")]
         public RectTransform flamesAt;
+        [Tooltip("The Typhoon effect a Typhoon Level starts: its Rain, Wind and Dark Sky layers. Lives in the cast.")]
+        public TyphoonEffect typhoon;
+        public TyphoonRain rain;
+        public bool wind;
+        public bool darkSky;
         [Tooltip("A Grown-up who walks in from arrivalFromX to its start place and waves before the Choices, or empty.")]
         public GrownUpActor arrival;
         [Tooltip("Where the arriving Grown-up starts its walk: the centre x in art pixels, at its start height.")]
@@ -71,6 +76,7 @@ namespace DisasterSafety.Game.UI
         public GrownUpActor[] ActiveGrownUps => selectedStart?.grownUps ?? grownUps;
         public FireEffect ActiveFire => selectedStart?.fire;
         public GrownUpActor ActiveArrival => selectedStart?.arrival;
+        public TyphoonEffect ActiveTyphoon => selectedStart?.typhoon;
         public float ArrivalFromX => selectedStart?.arrivalFromX ?? 0f;
 
         /// <summary>The arriving Grown-up walks from arrivalFromX to its start place, faces the Student and waves.</summary>
@@ -96,6 +102,7 @@ namespace DisasterSafety.Game.UI
             if (selectedStart?.cast != null) selectedStart.cast.SetActive(true);
 
             ActiveFire?.layers?.Select(selectedStart.smoke, selectedStart.flamesAt);
+            ActiveTyphoon?.Select(selectedStart.rain, selectedStart.wind, selectedStart.darkSky);
             student.SetKind(kind);
             if (selectedStart?.classmateBoy != null) selectedStart.classmateBoy.SetActive(student.Kind == StudentKind.Girl);
             if (selectedStart?.classmateGirl != null) selectedStart.classmateGirl.SetActive(student.Kind == StudentKind.Boy);
