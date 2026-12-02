@@ -1,0 +1,1582 @@
+fileFormatVersion: 2
+guid: e1ded4e7b302fd944bcb34273aa931bf
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2663783453430788817
+    second: typhoon_dark_sky_evacuation_area_0
+  - first:
+      213: 7203591963153169837
+    second: typhoon_dark_sky_evacuation_area_1
+  - first:
+      213: -3366795010423342678
+    second: typhoon_dark_sky_evacuation_area_2
+  - first:
+      213: -4618937302814420944
+    second: typhoon_dark_sky_evacuation_area_3
+  - first:
+      213: 4206921374622560921
+    second: typhoon_dark_sky_evacuation_area_4
+  - first:
+      213: -9065021075438897227
+    second: typhoon_dark_sky_evacuation_area_5
+  - first:
+      213: -5164104415536850466
+    second: typhoon_dark_sky_evacuation_area_6
+  - first:
+      213: -2842733931905841578
+    second: typhoon_dark_sky_evacuation_area_7
+  - first:
+      213: 1531289583366615284
+    second: typhoon_dark_sky_evacuation_area_8
+  - first:
+      213: -1253506710696193560
+    second: typhoon_dark_sky_evacuation_area_9
+  - first:
+      213: -3035887833888509677
+    second: typhoon_dark_sky_evacuation_area_10
+  - first:
+      213: 1962969630952256328
+    second: typhoon_dark_sky_evacuation_area_11
+  - first:
+      213: 5061110105950334190
+    second: typhoon_dark_sky_evacuation_area_12
+  - first:
+      213: 269610922507587676
+    second: typhoon_dark_sky_evacuation_area_13
+  - first:
+      213: 5299150443971151812
+    second: typhoon_dark_sky_evacuation_area_14
+  - first:
+      213: -5255703274903541535
+    second: typhoon_dark_sky_evacuation_area_15
+  - first:
+      213: -3194040816792922754
+    second: typhoon_dark_sky_evacuation_area_16
+  - first:
+      213: 8462767783325130689
+    second: typhoon_dark_sky_evacuation_area_17
+  - first:
+      213: 7062928827484392230
+    second: typhoon_dark_sky_evacuation_area_18
+  - first:
+      213: 4252461418883086136
+    second: typhoon_dark_sky_evacuation_area_19
+  - first:
+      213: 5190442738076302718
+    second: typhoon_dark_sky_evacuation_area_20
+  - first:
+      213: -499470808745599857
+    second: typhoon_dark_sky_evacuation_area_21
+  - first:
+      213: 8428803367262968148
+    second: typhoon_dark_sky_evacuation_area_22
+  - first:
+      213: -7564481652293836677
+    second: typhoon_dark_sky_evacuation_area_23
+  - first:
+      213: -624277505717268576
+    second: typhoon_dark_sky_evacuation_area_24
+  - first:
+      213: 8999727962182822954
+    second: typhoon_dark_sky_evacuation_area_25
+  - first:
+      213: -6487511478932963521
+    second: typhoon_dark_sky_evacuation_area_26
+  - first:
+      213: 998362110006289423
+    second: typhoon_dark_sky_evacuation_area_27
+  - first:
+      213: -1751006233569508426
+    second: typhoon_dark_sky_evacuation_area_28
+  - first:
+      213: -121814326163610290
+    second: typhoon_dark_sky_evacuation_area_29
+  - first:
+      213: 1886240079172839961
+    second: typhoon_dark_sky_evacuation_area_30
+  - first:
+      213: -8946426943265632145
+    second: typhoon_dark_sky_evacuation_area_31
+  - first:
+      213: 7240367420397637743
+    second: typhoon_dark_sky_evacuation_area_32
+  - first:
+      213: 6254742683380556049
+    second: typhoon_dark_sky_evacuation_area_33
+  - first:
+      213: 6504742027570484096
+    second: typhoon_dark_sky_evacuation_area_34
+  - first:
+      213: -5061081007913370458
+    second: typhoon_dark_sky_evacuation_area_35
+  - first:
+      213: -269813716920038677
+    second: typhoon_dark_sky_evacuation_area_36
+  - first:
+      213: 4760464961576506468
+    second: typhoon_dark_sky_evacuation_area_37
+  - first:
+      213: -2400998703407664997
+    second: typhoon_dark_sky_evacuation_area_38
+  - first:
+      213: -3424442007685476774
+    second: typhoon_dark_sky_evacuation_area_39
+  - first:
+      213: -408875951049268491
+    second: typhoon_dark_sky_evacuation_area_40
+  - first:
+      213: -247201148688149417
+    second: typhoon_dark_sky_evacuation_area_41
+  - first:
+      213: 5711600008117809755
+    second: typhoon_dark_sky_evacuation_area_42
+  - first:
+      213: -6657046063567089034
+    second: typhoon_dark_sky_evacuation_area_43
+  - first:
+      213: 7256346915379065874
+    second: typhoon_dark_sky_evacuation_area_44
+  - first:
+      213: 2655718965160553591
+    second: typhoon_dark_sky_evacuation_area_45
+  - first:
+      213: 6733728297026743189
+    second: typhoon_dark_sky_evacuation_area_46
+  - first:
+      213: -718743737657345403
+    second: typhoon_dark_sky_evacuation_area_47
+  - first:
+      213: -3035352285144997053
+    second: typhoon_dark_sky_evacuation_area_48
+  - first:
+      213: 4934312319828073025
+    second: typhoon_dark_sky_evacuation_area_49
+  - first:
+      213: -7582223228059446357
+    second: typhoon_dark_sky_evacuation_area_50
+  - first:
+      213: 2456856632934924138
+    second: typhoon_dark_sky_evacuation_area_51
+  - first:
+      213: 7275303811794775998
+    second: typhoon_dark_sky_evacuation_area_52
+  - first:
+      213: 3256320215053745494
+    second: typhoon_dark_sky_evacuation_area_53
+  - first:
+      213: -9051203658199355524
+    second: typhoon_dark_sky_evacuation_area_54
+  - first:
+      213: -7350014428647248792
+    second: typhoon_dark_sky_evacuation_area_55
+  - first:
+      213: -6000349157298677988
+    second: typhoon_dark_sky_evacuation_area_56
+  - first:
+      213: -7998481669031188917
+    second: typhoon_dark_sky_evacuation_area_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 25
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 191
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d23e4400f8a7f420800000000000000
+      internalID: 2663783453430788817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_1
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dad7a9669bc48f360800000000000000
+      internalID: 7203591963153169837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_2
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa9b82ca6cdb641d0800000000000000
+      internalID: -3366795010423342678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_3
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03012f9cefc36efb0800000000000000
+      internalID: -4618937302814420944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_4
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 992306473bcf16a30800000000000000
+      internalID: 4206921374622560921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_5
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b7f8054c53923280800000000000000
+      internalID: -9065021075438897227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_6
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed956e8056a6558b0800000000000000
+      internalID: -5164104415536850466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_7
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6568dc5ec849c88d0800000000000000
+      internalID: -2842733931905841578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_8
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f0b2d053cb304510800000000000000
+      internalID: 1531289583366615284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_9
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e19269b946aa9ee0800000000000000
+      internalID: -1253506710696193560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_10
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3113523991c5ed5d0800000000000000
+      internalID: -3035887833888509677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_11
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 843f9c5aa7edd3b10800000000000000
+      internalID: 1962969630952256328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_12
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eec2f4293dcac3640800000000000000
+      internalID: 5061110105950334190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_13
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5051af94b9ddb300800000000000000
+      internalID: 269610922507587676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_14
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c70140b04d5a8940800000000000000
+      internalID: 5299150443971151812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_15
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e86486a7bdff07b0800000000000000
+      internalID: -5255703274903541535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_16
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7595f4cccc7ca3d0800000000000000
+      internalID: -3194040816792922754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_17
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cfd6b5167ac17570800000000000000
+      internalID: 8462767783325130689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_18
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62bc21cf850940260800000000000000
+      internalID: 7062928827484392230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_19
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83774954127c30b30800000000000000
+      internalID: 4252461418883086136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_20
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7d3b0e8b28280840800000000000000
+      internalID: 5190442738076302718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_21
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8c9a0d12f58119f0800000000000000
+      internalID: -499470808745599857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_22
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 459535b310029f470800000000000000
+      internalID: 8428803367262968148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_23
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b70e01df300950790800000000000000
+      internalID: -7564481652293836677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_24
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0af84768aee1657f0800000000000000
+      internalID: -624277505717268576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_25
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2cae0526e475ec70800000000000000
+      internalID: 8999727962182822954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_26
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3f7ee5aeaab7f5a0800000000000000
+      internalID: -6487511478932963521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_27
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f04622cac05eadd00800000000000000
+      internalID: 998362110006289423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_28
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b348989b1d23b7e0800000000000000
+      internalID: -1751006233569508426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_29
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e45e678048a3f4ef0800000000000000
+      internalID: -121814326163610290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_30
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91aa338bb554d2a10800000000000000
+      internalID: 1886240079172839961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_31
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f601ba56818e7d380800000000000000
+      internalID: -8946426943265632145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_32
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f60dc18cec3fa7460800000000000000
+      internalID: 7240367420397637743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_33
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1112f5cd45f4dc650800000000000000
+      internalID: 6254742683380556049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_34
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08394e4196c754a50800000000000000
+      internalID: 6504742027570484096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_35
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6acf8d753ad63c9b0800000000000000
+      internalID: -5061081007913370458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_36
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bea047f9add614cf0800000000000000
+      internalID: -269813716920038677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_37
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 464167819a1901240800000000000000
+      internalID: 4760464961576506468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_38
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9076397660fdaed0800000000000000
+      internalID: -2400998703407664997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_39
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5e4bf13320f970d0800000000000000
+      internalID: -3424442007685476774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_40
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f222842d71635af0800000000000000
+      internalID: -408875951049268491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_41
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 754df507dd3c19cf0800000000000000
+      internalID: -247201148688149417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_42
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b52fafe22fda34f40800000000000000
+      internalID: 5711600008117809755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_43
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 672dbaf20eb6d93a0800000000000000
+      internalID: -6657046063567089034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_44
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 214bb22e219b3b460800000000000000
+      internalID: 7256346915379065874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_45
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77ca9a504520bd420800000000000000
+      internalID: 2655718965160553591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_46
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59b66469532037d50800000000000000
+      internalID: 6733728297026743189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_47
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58ab560f0628606f0800000000000000
+      internalID: -718743737657345403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_48
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34323cbbd2340e5d0800000000000000
+      internalID: -3035352285144997053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_49
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14a9f2a69e23a7440800000000000000
+      internalID: 4934312319828073025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_50
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba31dcb752886c690800000000000000
+      internalID: -7582223228059446357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_51
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6ff5263712881220800000000000000
+      internalID: 2456856632934924138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_52
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 149
+        width: 75
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebfa217454217f460800000000000000
+      internalID: 7275303811794775998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_53
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 148
+        width: 13
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65db33d9bf5c03d20800000000000000
+      internalID: 3256320215053745494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_54
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 146
+        width: 88
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7faf4b6a3aa36280800000000000000
+      internalID: -9051203658199355524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_55
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 149
+        width: 88
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86c2c76b1d08ff990800000000000000
+      internalID: -7350014428647248792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_56
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 151
+        width: 88
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c17d5ee8b3a7abca0800000000000000
+      internalID: -6000349157298677988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_dark_sky_evacuation_area_57
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 155
+        width: 88
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b462ceebc4faff090800000000000000
+      internalID: -7998481669031188917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

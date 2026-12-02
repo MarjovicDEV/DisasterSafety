@@ -1,0 +1,2782 @@
+fileFormatVersion: 2
+guid: 4c4c02bbadc15f942a2ad285640ba619
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3105617628867000073
+    second: typhoon_rain_heavy_0_0
+  - first:
+      213: -6903239998610033293
+    second: typhoon_rain_heavy_0_1
+  - first:
+      213: -7532974471390618320
+    second: typhoon_rain_heavy_0_2
+  - first:
+      213: -8122888765142272926
+    second: typhoon_rain_heavy_0_3
+  - first:
+      213: 7282660893413654231
+    second: typhoon_rain_heavy_0_4
+  - first:
+      213: -612206064109435
+    second: typhoon_rain_heavy_0_5
+  - first:
+      213: 6809099676537869236
+    second: typhoon_rain_heavy_0_6
+  - first:
+      213: -1458834787556388136
+    second: typhoon_rain_heavy_0_7
+  - first:
+      213: 2618389765424374232
+    second: typhoon_rain_heavy_0_8
+  - first:
+      213: -7128009241969007183
+    second: typhoon_rain_heavy_0_9
+  - first:
+      213: -8003928250656079806
+    second: typhoon_rain_heavy_0_10
+  - first:
+      213: -2578229764173688201
+    second: typhoon_rain_heavy_0_11
+  - first:
+      213: 2289525782574204860
+    second: typhoon_rain_heavy_0_12
+  - first:
+      213: 4457161169967980797
+    second: typhoon_rain_heavy_0_13
+  - first:
+      213: -8184017457579204386
+    second: typhoon_rain_heavy_0_14
+  - first:
+      213: -5965578297937379286
+    second: typhoon_rain_heavy_0_15
+  - first:
+      213: -7714039785968243380
+    second: typhoon_rain_heavy_0_16
+  - first:
+      213: 4367161787589301079
+    second: typhoon_rain_heavy_0_17
+  - first:
+      213: -490885021086807506
+    second: typhoon_rain_heavy_0_18
+  - first:
+      213: 4519872530585256355
+    second: typhoon_rain_heavy_0_19
+  - first:
+      213: 1058159556166904816
+    second: typhoon_rain_heavy_0_20
+  - first:
+      213: -5730860544655048218
+    second: typhoon_rain_heavy_0_21
+  - first:
+      213: 5280997340162561775
+    second: typhoon_rain_heavy_0_22
+  - first:
+      213: -4384155448871884811
+    second: typhoon_rain_heavy_0_23
+  - first:
+      213: 2153723298028929010
+    second: typhoon_rain_heavy_0_24
+  - first:
+      213: 3898474504131940276
+    second: typhoon_rain_heavy_0_25
+  - first:
+      213: 5089050171125718528
+    second: typhoon_rain_heavy_0_26
+  - first:
+      213: 8863621407001213085
+    second: typhoon_rain_heavy_0_27
+  - first:
+      213: 7666236133544304907
+    second: typhoon_rain_heavy_0_28
+  - first:
+      213: 6914473323933175239
+    second: typhoon_rain_heavy_0_29
+  - first:
+      213: 8905268061370978780
+    second: typhoon_rain_heavy_0_30
+  - first:
+      213: -4837788396098173351
+    second: typhoon_rain_heavy_0_31
+  - first:
+      213: -218113415263542548
+    second: typhoon_rain_heavy_0_32
+  - first:
+      213: 7085458659897194511
+    second: typhoon_rain_heavy_0_33
+  - first:
+      213: 1366494932637874411
+    second: typhoon_rain_heavy_0_34
+  - first:
+      213: 1826061895425094789
+    second: typhoon_rain_heavy_0_35
+  - first:
+      213: -3603412011888230336
+    second: typhoon_rain_heavy_0_36
+  - first:
+      213: 1211651926486628120
+    second: typhoon_rain_heavy_0_37
+  - first:
+      213: 3064305366220607025
+    second: typhoon_rain_heavy_0_38
+  - first:
+      213: 6498620183576248874
+    second: typhoon_rain_heavy_0_39
+  - first:
+      213: -1027001571532077286
+    second: typhoon_rain_heavy_0_40
+  - first:
+      213: 3641453999696429929
+    second: typhoon_rain_heavy_0_41
+  - first:
+      213: -8105968877265587517
+    second: typhoon_rain_heavy_0_42
+  - first:
+      213: 5006637408202924575
+    second: typhoon_rain_heavy_0_43
+  - first:
+      213: 3727688616458094662
+    second: typhoon_rain_heavy_0_44
+  - first:
+      213: 5259359477130983674
+    second: typhoon_rain_heavy_0_45
+  - first:
+      213: -4848474921363094309
+    second: typhoon_rain_heavy_0_46
+  - first:
+      213: 5318325951925512135
+    second: typhoon_rain_heavy_0_47
+  - first:
+      213: -8786667787636756520
+    second: typhoon_rain_heavy_0_48
+  - first:
+      213: -2897839609930285552
+    second: typhoon_rain_heavy_0_49
+  - first:
+      213: -6607185681095949688
+    second: typhoon_rain_heavy_0_50
+  - first:
+      213: 3768051946305936937
+    second: typhoon_rain_heavy_0_51
+  - first:
+      213: -3493790065419916325
+    second: typhoon_rain_heavy_0_52
+  - first:
+      213: 6988228158811853619
+    second: typhoon_rain_heavy_0_53
+  - first:
+      213: 6520979006060241977
+    second: typhoon_rain_heavy_0_54
+  - first:
+      213: 1172052234379523034
+    second: typhoon_rain_heavy_0_55
+  - first:
+      213: 7172411305656543454
+    second: typhoon_rain_heavy_0_56
+  - first:
+      213: -6856254964751025461
+    second: typhoon_rain_heavy_0_57
+  - first:
+      213: -1839814225593815207
+    second: typhoon_rain_heavy_0_58
+  - first:
+      213: 3735144687918364274
+    second: typhoon_rain_heavy_0_59
+  - first:
+      213: -6235986354223548708
+    second: typhoon_rain_heavy_0_60
+  - first:
+      213: 2658082206986250679
+    second: typhoon_rain_heavy_0_61
+  - first:
+      213: -6228247644128856195
+    second: typhoon_rain_heavy_0_62
+  - first:
+      213: 1974204628680075854
+    second: typhoon_rain_heavy_0_63
+  - first:
+      213: -6323748500069370815
+    second: typhoon_rain_heavy_0_64
+  - first:
+      213: -1990617266516868183
+    second: typhoon_rain_heavy_0_65
+  - first:
+      213: 8172726001117454997
+    second: typhoon_rain_heavy_0_66
+  - first:
+      213: 8360820879033375508
+    second: typhoon_rain_heavy_0_67
+  - first:
+      213: -7350576015231532247
+    second: typhoon_rain_heavy_0_68
+  - first:
+      213: -781649622136085029
+    second: typhoon_rain_heavy_0_69
+  - first:
+      213: -7493784082875214019
+    second: typhoon_rain_heavy_0_70
+  - first:
+      213: 5581270074281862035
+    second: typhoon_rain_heavy_0_71
+  - first:
+      213: -7475958538062404583
+    second: typhoon_rain_heavy_0_72
+  - first:
+      213: 7680223222554976941
+    second: typhoon_rain_heavy_0_73
+  - first:
+      213: 5297829538935212564
+    second: typhoon_rain_heavy_0_74
+  - first:
+      213: -5302994254458243145
+    second: typhoon_rain_heavy_0_75
+  - first:
+      213: 3025468417247500144
+    second: typhoon_rain_heavy_0_76
+  - first:
+      213: -8298041723738588917
+    second: typhoon_rain_heavy_0_77
+  - first:
+      213: -1379200761605703854
+    second: typhoon_rain_heavy_0_78
+  - first:
+      213: -2742509646679707238
+    second: typhoon_rain_heavy_0_79
+  - first:
+      213: 8934107312423819849
+    second: typhoon_rain_heavy_0_80
+  - first:
+      213: 2992659971017889014
+    second: typhoon_rain_heavy_0_81
+  - first:
+      213: -7510413015394355054
+    second: typhoon_rain_heavy_0_82
+  - first:
+      213: 7395825105245105417
+    second: typhoon_rain_heavy_0_83
+  - first:
+      213: -1615329294368378952
+    second: typhoon_rain_heavy_0_84
+  - first:
+      213: 2998068559829557569
+    second: typhoon_rain_heavy_0_85
+  - first:
+      213: -3289197694784327390
+    second: typhoon_rain_heavy_0_86
+  - first:
+      213: 5432966382922744980
+    second: typhoon_rain_heavy_0_87
+  - first:
+      213: 271972730889179676
+    second: typhoon_rain_heavy_0_88
+  - first:
+      213: 4738051309269689642
+    second: typhoon_rain_heavy_0_89
+  - first:
+      213: 4556583708343692668
+    second: typhoon_rain_heavy_0_90
+  - first:
+      213: -6620278550519077391
+    second: typhoon_rain_heavy_0_91
+  - first:
+      213: 5081268484665126341
+    second: typhoon_rain_heavy_0_92
+  - first:
+      213: -4440348232606680411
+    second: typhoon_rain_heavy_0_93
+  - first:
+      213: 1915064900223531454
+    second: typhoon_rain_heavy_0_94
+  - first:
+      213: -7680675992565951209
+    second: typhoon_rain_heavy_0_95
+  - first:
+      213: -5289220650621574333
+    second: typhoon_rain_heavy_0_96
+  - first:
+      213: -4394514931632592233
+    second: typhoon_rain_heavy_0_97
+  - first:
+      213: 8361601378856305424
+    second: typhoon_rain_heavy_0_98
+  - first:
+      213: -7875930059928685155
+    second: typhoon_rain_heavy_0_99
+  - first:
+      213: -6001503416352695363
+    second: typhoon_rain_heavy_0_100
+  - first:
+      213: 3245367835142594663
+    second: typhoon_rain_heavy_0_101
+  - first:
+      213: -5161231106404943806
+    second: typhoon_rain_heavy_0_102
+  - first:
+      213: -2636033986415621116
+    second: typhoon_rain_heavy_0_103
+  - first:
+      213: 7861041969254631107
+    second: typhoon_rain_heavy_0_104
+  - first:
+      213: -3741381911750016394
+    second: typhoon_rain_heavy_0_105
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 25
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 88
+        height: 270
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 907fec877ce591b20800000000000000
+      internalID: 3105617628867000073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_1
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 242
+        width: 6
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 375b493dbc3c230a0800000000000000
+      internalID: -6903239998610033293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_2
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 246
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03d1da231af757790800000000000000
+      internalID: -7532974471390618320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_3
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 213
+        width: 30
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 264feab74b3b54f80800000000000000
+      internalID: -8122888765142272926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_4
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 191
+        width: 35
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7debc835f75311560800000000000000
+      internalID: 7282660893413654231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_5
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 220
+        width: 51
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 588f40ba333ddfff0800000000000000
+      internalID: -612206064109435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_6
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 243
+        width: 22
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b354446418ce7e50800000000000000
+      internalID: 6809099676537869236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_7
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 226
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d218bd6d7d21cbe0800000000000000
+      internalID: -1458834787556388136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_8
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 197
+        width: 35
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d163ab6e93665420800000000000000
+      internalID: 2618389765424374232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_9
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 0
+        width: 155
+        height: 270
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b56cb83c59341d90800000000000000
+      internalID: -7128009241969007183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_10
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 247
+        width: 10
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2404ee3a9a55ce090800000000000000
+      internalID: -8003928250656079806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_11
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 243
+        width: 43
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 772961580b9483cd0800000000000000
+      internalID: -2578229764173688201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_12
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 206
+        width: 87
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb70f6e919706cf10800000000000000
+      internalID: 2289525782574204860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_13
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 243
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df02b9218740bdd30800000000000000
+      internalID: 4457161169967980797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_14
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 189
+        width: 19
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed0656dab778c6e80800000000000000
+      internalID: -8184017457579204386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_15
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 189
+        width: 12
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a20c9af1522063da0800000000000000
+      internalID: -5965578297937379286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_16
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 173
+        width: 38
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4de1267fa932f490800000000000000
+      internalID: -7714039785968243380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_17
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 66
+        width: 47
+        height: 154
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7539be1f1864b9c30800000000000000
+      internalID: 4367161787589301079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_18
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 199
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2a8f849ca60039f0800000000000000
+      internalID: -490885021086807506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_19
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 197
+        width: 6
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a184978e10d9be30800000000000000
+      internalID: 4519872530585256355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_20
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 211
+        width: 12
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fb630d82865fae00800000000000000
+      internalID: 1058159556166904816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_21
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 212
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e1c882b2b4e770b0800000000000000
+      internalID: -5730860544655048218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_22
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 180
+        width: 15
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe61c28d91fd94940800000000000000
+      internalID: 5280997340162561775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_23
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 200
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f7e5e5f8d95823c0800000000000000
+      internalID: -4384155448871884811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_24
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 195
+        width: 10
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ff3f7bbdef83ed10800000000000000
+      internalID: 2153723298028929010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_25
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 126
+        width: 39
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bf83b018e92a1630800000000000000
+      internalID: 3898474504131940276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_26
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 47
+        width: 42
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00ed61eea20ff9640800000000000000
+      internalID: 5089050171125718528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_27
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 197
+        width: 22
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d98fadb45b8e10b70800000000000000
+      internalID: 8863621407001213085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_28
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 196
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b012c206521f36a60800000000000000
+      internalID: 7666236133544304907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_29
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 178
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cd83f98ad425ff50800000000000000
+      internalID: 6914473323933175239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_30
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 183
+        width: 8
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd116a3ae1ed59b70800000000000000
+      internalID: 8905268061370978780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_31
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 193
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 956cf00e519bcdcb0800000000000000
+      internalID: -4837788396098173351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_32
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 170
+        width: 14
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce22872210b19fcf0800000000000000
+      internalID: -218113415263542548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_33
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 182
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0833ed5c1b945260800000000000000
+      internalID: 7085458659897194511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_34
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 103
+        width: 7
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be87047b6e3c6f210800000000000000
+      internalID: 1366494932637874411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_35
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 149
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58470b67e99775910800000000000000
+      internalID: 1826061895425094789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_36
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 128
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 040c60ceddb1efdc0800000000000000
+      internalID: -3603412011888230336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_37
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 149
+        width: 8
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81737ade107a0d010800000000000000
+      internalID: 1211651926486628120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_38
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 164
+        width: 8
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13e07e4ce79968a20800000000000000
+      internalID: 3064305366220607025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_39
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 157
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a220f3430acbf2a50800000000000000
+      internalID: 6498620183576248874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_40
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 0
+        width: 64
+        height: 178
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a170011138b5fb1f0800000000000000
+      internalID: -1027001571532077286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_41
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 123
+        width: 12
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 963c4d59e1b098230800000000000000
+      internalID: 3641453999696429929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_42
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 67
+        width: 23
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c2763ed040d18f80800000000000000
+      internalID: -8105968877265587517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_43
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 159
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f122e1b42362b7540800000000000000
+      internalID: 5006637408202924575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_44
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 159
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6488049eb096bb330800000000000000
+      internalID: 3727688616458094662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_45
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 127
+        width: 13
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af8f974449ffcf840800000000000000
+      internalID: 5259359477130983674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_46
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 179
+        width: 6
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd443c15fb1c6bcb0800000000000000
+      internalID: -4848474921363094309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_47
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 135
+        width: 23
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c7e24c864d7ec940800000000000000
+      internalID: 5318325951925512135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_48
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 99
+        width: 16
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8df2b8e633c7f0680800000000000000
+      internalID: -8786667787636756520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_49
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 181
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01e7c0a6a3ec8c7d0800000000000000
+      internalID: -2897839609930285552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_50
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 115
+        width: 7
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8828a3121af8e44a0800000000000000
+      internalID: -6607185681095949688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_51
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 137
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92ed8caf74fca4430800000000000000
+      internalID: 3768051946305936937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_52
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 117
+        width: 8
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdb6bd64270938fc0800000000000000
+      internalID: -3493790065419916325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_53
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 167
+        width: 6
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 333dc573c7c2bf060800000000000000
+      internalID: 6988228158811853619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_54
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 126
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 934200c3bdb2f7a50800000000000000
+      internalID: 6520979006060241977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_55
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 157
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad3f4602c47f34010800000000000000
+      internalID: 1172052234379523034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_56
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 106
+        width: 6
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed867a8d416898360800000000000000
+      internalID: 7172411305656543454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_57
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 122
+        width: 27
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcab1808f60b9d0a0800000000000000
+      internalID: -6856254964751025461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_58
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 102
+        width: 18
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95f25c6a5baa776e0800000000000000
+      internalID: -1839814225593815207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_59
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 109
+        width: 26
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 276bf04dd46e5d330800000000000000
+      internalID: 3735144687918364274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_60
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 89
+        width: 9
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd6725453735579a0800000000000000
+      internalID: -6235986354223548708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_61
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 99
+        width: 10
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b9a3332fa763e420800000000000000
+      internalID: 2658082206986250679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_62
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 96
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d77398e24c1d099a0800000000000000
+      internalID: -6228247644128856195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_63
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 102
+        width: 6
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4a686666a8c56b10800000000000000
+      internalID: 1974204628680075854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_64
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 86
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 144b47c6e388d38a0800000000000000
+      internalID: -6323748500069370815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_65
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 77
+        width: 13
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a3c0819428ef54e0800000000000000
+      internalID: -1990617266516868183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_66
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 86
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 592643f3ffa5b6170800000000000000
+      internalID: 8172726001117454997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_67
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 80
+        width: 23
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41b147dba4a970470800000000000000
+      internalID: 8360820879033375508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_68
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 77
+        width: 16
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9234e952f028df990800000000000000
+      internalID: -7350576015231532247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_69
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 27
+        width: 17
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd5a2cd5fc50725f0800000000000000
+      internalID: -781649622136085029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_70
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 75
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d371fb4941bb00890800000000000000
+      internalID: -7493784082875214019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_71
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 64
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 393a61dcf87a47d40800000000000000
+      internalID: 5581270074281862035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_72
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 65
+        width: 8
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 914ed37a15f004890800000000000000
+      internalID: -7475958538062404583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_73
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 65
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da268105452a59a60800000000000000
+      internalID: 7680223222554976941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_74
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 52
+        width: 11
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41a0ec485eba58940800000000000000
+      internalID: 5297829538935212564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_75
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 81
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b7341172daf766b0800000000000000
+      internalID: -5302994254458243145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_76
+      rect:
+        serializedVersion: 2
+        x: 383
+        y: 49
+        width: 17
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0775331fe7f9cf920800000000000000
+      internalID: 3025468417247500144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_77
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 45
+        width: 9
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b09f035640f67dc80800000000000000
+      internalID: -8298041723738588917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_78
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 72
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2573b82f6381cdce0800000000000000
+      internalID: -1379200761605703854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_79
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 0
+        width: 29
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a91f29cb106a0f9d0800000000000000
+      internalID: -2742509646679707238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_80
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 36
+        width: 11
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94add3604435cfb70800000000000000
+      internalID: 8934107312423819849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_81
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 44
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f45d0a4360188920800000000000000
+      internalID: 2992659971017889014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_82
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 57
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 298f2f48727a5c790800000000000000
+      internalID: -7510413015394355054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_83
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 0
+        width: 27
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90dec0b9fbf33a660800000000000000
+      internalID: 7395825105245105417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_84
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 33
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bfe3eda0923599e0800000000000000
+      internalID: -1615329294368378952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_85
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 1
+        width: 27
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14168e088774b9920800000000000000
+      internalID: 2998068559829557569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_86
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 54
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 221b85e9f1c6a52d0800000000000000
+      internalID: -3289197694784327390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_87
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 2
+        width: 11
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 494cfb2e326c56b40800000000000000
+      internalID: 5432966382922744980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_88
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 40
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c121e3df1cd36c300800000000000000
+      internalID: 271972730889179676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_89
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 27
+        width: 8
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2528900090f0c140800000000000000
+      internalID: 4738051309269689642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_90
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 22
+        width: 10
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7d682dadbc3c3f30800000000000000
+      internalID: 4556583708343692668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_91
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 34
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f52c2aebbb0024a0800000000000000
+      internalID: -6620278550519077391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_92
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 21
+        width: 10
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cd2adcd3ca448640800000000000000
+      internalID: 5081268484665126341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_93
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 38
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aaf174fec6b062c0800000000000000
+      internalID: -4440348232606680411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_94
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 24
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb974ab516da39a10800000000000000
+      internalID: 1915064900223531454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_95
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 27
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7155c34f0e1c86590800000000000000
+      internalID: -7680675992565951209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_96
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 11
+        width: 11
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3436a0d77d9e896b0800000000000000
+      internalID: -5289220650621574333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_97
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 0
+        width: 10
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79aa3ebe3fb8303c0800000000000000
+      internalID: -4394514931632592233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_98
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 1
+        width: 6
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 013852407206a0470800000000000000
+      internalID: 8361601378856305424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_99
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 0
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d953126c65313b290800000000000000
+      internalID: -7875930059928685155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_100
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 0
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbb110ea07066bca0800000000000000
+      internalID: -6001503416352695363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_101
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 0
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7602723f9dcd90d20800000000000000
+      internalID: 3245367835142594663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_102
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 0
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 248790377af9f58b0800000000000000
+      internalID: -5161231106404943806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_103
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 0
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40c07df3e0dea6bd0800000000000000
+      internalID: -2636033986415621116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_104
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 0
+        width: 8
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c60cdd7508081d60800000000000000
+      internalID: 7861041969254631107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: typhoon_rain_heavy_0_105
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 8
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 672811559f0f31cc0800000000000000
+      internalID: -3741381911750016394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,1582 @@
+fileFormatVersion: 2
+guid: 120a09e828f19e44cb2371805f1f59c3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7312196531142801642
+    second: landslide_dark_sky_evacuation_area_0
+  - first:
+      213: 3845382579748977165
+    second: landslide_dark_sky_evacuation_area_1
+  - first:
+      213: 6857247748372113414
+    second: landslide_dark_sky_evacuation_area_2
+  - first:
+      213: -2475551104900304830
+    second: landslide_dark_sky_evacuation_area_3
+  - first:
+      213: 7135749260840819548
+    second: landslide_dark_sky_evacuation_area_4
+  - first:
+      213: 7699139986377195951
+    second: landslide_dark_sky_evacuation_area_5
+  - first:
+      213: 3724009418042534059
+    second: landslide_dark_sky_evacuation_area_6
+  - first:
+      213: 6132070764982278028
+    second: landslide_dark_sky_evacuation_area_7
+  - first:
+      213: 3018989039795356111
+    second: landslide_dark_sky_evacuation_area_8
+  - first:
+      213: -3599351004494843560
+    second: landslide_dark_sky_evacuation_area_9
+  - first:
+      213: 3165911611456085825
+    second: landslide_dark_sky_evacuation_area_10
+  - first:
+      213: 3398868530955912084
+    second: landslide_dark_sky_evacuation_area_11
+  - first:
+      213: -8452619710220731634
+    second: landslide_dark_sky_evacuation_area_12
+  - first:
+      213: 5938051076010457766
+    second: landslide_dark_sky_evacuation_area_13
+  - first:
+      213: -6346956103296648217
+    second: landslide_dark_sky_evacuation_area_14
+  - first:
+      213: -8160849942873794076
+    second: landslide_dark_sky_evacuation_area_15
+  - first:
+      213: -926537573293075198
+    second: landslide_dark_sky_evacuation_area_16
+  - first:
+      213: 8052522438374464101
+    second: landslide_dark_sky_evacuation_area_17
+  - first:
+      213: 5409631762444074630
+    second: landslide_dark_sky_evacuation_area_18
+  - first:
+      213: -5379898805709197318
+    second: landslide_dark_sky_evacuation_area_19
+  - first:
+      213: -7105494123112927316
+    second: landslide_dark_sky_evacuation_area_20
+  - first:
+      213: -4437833919835336833
+    second: landslide_dark_sky_evacuation_area_21
+  - first:
+      213: 7444621611927764592
+    second: landslide_dark_sky_evacuation_area_22
+  - first:
+      213: 6922963396054439595
+    second: landslide_dark_sky_evacuation_area_23
+  - first:
+      213: -782928594531482795
+    second: landslide_dark_sky_evacuation_area_24
+  - first:
+      213: -7089705115592498294
+    second: landslide_dark_sky_evacuation_area_25
+  - first:
+      213: 7201801114901808577
+    second: landslide_dark_sky_evacuation_area_26
+  - first:
+      213: 4550599248002440010
+    second: landslide_dark_sky_evacuation_area_27
+  - first:
+      213: 3660739688483551998
+    second: landslide_dark_sky_evacuation_area_28
+  - first:
+      213: 5678145035446522211
+    second: landslide_dark_sky_evacuation_area_29
+  - first:
+      213: 4769133065985106070
+    second: landslide_dark_sky_evacuation_area_30
+  - first:
+      213: 6215291242702465106
+    second: landslide_dark_sky_evacuation_area_31
+  - first:
+      213: 2060737311961378678
+    second: landslide_dark_sky_evacuation_area_32
+  - first:
+      213: 3918766634522159994
+    second: landslide_dark_sky_evacuation_area_33
+  - first:
+      213: -8717423515966217243
+    second: landslide_dark_sky_evacuation_area_34
+  - first:
+      213: 1892653819182856891
+    second: landslide_dark_sky_evacuation_area_35
+  - first:
+      213: -4084220739413450686
+    second: landslide_dark_sky_evacuation_area_36
+  - first:
+      213: 2203854028462288683
+    second: landslide_dark_sky_evacuation_area_37
+  - first:
+      213: -614434372688964396
+    second: landslide_dark_sky_evacuation_area_38
+  - first:
+      213: -1152633244861704860
+    second: landslide_dark_sky_evacuation_area_39
+  - first:
+      213: -7549450395492103748
+    second: landslide_dark_sky_evacuation_area_40
+  - first:
+      213: 6610369787770895672
+    second: landslide_dark_sky_evacuation_area_41
+  - first:
+      213: -646380008741020143
+    second: landslide_dark_sky_evacuation_area_42
+  - first:
+      213: 5126328691715263198
+    second: landslide_dark_sky_evacuation_area_43
+  - first:
+      213: 7963093798840994673
+    second: landslide_dark_sky_evacuation_area_44
+  - first:
+      213: 2943795344002444651
+    second: landslide_dark_sky_evacuation_area_45
+  - first:
+      213: -7638153883733967068
+    second: landslide_dark_sky_evacuation_area_46
+  - first:
+      213: 1762052600139333580
+    second: landslide_dark_sky_evacuation_area_47
+  - first:
+      213: 3008587971914247265
+    second: landslide_dark_sky_evacuation_area_48
+  - first:
+      213: 2240722270537657824
+    second: landslide_dark_sky_evacuation_area_49
+  - first:
+      213: 6030545034188749616
+    second: landslide_dark_sky_evacuation_area_50
+  - first:
+      213: -9162436572757157674
+    second: landslide_dark_sky_evacuation_area_51
+  - first:
+      213: -4276424642367145433
+    second: landslide_dark_sky_evacuation_area_52
+  - first:
+      213: -973743225124097212
+    second: landslide_dark_sky_evacuation_area_53
+  - first:
+      213: 7139641532397396122
+    second: landslide_dark_sky_evacuation_area_54
+  - first:
+      213: 2528208121927099014
+    second: landslide_dark_sky_evacuation_area_55
+  - first:
+      213: 1428322221719847174
+    second: landslide_dark_sky_evacuation_area_56
+  - first:
+      213: 8700124496452215026
+    second: landslide_dark_sky_evacuation_area_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 25
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 191
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 617c3612ffbd58a90800000000000000
+      internalID: -7312196531142801642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_1
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0ab963251b8d5530800000000000000
+      internalID: 3845382579748977165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_2
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6082192fe76d92f50800000000000000
+      internalID: 6857247748372113414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_3
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2407719d26315add0800000000000000
+      internalID: -2475551104900304830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_4
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 185
+        width: 64
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5b5caa5526470360800000000000000
+      internalID: 7135749260840819548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_5
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa1c40c9607d8da60800000000000000
+      internalID: 7699139986377195951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_6
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba862a6c5d65ea330800000000000000
+      internalID: 3724009418042534059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_7
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8793542fdd791550800000000000000
+      internalID: 6132070764982278028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_8
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc1ccc1598a95e920800000000000000
+      internalID: 3018989039795356111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_9
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 851b323e4598c0ec0800000000000000
+      internalID: -3599351004494843560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_10
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14fdf1f36d39feb20800000000000000
+      internalID: 3165911611456085825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_11
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49381e1cbe43b2f20800000000000000
+      internalID: 3398868530955912084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_12
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 185
+        width: 22
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0bf3de482342ba80800000000000000
+      internalID: -8452619710220731634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_13
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aabab31ef1386250800000000000000
+      internalID: 5938051076010457766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_14
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7eb710a3d051be7a0800000000000000
+      internalID: -6346956103296648217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_15
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e99db90736debe80800000000000000
+      internalID: -8160849942873794076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_16
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20550d07cf64423f0800000000000000
+      internalID: -926537573293075198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_17
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56a1c2d5e7e40cf60800000000000000
+      internalID: 8052522438374464101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_18
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68e362e2d6fd21b40800000000000000
+      internalID: 5409631762444074630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_19
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: affa7264a82c655b0800000000000000
+      internalID: -5379898805709197318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_20
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caf6a36ddb6346d90800000000000000
+      internalID: -7105494123112927316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_21
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7f09040095a962c0800000000000000
+      internalID: -4437833919835336833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_22
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07e762aa9eb905760800000000000000
+      internalID: 7444621611927764592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_23
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba65bde778e431060800000000000000
+      internalID: 6922963396054439595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_24
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5538476679a7225f0800000000000000
+      internalID: -782928594531482795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_25
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a83e6de92ce4c9d90800000000000000
+      internalID: -7089705115592498294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_26
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c50cbc05ffe1f360800000000000000
+      internalID: 7201801114901808577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_27
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4b585ce7e9f62f30800000000000000
+      internalID: 4550599248002440010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_28
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efa7c3be95f8dc230800000000000000
+      internalID: 3660739688483551998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_29
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36110fc53d2dcce40800000000000000
+      internalID: 5678145035446522211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_30
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 690ac9c614d5f2240800000000000000
+      internalID: 4769133065985106070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_31
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25860e88476214650800000000000000
+      internalID: 6215291242702465106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_32
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67fe9debaa5399c10800000000000000
+      internalID: 2060737311961378678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_33
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7ba858dd71426630800000000000000
+      internalID: 3918766634522159994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_34
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e36236cf7d750780800000000000000
+      internalID: -8717423515966217243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_35
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bba3e2fee9e044a10800000000000000
+      internalID: 1892653819182856891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_36
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2406afa60eee157c0800000000000000
+      internalID: -4084220739413450686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_37
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2fee47ff89a59e10800000000000000
+      internalID: 2203854028462288683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_38
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d4951681371977f0800000000000000
+      internalID: -614434372688964396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_39
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46556b3bb260100f0800000000000000
+      internalID: -1152633244861704860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_40
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb9c24f2dd6fa3790800000000000000
+      internalID: -7549450395492103748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_41
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83dfe0a7c40ccbb50800000000000000
+      internalID: 6610369787770895672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_42
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11ed3158ec89707f0800000000000000
+      internalID: -646380008741020143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_43
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edac49fd8c0642740800000000000000
+      internalID: 5126328691715263198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_44
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17b8809ae97928e60800000000000000
+      internalID: 7963093798840994673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_45
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6de6bab4467ad820800000000000000
+      internalID: 2943795344002444651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_46
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42f344ce283dff590800000000000000
+      internalID: -7638153883733967068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_47
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccfbbda0181147810800000000000000
+      internalID: 1762052600139333580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_48
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16c267df1d6a0c920800000000000000
+      internalID: 3008587971914247265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_49
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ed24bf7805a81f10800000000000000
+      internalID: 2240722270537657824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_50
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 191
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03bf0d4e1ccc0b350800000000000000
+      internalID: 6030545034188749616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_51
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 193
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d813c35b7c78d080800000000000000
+      internalID: -9162436572757157674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_52
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 149
+        width: 75
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72abafaf17617a4c0800000000000000
+      internalID: -4276424642367145433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_53
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 148
+        width: 13
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 443f80422b19c72f0800000000000000
+      internalID: -973743225124097212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_54
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 146
+        width: 64
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a902c22752a151360800000000000000
+      internalID: 7139641532397396122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_55
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 149
+        width: 88
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 682e8b154eff51320800000000000000
+      internalID: 2528208121927099014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_56
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 151
+        width: 88
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 601886a3e7b62d310800000000000000
+      internalID: 1428322221719847174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: landslide_dark_sky_evacuation_area_57
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 155
+        width: 88
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f065b0622d0db870800000000000000
+      internalID: 8700124496452215026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
