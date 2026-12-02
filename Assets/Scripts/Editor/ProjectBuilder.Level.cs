@@ -2636,6 +2636,9 @@ namespace DisasterSafety.EditorTools
             ((RectTransform)c.nextEpisodeButton.transform).sizeDelta = new Vector2(396f, 124f);
             var emblem = c.nextEpisodeButton.GetComponentInChildren<LayoutElement>();
             emblem.preferredWidth = emblem.preferredHeight = 56f;
+            // SetCompletionNavigation shows the emblem of the Episode that Next Episode leads into.
+            c.nextEpisodeEmblem = emblem.GetComponent<Image>();
+            c.episodeEmblems = EpisodeArt.Select(n => S("Episodes/episode_" + n)).ToArray();
             c.nextEpisodeButton.gameObject.SetActive(false);
             // Sized for the longest label, "Next: Normal"; SetCompletionNavigation writes the real one.
             c.nextDifficultyButton = MakeButton(row, "Next Difficulty", "green", UIStrings.NextDifficulty(Difficulty.Normal), f4,

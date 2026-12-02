@@ -1953,6 +1953,9 @@ namespace DisasterSafety.Tests
         {
             GameServices.Initialize(dir);
             GameServices.Progress.SetStudent(kind);
+            // Hard 1 to 6 are Completed Levels, so completing Hard 7 completes Fire and opens Typhoon.
+            for (var n = 1; n <= 6; n++)
+                LevelCompletion.Record(GameServices.Progress, new LevelId(Episode.Fire, Difficulty.Hard, n), 3);
             yield return StartLevel(StreetAfterHard);
             var c = Level();
             yield return ReadyToChoose(c);
@@ -2023,8 +2026,26 @@ namespace DisasterSafety.Tests
             c.finishButton.onClick.Invoke();
             Assert.That(c.completedPanel.IsVisible, Is.True);
             Assert.That(GameServices.Progress.IsCompleted(StreetAfterHard), Is.True);
-            Assert.That(c.nextEpisodeButton.gameObject.activeSelf, Is.False,
-                "Fire Hard 7 shows no Next Episode while Typhoon has no Playable Levels");
+            Assert.That(c.LastResult.Opened, Does.Contain("Typhoon/Easy"), "finishing Fire opens Typhoon");
+            var nextEpisode = c.nextEpisodeButton;
+            Assert.That(nextEpisode.gameObject.activeSelf, Is.True,
+                "Fire Hard 7 offers Next Episode, because Typhoon has a Playable Level");
+            Assert.That(c.nextButton.gameObject.activeSelf, Is.False, "Next Episode takes the Next slot");
+            Assert.That(Array.Exists(nextEpisode.GetComponentsInChildren<UnityEngine.UI.Image>(),
+                image => image.sprite != null && image.sprite.name == "episode_typhoon"), Is.True,
+                "Next Episode shows the Typhoon emblem");
+
+            var levelScene = SceneManager.GetActiveScene();
+            nextEpisode.onClick.Invoke();
+            yield return NewActiveScene(GameScenes.MainMenu, levelScene);
+            var menu = UnityEngine.Object.FindAnyObjectByType<MainMenuController>();
+            yield return WaitFor(() => menu.episodePanel.IsVisible, "Episode selection");
+            var typhoon = Array.Find(menu.episodeCards, card => card.episode == Episode.Typhoon);
+            Assert.That(typhoon.gameObject.activeInHierarchy && !typhoon.lockBadge.activeSelf, Is.True, "Typhoon is open");
+            typhoon.button.onClick.Invoke();
+            yield return Wait(0.5f);
+            Assert.That(menu.difficultyHeader.text, Is.EqualTo("Typhoon"));
+            Assert.That(menu.world.Current, Is.EqualTo(MenuBackground.BarangayHall), "Typhoon Difficulty selection");
         }
 
         [UnityTest]

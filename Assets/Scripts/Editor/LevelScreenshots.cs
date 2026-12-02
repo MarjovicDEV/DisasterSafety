@@ -100,9 +100,30 @@ namespace DisasterSafety.EditorTools
             var streetAfterHard = new LevelId(Episode.Fire, Difficulty.Hard, 7);
             CaptureSharedSettingLevel(c, scenarios, Shot, streetAfterHard, "fire-h7", "hide_firefighter", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, streetAfterHard, "fire-h7-girl", "hide_firefighter", StudentKind.Girl);
+            CaptureFireHardSevenCompleted(c, scenarios, Shot);
 
             // Typhoon comes after Fire, so its cast never shows in an Earthquake or Fire shot.
             CaptureTyphoonNormalOne(c, scenarios, Shot);
+        }
+
+        // Fire Hard 7's Level Completed when it finishes Fire (fire-h7-completed-next-episode): Typhoon opens, and
+        // Next Episode leads into it with the Typhoon emblem, because Typhoon has a Playable Level.
+        static void CaptureFireHardSevenCompleted(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var progress = ProgressState.NewGame();
+            for (var n = 1; n <= 6; n++) LevelCompletion.Record(progress, new LevelId(Episode.Fire, Difficulty.Hard, n), 3);
+            var hardSeven = new LevelId(Episode.Fire, Difficulty.Hard, 7);
+            var scenario = StartStudentLevel(c, scenarios, hardSeven, StudentKind.Boy);
+            var result = LevelCompletion.Record(progress, hardSeven, 3, scenarios.Playable);
+            var typhoon = UIStrings.EpisodeName(Episode.Typhoon);
+            c.openedText.text = UIStrings.Opened(typhoon);
+            c.openedRibbon.SetActive(result.Opened.Count > 0);
+            c.SetCompletionNavigation(hardSeven, result.OffersNextEpisode, progress, scenarios.Playable);
+            CompletedWithStudent(c, scenario, 3, LevelController.OpenedLine(typhoon, Episode.Typhoon, Difficulty.Easy, scenarios.Playable));
+            shot("fire-h7-completed-next-episode", new[] { c.dimmer, c.completedPanel });
+            c.nextEpisodeButton.gameObject.SetActive(false);
+            c.completedBubble.Hide();
+            c.openedRibbon.SetActive(false);
         }
 
         // Typhoon Normal 1 (typhoon-n1-*): the storm fading in at the window, the Teacher's warning, the Action
@@ -285,7 +306,7 @@ namespace DisasterSafety.EditorTools
             {
                 var id = Hard(number);
                 var scenario = StartStudentLevel(c, scenarios, id, StudentKind.Boy);
-                var result = LevelCompletion.Record(progress, id, 3);
+                var result = LevelCompletion.Record(progress, id, 3, scenarios.Playable);
                 var openedFire = result.Opened.Count > 0;
                 var line = UIStrings.LevelCompletedHeadline("Niño");
                 if (openedFire)

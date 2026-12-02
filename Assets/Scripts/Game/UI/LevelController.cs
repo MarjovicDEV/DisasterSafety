@@ -58,6 +58,10 @@ namespace DisasterSafety.Game.UI
         public Button replayButton;
         public Button nextButton;
         public Button nextEpisodeButton;
+        [Tooltip("The emblem on Next Episode, set to the Episode it leads into.")]
+        public Image nextEpisodeEmblem;
+        [Tooltip("Emblems in Episode order.")]
+        public Sprite[] episodeEmblems;
         [Tooltip("After the last Level of a Difficulty: opens Level Selection for the next Open Difficulty.")]
         public Button nextDifficultyButton;
         public Button levelsButton;
@@ -77,6 +81,8 @@ namespace DisasterSafety.Game.UI
         Attempt attempt;
         LevelId nextLevel;
         bool hasNext;
+        Episode nextEpisode;
+        bool hasNextEpisode;
         Difficulty nextDifficulty;
         bool hasNextDifficulty;
 
@@ -510,7 +516,7 @@ namespace DisasterSafety.Game.UI
 
             replayButton.onClick.AddListener(() => GameScenes.PlayLevel(level));
             nextButton.onClick.AddListener(() => { if (hasNext) GameScenes.PlayLevel(nextLevel); });
-            nextEpisodeButton.onClick.AddListener(() => GameScenes.ToEpisodeSelect(Episode.Fire));
+            nextEpisodeButton.onClick.AddListener(() => { if (hasNextEpisode) GameScenes.ToEpisodeSelect(nextEpisode); });
             nextDifficultyButton.onClick.AddListener(() =>
             {
                 if (hasNextDifficulty) GameScenes.ToLevelSelect(level.Episode, nextDifficulty);
@@ -621,11 +627,14 @@ namespace DisasterSafety.Game.UI
 
         public void SetCompletionNavigation(LevelId completed, bool offerNextEpisode, ProgressState progress, PlayableLevels content)
         {
-            hasNext = !offerNextEpisode && LevelCompletion.TryNext(completed, out nextLevel)
+            hasNextEpisode = offerNextEpisode && Curriculum.TryNextEpisode(completed.Episode, out nextEpisode);
+            hasNext = !hasNextEpisode && LevelCompletion.TryNext(completed, out nextLevel)
                       && progress.IsOpen(nextLevel.Episode, nextLevel.Difficulty) && content.IsPlayable(nextLevel);
             nextButton.gameObject.SetActive(hasNext);
-            nextEpisodeButton.gameObject.SetActive(offerNextEpisode);
-            hasNextDifficulty = !offerNextEpisode && LevelCompletion.TryNextDifficulty(completed, progress, content, out nextDifficulty);
+            nextEpisodeButton.gameObject.SetActive(hasNextEpisode);
+            if (hasNextEpisode && episodeEmblems != null && (int)nextEpisode < episodeEmblems.Length)
+                nextEpisodeEmblem.sprite = episodeEmblems[(int)nextEpisode];
+            hasNextDifficulty = !hasNextEpisode && LevelCompletion.TryNextDifficulty(completed, progress, content, out nextDifficulty);
             nextDifficultyButton.gameObject.SetActive(hasNextDifficulty);
             if (hasNextDifficulty) nextDifficultyButton.GetComponentInChildren<Text>().text = UIStrings.NextDifficulty(nextDifficulty);
         }

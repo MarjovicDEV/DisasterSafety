@@ -18,6 +18,8 @@ namespace DisasterSafety.Core
         public bool Any => levels.Count > 0;
         public bool IsPlayable(LevelId id) => levels.Contains(id);
 
+        public bool AnyIn(Episode episode) => levels.Any(level => level.Episode == episode);
+
         public bool AnyIn(Episode episode, Difficulty difficulty) =>
             levels.Any(level => level.Episode == episode && level.Difficulty == difficulty);
     }

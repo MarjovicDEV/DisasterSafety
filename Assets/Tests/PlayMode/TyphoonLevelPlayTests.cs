@@ -6,6 +6,7 @@ using DisasterSafety.Game;
 using DisasterSafety.Game.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace DisasterSafety.Tests
@@ -220,6 +221,54 @@ namespace DisasterSafety.Tests
             Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying, Is.False);
             Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
             Assert.That(c.ActiveSetting.shaker.IsShaking, Is.True, "Earthquake Easy 1 still shakes");
+        }
+
+        static MainMenuController Menu() => UnityEngine.Object.FindAnyObjectByType<MainMenuController>();
+
+        static AudioSource MusicSource() =>
+            Array.Find(UnityEngine.Object.FindAnyObjectByType<AudioManager>().GetComponents<AudioSource>(),
+                source => source.clip != null && source.clip == AudioManager.CurrentMusic);
+
+        static bool MenuMusicSelected() =>
+            AudioManager.CurrentMusic?.name == "Somewhere Sunny" ||
+            AudioManager.CurrentMusic?.name == "Easy Lemon (60 second)";
+
+        [UnityTest]
+        public IEnumerator TyphoonMusic_PlaysSetAByDifficulty_AndTheMenuMusicComesBack()
+        {
+            yield return StartLevel(NormalOne);
+            yield return WaitFor(() => AudioManager.CurrentMusic?.name == "Happy Alley", "Set A gameplay music for Typhoon Normal");
+            Assert.That(MusicSource().loop, Is.True);
+            AudioManager.PlayCompletionMusic(Episode.Typhoon);
+            yield return WaitFor(() => AudioManager.CurrentMusic?.name == "Ukulele Short Theme", "the Set A completion cue");
+            Assert.That(MusicSource().loop, Is.False, "the completion cue plays once");
+
+            // Level Completed's Levels button.
+            var levelScene = SceneManager.GetActiveScene();
+            GameScenes.ToLevelSelect(Episode.Typhoon, Difficulty.Normal);
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == GameScenes.MainMenu
+                && SceneManager.GetActiveScene().handle != levelScene.handle
+                && Menu() != null && Menu().levelPanel.IsVisible, "Typhoon Normal Level selection");
+            yield return WaitFor(MenuMusicSelected, "menu music after Typhoon Normal 1");
+            Assert.That(Menu().world.Current, Is.EqualTo(MenuBackground.RainyWindows), "Typhoon Normal Level selection");
+            Menu().levelBack.onClick.Invoke();
+            yield return Wait(0.5f);
+            Assert.That(Menu().world.Current, Is.EqualTo(MenuBackground.BarangayHall), "Typhoon Difficulty selection");
+
+            // Easy and Hard have no Scenario yet, so an empty scene named Level stands in for the Level scene:
+            // the music follows the active scene's name and GameServices.CurrentLevel.
+            var menuScene = SceneManager.GetActiveScene();
+            foreach (var (difficulty, track) in new[] { (Difficulty.Easy, "Cherry Blossom"), (Difficulty.Hard, "Prelude and Action") })
+            {
+                GameServices.CurrentLevel = new LevelId(Episode.Typhoon, difficulty, 1);
+                var level = SceneManager.CreateScene(GameScenes.Level);
+                SceneManager.SetActiveScene(level);
+                yield return WaitFor(() => AudioManager.CurrentMusic?.name == track, "Set A gameplay music for Typhoon " + difficulty);
+                Assert.That(MusicSource().loop, Is.True);
+                SceneManager.SetActiveScene(menuScene);
+                yield return SceneManager.UnloadSceneAsync(level);
+                yield return WaitFor(MenuMusicSelected, "menu music after Typhoon " + difficulty);
+            }
         }
     }
 }

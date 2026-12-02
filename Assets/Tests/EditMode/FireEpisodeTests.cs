@@ -8,14 +8,21 @@ namespace DisasterSafety.Tests
 {
     /// <summary>
     /// Checks the whole Fire Episode before the Fire APK: all fifteen Levels are Playable, in Curriculum
-    /// order, and Level Completed leads from Easy 1 to Hard 7 with no gap and no Next Episode at the end.
+    /// order, and Level Completed leads from Easy 1 to Hard 7 with no gap. At the end, Next Episode leads
+    /// into Typhoon, because Typhoon has a Playable Level.
     /// </summary>
     public class FireEpisodeTests
     {
-        const string FireFolder = "Assets/Resources/Scenarios/Fire";
+        const string ScenarioFolder = "Assets/Resources/Scenarios";
+        const string FireFolder = ScenarioFolder + "/Fire";
+        static readonly LevelId FireHardSeven = new LevelId(Episode.Fire, Difficulty.Hard, 7);
 
         static IEnumerable<string> FireFiles() =>
             Directory.GetFiles(FireFolder, "*.json", SearchOption.AllDirectories).Select(p => p.Replace('\\', '/')).OrderBy(p => p);
+
+        // Every Scenario file in the build, as Level Completed sees them.
+        static ScenarioLibrary InstalledLibrary() => new ScenarioLibrary(
+            Directory.GetFiles(ScenarioFolder, "*.json", SearchOption.AllDirectories).OrderBy(p => p).Select(Load).ToList());
 
         static Scenario Load(string path)
         {
@@ -59,9 +66,11 @@ namespace DisasterSafety.Tests
         }
 
         [Test]
-        public void LevelCompleted_WalksFireFromEasyOneToHardSeven_WithNoGap_AndNoNextEpisode()
+        public void LevelCompleted_WalksFireFromEasyOneToHardSeven_WithNoGap_ThenNextEpisodeLeadsIntoTyphoon()
         {
-            var content = FireLibrary().Playable;
+            var content = InstalledLibrary().Playable;
+            Assert.That(content.IsPlayable(new LevelId(Episode.Typhoon, Difficulty.Normal, 1)), Is.True,
+                "Typhoon Normal 1 is a Playable Level");
             var progress = ProgressState.NewGame();
             progress.Open(Episode.Fire, Difficulty.Easy);
 
@@ -70,8 +79,10 @@ namespace DisasterSafety.Tests
             for (var guard = 0; guard < 20; guard++)
             {
                 walked.Add(at);
-                var result = LevelCompletion.Record(progress, at, 3);
-                Assert.That(result.OffersNextEpisode, Is.False, at + " offers no Next Episode");
+                var result = LevelCompletion.Record(progress, at, 3, content);
+                var last = at.Equals(FireHardSeven);
+                Assert.That(result.OffersNextEpisode, Is.EqualTo(last),
+                    at + (last ? " finishes Fire and offers Next Episode into Typhoon" : " offers no Next Episode"));
 
                 if (LevelCompletion.TryNext(at, out var next))
                 {
@@ -89,8 +100,10 @@ namespace DisasterSafety.Tests
             }
 
             Assert.That(walked, Is.EqualTo(ExpectedFireLevels()), "Level Completed walks every Fire Level in order");
-            Assert.That(walked.Last(), Is.EqualTo(new LevelId(Episode.Fire, Difficulty.Hard, 7)), "the walk ends at Fire Hard 7");
-            Assert.That(LevelCompletion.Record(progress, walked.Last(), 3).OffersNextEpisode, Is.False, "a replay of Fire Hard 7");
+            Assert.That(walked.Last(), Is.EqualTo(FireHardSeven), "the walk ends at Fire Hard 7");
+            Assert.That(progress.IsOpen(Episode.Typhoon, Difficulty.Easy), Is.True, "finishing Fire opens Typhoon");
+            Assert.That(LevelCompletion.Record(progress, walked.Last(), 3, content).OffersNextEpisode, Is.True,
+                "a replay of Fire Hard 7 offers Next Episode into Typhoon");
         }
     }
 }

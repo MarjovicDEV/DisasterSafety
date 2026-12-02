@@ -313,7 +313,7 @@ namespace DisasterSafety.EditorTools
         static readonly string[] MenuBackgroundArt =
         {
             "gate", "noticeboard", "drill_ground", "fire_station", "classroom", "schoolyard", "covered_court",
-            "fire_easy", "fire_normal", "fire_hard"
+            "fire_easy", "fire_normal", "fire_hard", "barangay_hall", "typhoon_easy", "typhoon_normal", "typhoon_hard"
         };
 
         static MenuWorld BuildWorld(RectTransform root)
@@ -344,6 +344,13 @@ namespace DisasterSafety.EditorTools
             flagAnim.frames = Frames("Background/flag", 4);
             flagAnim.framesPerSecond = 7f;
 
+            // The barangay hall's flag hangs under the pole cap on the pole's right edge, as at the gate, and
+            // cycles faster so it bends in the Signal No. 2 wind (ArtSource/README-rollout.md, Typhoon Batch 1).
+            var hallFlag = ArtImage(world, "Hall Flag", S("Background/flag_0"), 359, 59);
+            var hallFlagAnim = hallFlag.gameObject.AddComponent<SpriteAnimator>();
+            hallFlagAnim.frames = Frames("Background/flag", 4);
+            hallFlagAnim.framesPerSecond = 12f;
+
             var leaves = Stretch(Rect("Leaves", world));
             var fall = leaves.gameObject.AddComponent<LeafFall>();
             fall.leaves = new[] { S("UI/leaf_0"), S("UI/leaf_1") };
@@ -358,6 +365,7 @@ namespace DisasterSafety.EditorTools
             menuWorld.clouds = clouds.gameObject;
             menuWorld.birds = birds.gameObject;
             menuWorld.flag = flag.gameObject;
+            menuWorld.hallFlag = hallFlag.gameObject;
             menuWorld.leaves = leaves.gameObject;
             menuWorld.walkers = walkers.gameObject;
             menuWorld.gateScene = BuildGateScene(world).gameObject;

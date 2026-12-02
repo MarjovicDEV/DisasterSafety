@@ -408,7 +408,7 @@ Each background is 480x270 and uses the v2 style: one dark outline, three shades
 | `covered_court` | Earthquake Hard Difficulty background, on Level selection | `school-covered-court.jpg`: broad rust-red metal roof, exposed trusses, pale columns and a low green fence. The photo does not show that the court is a shelter. |
 | `station_noticeboard` | Fire Difficulty background, on Level selection while Fire has no Playable Level | No photo. A simple cork board with a red frame, a hose reel and an extinguisher. |
 
-The menu switches the moving layers with the background (`MenuWorld`). The flag flies on `gate` and `drill_ground`. Clouds and birds appear on every outdoor background. The two walking children appear on `gate`, `drill_ground` and `schoolyard`. Leaves fall on `drill_ground` and `schoolyard`. The sign sits at y 124 to 143, above the greeting bubble at both 1920 and 2400 widths.
+The menu switches the moving layers with the background (`MenuWorld`). The flag flies on `gate` and `drill_ground`, and a second flag (`Hall Flag`) flies on the barangay hall's pole (see Typhoon Batch 1). Clouds and birds appear on every sunny outdoor background, so the grey Typhoon backgrounds have neither. The two walking children appear on `gate`, `drill_ground` and `schoolyard`. Leaves fall on `drill_ground` and `schoolyard`. The sign sits at y 124 to 143, above the greeting bubble at both 1920 and 2400 widths.
 
 ## Removed art (cleanup, 2026-11-22)
 
@@ -1035,6 +1035,8 @@ Each basename has an editable source in `ArtSource/Background/<basename>.aseprit
 | bg_menu_typhoon_hard | 480×270 | Interior floor starts at y=175, threshold at y=211, wet pavement at y=213. Entrance (235,102), door leaves (228,103) and (401,103), window bank (52,99). EVACUATION CENTER sign (398,78). Interior lights at x=250, 305 and 360, y=114. Blue tent (250,152), rust tent (309,147). Mat top edges start at x=257, 301 and 345, y=187. |
 
 [Approved comparison sheet](D:/GameDEV/typhoon-episode-scratch/art/01-menu-typhoon/preview.png). The widescreen views retain rows 54–269 and show the menu bounds.
+
+The menu puts the gate's flag frames (`flag_0` to `flag_3`) on the barangay hall's pole as `Hall Flag`, top-left at (359,59). That is under the pole cap and on the pole's right edge, as at the gate. It cycles at 12 frames per second, faster than the gate's 7, so it bends in the wind.
 
 ## Typhoon Batch 2 — Storm layers and window views (approved)
 

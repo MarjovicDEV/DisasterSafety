@@ -102,7 +102,7 @@ namespace DisasterSafety.Game
         /// </summary>
         public static CompletionResult CompleteLevel(LevelId id, Attempt attempt)
         {
-            var result = LevelCompletion.Complete(Progress, id, attempt, Saves);
+            var result = LevelCompletion.Complete(Progress, id, attempt, Saves, Content);
             HasSaveFile = true;
             return result;
         }

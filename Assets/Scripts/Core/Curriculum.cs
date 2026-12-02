@@ -53,6 +53,19 @@ namespace DisasterSafety.Core
                     yield return new LevelId(e, d, n);
         }
 
+        /// <summary>The Episode after this one in Curriculum order. Landslide is last, so it has none.</summary>
+        public static bool TryNextEpisode(Episode episode, out Episode next)
+        {
+            next = default;
+            for (var i = 0; i + 1 < Episodes.Count; i++)
+            {
+                if (Episodes[i] != episode) continue;
+                next = Episodes[i + 1];
+                return true;
+            }
+            return false;
+        }
+
         public static bool TryParseEpisode(string text, out Episode episode)
         {
             episode = default;

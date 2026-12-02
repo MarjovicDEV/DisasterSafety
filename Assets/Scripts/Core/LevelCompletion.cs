@@ -16,7 +16,7 @@ namespace DisasterSafety.Core
         public bool DifficultyCompleted;
         /// <summary>The Episode's Hard Levels are all completed, which finishes the Episode; a Safety Reminder belongs here.</summary>
         public bool EpisodeCompleted;
-        /// <summary>Show the Fire shortcut on Level Completed in place of the next Level.</summary>
+        /// <summary>Show Next Episode on Level Completed in place of the next Level.</summary>
         public bool OffersNextEpisode;
         /// <summary>What this completion opened, e.g. "Earthquake/Normal" or "Fire/Easy".</summary>
         public List<string> Opened = new List<string>();
@@ -26,31 +26,46 @@ namespace DisasterSafety.Core
     /// Records a Completed Level, applies the unlock rules, and saves, in that order, so the
     /// save file already holds the result when Level Completed appears. There are no locks
     /// inside a Difficulty: completing all Easy Levels opens Normal, all Normal opens Hard, and
-    /// all Hard completes the Episode and opens the next one.
+    /// all Hard completes the Episode and opens the next one. Next Episode is one rule for every
+    /// Episode: after the last Hard Level, it shows when the next Episode is Open and has a Playable Level.
     /// </summary>
     public static class LevelCompletion
     {
         /// <summary>Records and saves a Completed Attempt. Throws if the Attempt is not completed.</summary>
-        public static CompletionResult Complete(ProgressState progress, LevelId id, Attempt attempt, SaveService saves)
+        public static CompletionResult Complete(ProgressState progress, LevelId id, Attempt attempt, SaveService saves,
+            PlayableLevels content)
         {
             if (attempt == null) throw new ArgumentNullException(nameof(attempt));
             if (attempt.Phase != AttemptPhase.Completed)
                 throw new InvalidOperationException("Only a Completed Attempt can be recorded.");
-            return Complete(progress, id, attempt.Stars, saves);
+            return Complete(progress, id, attempt.Stars, saves, content);
         }
 
-        public static CompletionResult Complete(ProgressState progress, LevelId id, int stars, SaveService saves)
+        public static CompletionResult Complete(ProgressState progress, LevelId id, int stars, SaveService saves,
+            PlayableLevels content)
         {
             if (saves == null) throw new ArgumentNullException(nameof(saves));
-            var result = Record(progress, id, stars);
+            var result = Record(progress, id, stars, content);
             saves.Save(progress);
             return result;
         }
 
-        /// <summary>Updates the Learner record without saving.</summary>
-        public static CompletionResult Record(ProgressState progress, LevelId id, int stars)
+        /// <summary>
+        /// Updates the Learner record without saving, with no Playable Levels to lead into, so it never
+        /// offers Next Episode. Setup that completes the Levels before the one under test uses it.
+        /// </summary>
+        public static CompletionResult Record(ProgressState progress, LevelId id, int stars) =>
+            Record(progress, id, stars, PlayableLevels.None);
+
+        /// <summary>
+        /// Updates the Learner record without saving. After the last Hard Level, Next Episode shows when the
+        /// next Episode is Open and has a Playable Level: on the completion that opens that Episode, and on
+        /// later completions of Hard 7.
+        /// </summary>
+        public static CompletionResult Record(ProgressState progress, LevelId id, int stars, PlayableLevels content)
         {
             if (progress == null) throw new ArgumentNullException(nameof(progress));
+            if (content == null) throw new ArgumentNullException(nameof(content));
             stars = Math.Max(StarRule.MinStars, Math.Min(ProgressState.MaxStars, stars));
 
             var result = new CompletionResult
@@ -63,9 +78,10 @@ namespace DisasterSafety.Core
             result.BestStars = progress.StarsFor(id);
 
             result.DifficultyCompleted = AllCompleted(progress, id.Episode, id.Difficulty);
-            var earthquakeHard = id.Episode == Episode.Earthquake && id.Difficulty == Difficulty.Hard;
-            result.OffersNextEpisode = earthquakeHard && !result.FirstCompletion
-                && id.Number == Curriculum.LevelCount(Difficulty.Hard) && progress.IsOpen(Episode.Fire);
+            var hasNextEpisode = Curriculum.TryNextEpisode(id.Episode, out var nextEpisode);
+            var canOfferNextEpisode = id.Difficulty == Difficulty.Hard && hasNextEpisode && content.AnyIn(nextEpisode);
+            result.OffersNextEpisode = canOfferNextEpisode && !result.FirstCompletion
+                && id.Number == Curriculum.LevelCount(Difficulty.Hard) && progress.IsOpen(nextEpisode);
             if (!result.DifficultyCompleted) return result;
 
             if (id.Difficulty == Difficulty.Easy) OpenIfNew(progress, result, id.Episode, Difficulty.Normal);
@@ -73,11 +89,10 @@ namespace DisasterSafety.Core
             else
             {
                 result.EpisodeCompleted = true;
-                var next = (int)id.Episode + 1;
-                if (next < Curriculum.Episodes.Count)
+                if (hasNextEpisode)
                 {
-                    OpenIfNew(progress, result, Curriculum.Episodes[next], Difficulty.Easy);
-                    if (earthquakeHard && result.Opened.Count > 0) result.OffersNextEpisode = true;
+                    OpenIfNew(progress, result, nextEpisode, Difficulty.Easy);
+                    if (canOfferNextEpisode && result.Opened.Count > 0) result.OffersNextEpisode = true;
                 }
             }
             return result;

@@ -538,12 +538,15 @@ namespace DisasterSafety.Tests
         static readonly MenuBackground[] WithTrees = { MenuBackground.DrillGround, MenuBackground.Schoolyard };
         static readonly MenuBackground[] WithWalkers = { MenuBackground.DrillGround, MenuBackground.Schoolyard };
         static readonly MenuBackground[] WithGateScene = { MenuBackground.SchoolGate };
+        static readonly MenuBackground[] WithHallFlag = { MenuBackground.BarangayHall };
 
         static void AssertBackground(MainMenuController c, MenuBackground expected, string sprite, string why)
         {
             Assert.That(c.world.Current, Is.EqualTo(expected), why);
             Assert.That(c.world.background.sprite.name, Is.EqualTo(sprite), why);
             Assert.That(c.world.flag.activeSelf, Is.EqualTo(Array.IndexOf(WithFlag, expected) >= 0), why + ": flag");
+            Assert.That(c.world.hallFlag != null && c.world.hallFlag.activeSelf,
+                Is.EqualTo(Array.IndexOf(WithHallFlag, expected) >= 0), why + ": barangay hall flag");
             Assert.That(c.world.clouds.activeSelf, Is.EqualTo(Array.IndexOf(Outdoors, expected) >= 0), why + ": clouds");
             Assert.That(c.world.birds.activeSelf, Is.EqualTo(Array.IndexOf(Outdoors, expected) >= 0), why + ": birds");
             Assert.That(c.world.leaves.activeSelf, Is.EqualTo(Array.IndexOf(WithTrees, expected) >= 0), why + ": leaves");
@@ -750,6 +753,70 @@ namespace DisasterSafety.Tests
             c.episodeCards[0].button.onClick.Invoke();
             yield return Wait(0.5f);
             AssertBackground(c, MenuBackground.DrillGround, "bg_menu_drill_ground", "Earthquake after Fire");
+        }
+
+        [UnityTest]
+        public IEnumerator Backgrounds_ExistingSave_OpensTyphoonAtTheBarangayHallAndItsOwnLevelSelection()
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetDisplayName("Ana");
+            GameServices.Progress.SetStudent(StudentKind.Boy);
+            foreach (var episode in new[] { Episode.Earthquake, Episode.Fire, Episode.Typhoon })
+                foreach (var difficulty in Curriculum.Difficulties)
+                    GameServices.Progress.Open(episode, difficulty);
+            GameServices.SaveProgress();
+            yield return BootToMenu();
+            var c = UnityEngine.Object.FindAnyObjectByType<MainMenuController>();
+
+            c.playButton.onClick.Invoke();
+            yield return Wait(0.5f);
+            c.episodeCards[(int)Episode.Typhoon].button.onClick.Invoke();
+            yield return Wait(0.5f);
+            Assert.That(c.difficultyPanel.IsVisible, Is.True, "Typhoon is open");
+            AssertBackground(c, MenuBackground.BarangayHall, "bg_menu_barangay_hall", "Typhoon Difficulty selection");
+            var flag = c.world.hallFlag.GetComponent<SpriteAnimator>();
+            Assert.That(flag, Is.Not.Null, "the barangay hall flag moves");
+            Assert.That(Array.ConvertAll(flag.frames, frame => frame.name),
+                Is.EqualTo(new[] { "flag_0", "flag_1", "flag_2", "flag_3" }), "the flag bends in the wind");
+            Assert.That(flag.enabled, Is.True);
+
+            var normalOne = new LevelId(Episode.Typhoon, Difficulty.Normal, 1);
+            Assert.That(GameServices.Content.IsPlayable(normalOne), Is.True, "Typhoon Normal 1 is a Playable Level");
+            var expected = new[]
+            {
+                (MenuBackground.GoBagDoorway, "bg_menu_typhoon_easy"),
+                (MenuBackground.RainyWindows, "bg_menu_typhoon_normal"),
+                (MenuBackground.EvacuationGym, "bg_menu_typhoon_hard"),
+            };
+            for (var i = 0; i < 3; i++)
+            {
+                var difficulty = Curriculum.Difficulties[i];
+                c.difficultyCards[i].button.onClick.Invoke();
+                yield return Wait(0.5f);
+                Assert.That(c.levelPanel.IsVisible, Is.True, "Typhoon " + difficulty + " opens Level selection");
+                AssertBackground(c, expected[i].Item1, expected[i].Item2, "Typhoon " + difficulty + " Level selection");
+
+                // A Typhoon Level can start once its Scenario passes ScenarioRules, and not before.
+                for (var n = 1; n <= Curriculum.LevelCount(difficulty); n++)
+                {
+                    var id = new LevelId(Episode.Typhoon, difficulty, n);
+                    c.levelSlots[n - 1].button.onClick.Invoke();
+                    yield return null;
+                    Assert.That(c.startButton.interactable, Is.EqualTo(GameServices.Content.IsPlayable(id)), id + " Start");
+                    if (id.Equals(normalOne)) Assert.That(c.startButton.interactable, Is.True, "Typhoon Normal 1 can start");
+                }
+
+                c.levelBack.onClick.Invoke();
+                yield return Wait(0.5f);
+                AssertBackground(c, MenuBackground.BarangayHall, "bg_menu_barangay_hall", "Back from Typhoon " + difficulty);
+            }
+
+            c.difficultyBack.onClick.Invoke();
+            yield return Wait(0.5f);
+            AssertBackground(c, MenuBackground.Noticeboard, "bg_menu_noticeboard", "Back to Episode selection");
+            c.episodeCards[(int)Episode.Fire].button.onClick.Invoke();
+            yield return Wait(0.5f);
+            AssertBackground(c, MenuBackground.FireStation, "bg_menu_fire_station", "Fire after Typhoon");
         }
 
         [UnityTest]

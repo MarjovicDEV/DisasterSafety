@@ -7,10 +7,11 @@ namespace DisasterSafety.Game.UI
 {
     /// <summary>
     /// The art behind the menus (C3, C4): one picture per MenuBackground and the moving layers
-    /// that belong to it. The flag flies over the school gate and the drill ground, clouds and
-    /// birds cross every outdoor background, the guard lets the Students in at the school gate, the
-    /// two walking children cross the drill ground and the schoolyard, and the leaves fall from the
-    /// trees on those two. Fire's three Level selection backgrounds stay still.
+    /// that belong to it. The flag flies over the school gate and the drill ground, and another bends
+    /// in the wind on the barangay hall's pole. Clouds and birds cross every sunny outdoor background,
+    /// the guard lets the Students in at the school gate, the two walking children cross the drill
+    /// ground and the schoolyard, and the leaves fall from the trees on those two. Fire's and Typhoon's
+    /// three Level selection backgrounds stay still.
     /// </summary>
     public sealed class MenuWorld : MonoBehaviour
     {
@@ -23,6 +24,8 @@ namespace DisasterSafety.Game.UI
         public GameObject leaves;
         public GameObject walkers;
         public GameObject gateScene;
+        [Tooltip("The flag on the barangay hall's pole (Typhoon's Difficulty selection).")]
+        public GameObject hallFlag;
 
         public MenuBackground Current { get; private set; }
 
@@ -39,10 +42,14 @@ namespace DisasterSafety.Game.UI
             SetActive(leaves, HasTree(which));
             SetActive(walkers, HasWalkers(which));
             SetActive(gateScene, which == MenuBackground.SchoolGate);
+            SetActive(hallFlag, HasHallFlag(which));
         }
 
         public static bool HasFlag(MenuBackground b) => b == MenuBackground.SchoolGate || b == MenuBackground.DrillGround;
 
+        public static bool HasHallFlag(MenuBackground b) => b == MenuBackground.BarangayHall;
+
+        /// <summary>The sunny outdoor backgrounds, where clouds and birds cross. The Typhoon backgrounds have a grey sky, so they have neither.</summary>
         public static bool IsOutdoors(MenuBackground b) =>
             b == MenuBackground.SchoolGate || b == MenuBackground.DrillGround || b == MenuBackground.FireStation
             || b == MenuBackground.Schoolyard || b == MenuBackground.CoveredCourt;

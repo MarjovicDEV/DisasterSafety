@@ -155,8 +155,8 @@ namespace DisasterSafety.EditorTools
 
         /// <summary>
         /// The gate with a long greeting for both Students, and each other selection background:
-        /// Fire Difficulty selection, Earthquake Normal and Hard Level selection and empty Fire
-        /// Level selection (C3, C4).
+        /// Fire and Typhoon Difficulty selection, Earthquake Normal and Hard Level selection and empty
+        /// Fire and Typhoon Level selection (C3, C4).
         /// </summary>
         static void CaptureBackgrounds(string dir, MainMenuController c, Camera cam, Canvas canvas, ScreenPanel[] all)
         {
@@ -193,6 +193,9 @@ namespace DisasterSafety.EditorTools
             c.difficultyHeader.text = Game.UIStrings.EpisodeName(Episode.Fire);
             c.difficultyEmblem.sprite = c.episodeEmblems[(int)Episode.Fire];
             Shot("03-difficulty-fire", c.difficultyPanel, MenuBackground.FireStation);
+            c.difficultyHeader.text = Game.UIStrings.EpisodeName(Episode.Typhoon);
+            c.difficultyEmblem.sprite = c.episodeEmblems[(int)Episode.Typhoon];
+            Shot("03-difficulty-typhoon", c.difficultyPanel, MenuBackground.BarangayHall);
             c.difficultyHeader.text = Game.UIStrings.EpisodeName(Episode.Earthquake);
             c.difficultyEmblem.sprite = c.episodeEmblems[(int)Episode.Earthquake];
 
@@ -216,6 +219,9 @@ namespace DisasterSafety.EditorTools
             Levels("04-levels-fire", Episode.Fire, Difficulty.Easy, MenuBackground.FireHome);
             Levels("04-levels-fire-normal", Episode.Fire, Difficulty.Normal, MenuBackground.FireCorridor);
             Levels("04-levels-fire-hard", Episode.Fire, Difficulty.Hard, MenuBackground.FireStreet);
+            Levels("04-levels-typhoon", Episode.Typhoon, Difficulty.Easy, MenuBackground.GoBagDoorway);
+            Levels("04-levels-typhoon-normal", Episode.Typhoon, Difficulty.Normal, MenuBackground.RainyWindows);
+            Levels("04-levels-typhoon-hard", Episode.Typhoon, Difficulty.Hard, MenuBackground.EvacuationGym);
             // Put back the Earthquake Easy staging that 04-levels used, without capturing it again.
             StageLevels(Episode.Earthquake, Difficulty.Easy);
         }

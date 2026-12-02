@@ -1,3 +1,5 @@
+using System.IO;
+using System.Linq;
 using DisasterSafety.Core;
 using NUnit.Framework;
 
@@ -13,10 +15,14 @@ namespace DisasterSafety.Tests
             public (Episode, Difficulty) ContinueDestination { get; set; } = (Episode.Earthquake, Difficulty.Easy);
             /// <summary>Every Earthquake Difficulty and Fire Easy open, as after finishing Earthquake Hard.</summary>
             public bool EarthquakeDone { get; set; }
-            public bool IsOpen(Episode e) => e == Episode.Earthquake || (EarthquakeDone && e == Episode.Fire);
+            /// <summary>Typhoon and all its Difficulties open, as in a save that has reached Typhoon Hard.</summary>
+            public bool TyphoonOpen { get; set; }
+            public bool IsOpen(Episode e) =>
+                e == Episode.Earthquake || (EarthquakeDone && e == Episode.Fire) || (TyphoonOpen && e == Episode.Typhoon);
             public bool IsOpen(Episode e, Difficulty d) =>
                 (e == Episode.Earthquake && (EarthquakeDone || d == Difficulty.Easy))
-                || (EarthquakeDone && e == Episode.Fire && d == Difficulty.Easy);
+                || (EarthquakeDone && e == Episode.Fire && d == Difficulty.Easy)
+                || (TyphoonOpen && e == Episode.Typhoon);
         }
 
         FakeState state;
@@ -294,6 +300,89 @@ namespace DisasterSafety.Tests
             Assert.That(MenuBackgrounds.For(MenuScreen.LevelSelect, Episode.Fire, difficulty), Is.EqualTo(expected));
             Assert.That(MenuBackgrounds.For(MenuScreen.DifficultySelect, Episode.Fire, difficulty),
                 Is.EqualTo(MenuBackground.FireStation), "Fire Difficulty selection keeps the fire station");
+        }
+
+        [Test]
+        public void Background_ExistingSave_OpensTyphoonWithTheBarangayHallAndTheGoBagDoorway()
+        {
+            state.HasDisplayName = true;
+            state.EarthquakeDone = true;
+            state.TyphoonOpen = true;
+            nav.Play();
+            Assert.That(nav.SelectEpisode(Episode.Typhoon), Is.True, "Typhoon is open after Fire Hard");
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.BarangayHall), "Typhoon Difficulty selection");
+            Assert.That(nav.SelectDifficulty(Difficulty.Easy), Is.True);
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.GoBagDoorway), "Typhoon Easy Level selection");
+
+            nav.Back();
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.BarangayHall));
+            nav.Back();
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.Noticeboard));
+
+            // Choosing Fire after Typhoon swaps the Episode background.
+            nav.SelectEpisode(Episode.Fire);
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.FireStation));
+        }
+
+        [TestCase(Difficulty.Easy, MenuBackground.GoBagDoorway)]
+        [TestCase(Difficulty.Normal, MenuBackground.RainyWindows)]
+        [TestCase(Difficulty.Hard, MenuBackground.EvacuationGym)]
+        public void Background_TyphoonLevelSelection_MatchesTheDifficulty(Difficulty difficulty, MenuBackground expected)
+        {
+            Assert.That(MenuBackgrounds.For(MenuScreen.LevelSelect, Episode.Typhoon, difficulty), Is.EqualTo(expected));
+            Assert.That(MenuBackgrounds.For(MenuScreen.DifficultySelect, Episode.Typhoon, difficulty),
+                Is.EqualTo(MenuBackground.BarangayHall), "Typhoon Difficulty selection keeps the barangay hall");
+        }
+
+        [TestCase(Difficulty.Easy, MenuBackground.GoBagDoorway)]
+        [TestCase(Difficulty.Normal, MenuBackground.RainyWindows)]
+        [TestCase(Difficulty.Hard, MenuBackground.EvacuationGym)]
+        public void Background_ReturnFromATyphoonLevel_ShowsThatDifficulty(Difficulty difficulty, MenuBackground expected)
+        {
+            state.TyphoonOpen = true;
+            Assert.That(nav.OpenLevelSelect(Episode.Typhoon, difficulty), Is.True);
+            Assert.That(nav.Background, Is.EqualTo(expected));
+            nav.Back();
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.BarangayHall));
+        }
+
+        // Flood and Landslide have no Episode or Difficulty backgrounds in the game yet.
+        [TestCase(Episode.Flood)]
+        [TestCase(Episode.Landslide)]
+        public void Background_EpisodesAfterTyphoon_KeepTheNoticeboard(Episode episode)
+        {
+            foreach (var difficulty in Curriculum.Difficulties)
+            {
+                Assert.That(MenuBackgrounds.For(MenuScreen.DifficultySelect, episode, difficulty),
+                    Is.EqualTo(MenuBackground.Noticeboard), episode + " Difficulty selection");
+                Assert.That(MenuBackgrounds.For(MenuScreen.LevelSelect, episode, difficulty),
+                    Is.EqualTo(MenuBackground.Noticeboard), episode + " " + difficulty + " Level selection");
+            }
+        }
+
+        // Level selection turns Start on only for a Level in the installed Scenario library (GameServices.Content).
+        // So each Typhoon Scenario is listed as Playable as soon as it passes ScenarioRules, and not before.
+        [Test]
+        public void TyphoonLevels_AreListedAsPlayable_AsSoonAsTheirScenariosPassTheRules()
+        {
+            var paths = Directory.GetFiles("Assets/Resources/Scenarios/Typhoon", "*.json", SearchOption.AllDirectories)
+                .OrderBy(path => path).ToList();
+            Assert.That(paths, Is.Not.Empty, "Typhoon has Scenario files");
+            var scenarios = paths.Select(path => Scenario.Parse(File.ReadAllText(path))).ToList();
+            Assert.That(scenarios, Has.None.Null, "every Typhoon Scenario file is readable");
+            var library = new ScenarioLibrary(scenarios);
+            Assert.That(library.Problems, Is.Empty, "every Typhoon Scenario passes ScenarioRules");
+
+            var listed = Curriculum.AllLevels().Where(id => id.Episode == Episode.Typhoon)
+                .Where(library.Playable.IsPlayable).Select(id => id.Key).ToList();
+            Assert.That(listed, Is.EquivalentTo(scenarios.Select(s => s.level)), "one Playable Typhoon Level per Scenario file");
+            Assert.That(listed, Does.Contain(new LevelId(Episode.Typhoon, Difficulty.Normal, 1).Key), "Typhoon Normal 1");
+
+            var broken = Scenario.Parse(File.ReadAllText(paths[0]));
+            broken.choices = broken.choices.Take(broken.choices.Length - 1).ToArray();
+            var withBroken = new ScenarioLibrary(new[] { broken });
+            Assert.That(withBroken.Problems, Is.Not.Empty, "one Choice short breaks ScenarioRules");
+            Assert.That(withBroken.Playable.AnyIn(Episode.Typhoon), Is.False, "a Typhoon Scenario that breaks a rule is not listed");
         }
 
         [TestCase(Difficulty.Easy, MenuBackground.Classroom)]
