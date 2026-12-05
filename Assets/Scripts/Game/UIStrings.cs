@@ -208,6 +208,10 @@ namespace DisasterSafety.Game
         public const string WarningClassesSuspended = "Signal No. 2. Classes are suspended."; // TY-12
         /// <summary>The Student tells Mom the TV news in Typhoon Easy 1 (no judging words, no Stars).</summary>
         public const string ActOutTellMomTyphoon = "Mom, a typhoon!";
+        /// <summary>The Barangay Tanod's megaphone warning that starts Typhoon Normal 5 (design T4).</summary>
+        public const string WarningTanodCreek = "Families near the creek, get ready!"; // TY-19, TY-20
+        /// <summary>The Student tells Mom what the Tanod called in Typhoon Normal 5 (no judging words, no Stars).</summary>
+        public const string ActOutTellMomTanod = "Mom, the Tanod!";
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Student feels the closed door with the back of the hand (Fire Hard 2).</summary>
