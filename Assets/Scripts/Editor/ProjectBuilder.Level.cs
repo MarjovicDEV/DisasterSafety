@@ -842,6 +842,27 @@ namespace DisasterSafety.EditorTools
                 new Vector2(23f - 6f, 20f - 4f) * Px);
             pack.gameObject.SetActive(false);
 
+            // Typhoon Normal 5 ("during", heavy Rain, Wind and Dark Sky): the storm in the window, where the
+            // Barangay Tanod walks in from behind the wall and calls through his megaphone. Mom stands by the
+            // board; the Go Bag lies by the table and the toy on the floor. Placements are in
+            // ArtSource/README-rollout.md (Typhoon Batch 2, window registration; Batch 3, the Tanod's window walk;
+            // Batch 6, Normal 5). The door and the window stay closed.
+            var tanodCast = Stretch(Rect("Typhoon Normal 5 Cast", shaking));
+            var tanodTyphoon = tanodCast.gameObject.AddComponent<TyphoonEffect>();
+            tanodTyphoon.layers = BuildTyphoonLayers(tanodCast, "Level/v2/home_window_storm", 304, 72);
+            var tanod = BuildTanodAtWindow(tanodCast);
+            tanodTyphoon.warner = tanod;
+            tanodTyphoon.warning = UIStrings.WarningTanodCreek;
+            tanodTyphoon.warnerWalksIn = true;
+            tanodTyphoon.warnerFromX = 284f;
+            var tanodMom = BuildStandingMom(tanodCast, 130f, 219f);
+            // The Go Bag and the toy are held at the Carry pose's hands, as the home props are (see BuildHomeProp).
+            var goBag = BuildProp(tanodCast, "typhoon_go_bag", "Level/v2/home_bag_closed", 221, 202,
+                new Vector2(23f - 10f, 20f - 11.5f) * Px);
+            var floorToy = BuildProp(tanodCast, "typhoon_toy", "Level/v2/home_toy", 300, 218,
+                new Vector2(23f - 7.5f, 20f - 5.5f) * Px);
+            tanodCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
             setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
@@ -898,6 +919,14 @@ namespace DisasterSafety.EditorTools
                     reactionPosition = new Vector2(-120f, 8f),
                     typhoon = packTyphoon, rain = TyphoonRain.None, wind = false, darkSky = true,
                     props = new[] { packTv, packFlashlight, packBagOpen, packBagClosed }, grownUps = new[] { packMom },
+                },
+                new LevelStart
+                {
+                    // Right of the Student, so "Mom, the Tanod!" and "I'm safe!" never cover Mom's face.
+                    level = "Typhoon/Normal/5", x = 177f, cast = tanodCast.gameObject,
+                    reactionPosition = new Vector2(150f, 8f),
+                    typhoon = tanodTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = true,
+                    props = new[] { goBag, floorToy }, grownUps = new[] { tanodMom, tanod },
                 },
             };
             setting.actOuts = new[]
@@ -1143,6 +1172,40 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.Pose(StudentPose.Flashlight, 0.7f),
                     },
                 },
+                // Typhoon Normal 5's Safe Choice (design N5): the Tanod walks on past the window while the Student
+                // walks to Mom and tells her. The Student picks up the Go Bag by the table and carries it to the
+                // door, where Mom meets the Student, and sets it down at her feet.
+                new ActOut
+                {
+                    key = "tell_tanod",
+                    steps = new[]
+                    {
+                        ActOutStep.WalkWith(tanod, 155f, 0f, new Vector2(386f, tanod.startY)),
+                        ActOutStep.Face(true), ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ActOutTellMomTanod, 1.4f),
+                        ActOutStep.Walk(215f),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.22f),
+                        ActOutStep.PropPickUp(goBag.gameObject),
+                        ActOutStep.CarryWith(tanodMom, 98f, 0f, new Vector2(72f, tanodMom.startY)),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.22f),
+                        ActOutStep.PropPlace(goBag.gameObject, PropPlace(60, 207, 23)),
+                        ActOutStep.Wait(0.22f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Keep playing: the Student sits down on clear floor beside the toy and stops.
+                new ActOut
+                {
+                    key = "keep_playing", stopAfter = 1, stopPose = StudentPose.Sit,
+                    steps = new[] { ActOutStep.Walk(286f), ActOutStep.Pose(StudentPose.Sit, 0.5f) },
+                },
+                // Go out to see the Tanod: the Student walks toward the closed window and stops on clear floor
+                // before the sofa, looking at the Tanod. The door is far behind, on the left.
+                new ActOut
+                {
+                    key = "see_tanod", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(329f), ActOutStep.Face(false) },
+                },
             };
             return setting;
         }
@@ -1188,6 +1251,61 @@ namespace DisasterSafety.EditorTools
             firefighter.body = Img(Stretch(Rect("Body", r)), firefighter.frames.idle[0], Color.white);
             firefighter.PlaceAtStart();
             return firefighter;
+        }
+
+        // The Barangay Tanod: 36x62 frames registered at (18,61), facing right on his walk (ArtSource/README-rollout.md,
+        // Typhoon Batch 3 and the corrected hand poses of Batch 10). His face is friendly and in view.
+        static GrownUpActor BuildTanod(RectTransform parent, float startX, float startY)
+        {
+            var r = Rect("Barangay Tanod", parent);
+            r.anchorMin = r.anchorMax = Vector2.zero;
+            r.pivot = new Vector2(0.5f, 0f);
+            r.sizeDelta = new Vector2(36f * Px, 62f * Px);
+
+            var tanod = r.gameObject.AddComponent<GrownUpActor>();
+            tanod.kind = GrownUpKind.Tanod;
+            tanod.unitsPerPixel = Px;
+            tanod.feetY = 1080f - 230f * Px;
+            tanod.startX = startX;
+            tanod.startY = startY;
+            tanod.frames = new GrownUpFrames
+            {
+                idle = Frames("GrownUp/tanod_idle", 2),
+                walk = Frames("GrownUp/tanod_walk", 4),
+                wave = Frames("GrownUp/tanod_wave", 2),
+                megaphone = Frames("GrownUp/tanod_megaphone", 2),
+            };
+            tanod.body = Img(Stretch(Rect("Body", r)), tanod.frames.idle[0], Color.white);
+            tanod.PlaceAtStart();
+            return tanod;
+        }
+
+        // Typhoon Normal 5's Tanod, outside in the street behind the living room window: he shows only through the
+        // glass (the Batch 2 glass mask at (304,72), with the mullion and the curtains in front of him), with his
+        // feet on art row 135. He calls through the megaphone from the middle of the window (x 334); x 284 and 386
+        // are behind the wall. His bubble sits under the window, clear of the Caption and the Hint at both sizes.
+        static GrownUpActor BuildTanodAtWindow(RectTransform cast)
+        {
+            var glass = ArtImage(cast, "Tanod Window Glass", S("Level/v2/home_window_mask"), 304, 72);
+            glass.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            // The street behind the glass spans the whole 480 x 270 art, so the Tanod uses the usual art places.
+            var street = Rect("Street Behind The Window", glass);
+            street.anchorMin = street.anchorMax = street.pivot = new Vector2(0f, 1f);
+            street.sizeDelta = new Vector2(1920f, 1080f);
+            street.anchoredPosition = new Vector2(-304f * Px, 72f * Px);
+
+            var tanod = BuildTanod(street, 334f, 230f - 135f);
+            tanod.startPose = GrownUpPose.Megaphone;
+            tanod.PlaceAtStart();
+
+            var bubble = BuildSpeechBubble(cast, 520f, 104f);
+            var b = (RectTransform)bubble.transform;
+            b.anchorMin = b.anchorMax = new Vector2(0f, 1f);
+            b.pivot = new Vector2(0.5f, 1f);
+            b.anchoredPosition = new Vector2(334f * Px, -141f * Px);
+            bubble.Hide();
+            tanod.bubble = bubble;
+            return tanod;
         }
 
         // The TV reading SIGNAL NO. 1 in the Typhoon Easy 1 and Easy 3 casts.
