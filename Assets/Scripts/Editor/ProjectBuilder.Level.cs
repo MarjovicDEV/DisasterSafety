@@ -359,7 +359,12 @@ namespace DisasterSafety.EditorTools
 
         // An indoor Setting shows the storm only in its window view (art x, y of the window's upper left). The
         // outdoor Rain and Dark Sky images come later; their Rain frames are already here for them.
-        static TyphoonLayers BuildTyphoonLayers(RectTransform cast, string window, int windowX, int windowY)
+        static TyphoonLayers BuildTyphoonLayers(RectTransform cast, string window, int windowX, int windowY) =>
+            BuildTyphoonLayers(cast, Frames(window, 4), windowX, windowY, "Window Storm");
+
+        // A still window view, such as the grey Dark Sky panes of a "before" Level, has one frame.
+        static TyphoonLayers BuildTyphoonLayers(RectTransform cast, Sprite[] windowFrames, int windowX, int windowY,
+            string windowName)
         {
             var root = Stretch(Rect("Typhoon Layers", cast));
             var layers = root.gameObject.AddComponent<TyphoonLayers>();
@@ -368,8 +373,8 @@ namespace DisasterSafety.EditorTools
             layers.opacity.interactable = false;
             layers.lightRainFrames = Frames("Level/v2/typhoon_rain_light", 3);
             layers.heavyRainFrames = Frames("Level/v2/typhoon_rain_heavy", 3);
-            layers.windowFrames = Frames(window, 4);
-            layers.window = ArtImage(root, "Window Storm", layers.windowFrames[0], windowX, windowY).GetComponent<Image>();
+            layers.windowFrames = windowFrames;
+            layers.window = ArtImage(root, windowName, layers.windowFrames[0], windowX, windowY).GetComponent<Image>();
             return layers;
         }
 
@@ -802,9 +807,47 @@ namespace DisasterSafety.EditorTools
             outletDad.frames.useExtinguisher = Frames("GrownUp/dad_extinguisher", 2);
             outletCast.gameObject.SetActive(false);
 
+            // Typhoon Easy 1 and Easy 3 ("before", Dark Sky only): the grey window view and the TV reading
+            // SIGNAL NO. 1 from the first frame, and Mom. Easy 1 has the radio on the table; Easy 3 has the open
+            // Go Bag and the flashlight on the floor. Placements are in ArtSource/README-rollout.md (Typhoon
+            // Batch 2, window registration, and Batch 5, Easy 1 and Easy 3 routes). Nothing moves through the air.
+            var news = Stretch(Rect("Typhoon Easy 1 Cast", shaking));
+            var newsTyphoon = BuildHomeDarkSky(news);
+            var newsTv = BuildTyphoonTv(news);
+            // The radio is two props, as at the Evacuation Area: off, and on with its two-frame sound waves.
+            var newsRadio = BuildProp(news, "typhoon_radio", "Level/v2/evacuation_area_radio", 199, 151, Vector2.zero);
+            var newsRadioOn = BuildProp(news, "typhoon_radio_on", "Level/v2/evacuation_area_radio_on_0", 199, 151,
+                Vector2.zero, visible: false);
+            var newsWaves = newsRadioOn.gameObject.AddComponent<SpriteAnimator>();
+            newsWaves.frames = Frames("Level/v2/evacuation_area_radio_on", 2);
+            newsWaves.framesPerSecond = 1000f / 260f;
+            newsWaves.randomStart = false;
+            // Mom stands left of the radio, so her reach (facing right) touches it.
+            var newsMom = BuildStandingMom(news, 181f, 221f);
+            news.gameObject.SetActive(false);
+
+            var pack = Stretch(Rect("Typhoon Easy 3 Cast", shaking));
+            var packTyphoon = BuildHomeDarkSky(pack);
+            var packTv = BuildTyphoonTv(pack);
+            // Mom packs the Go Bag: she faces left and reaches into the open bag from the first frame.
+            var packMom = BuildStandingMom(pack, 273f, 219f);
+            packMom.startPose = GrownUpPose.Reach;
+            packMom.startFacingLeft = true;
+            packMom.PlaceAtStart();
+            var packBagOpen = BuildProp(pack, "typhoon_bag_open", "Level/v2/home_bag_open", 239, 207, Vector2.zero);
+            var packBagClosed = BuildProp(pack, "typhoon_bag_closed", "Level/v2/home_bag_closed", 239, 207,
+                Vector2.zero, visible: false);
+            // Held at the Carry pose's hands, as the home props are (see BuildHomeProp).
+            var packFlashlight = BuildProp(pack, "typhoon_flashlight", "Level/v2/home_flashlight", 167, 221,
+                new Vector2(23f - 6f, 20f - 4f) * Px);
+            pack.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
             setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
+            // Typhoon Easy 3's Unsafe stop: the lit flashlight with its short beam (Typhoon Batch 4).
+            setting.student.boy.flashlight = Frames("Student/boy_flashlight", 2);
+            setting.student.girl.flashlight = Frames("Student/girl_flashlight", 2);
             var tableFront = ArtImage(shaking, "Table Front", S("Level/v2/table_front"), 174, 188).gameObject;
             tableFront.SetActive(false);
 
@@ -839,6 +882,22 @@ namespace DisasterSafety.EditorTools
                     level = "Earthquake/Hard/1", x = 154f, cast = meeting.gameObject,
                     reactionPosition = raisedReaction,
                     props = new[] { park, house }, grownUps = new[] { meetingMom },
+                },
+                new LevelStart
+                {
+                    // The bubbles sit left of the Student, so they never cover Mom's face or the radio.
+                    level = "Typhoon/Easy/1", x = 144f, cast = news.gameObject,
+                    reactionPosition = new Vector2(-150f, 8f),
+                    typhoon = newsTyphoon, rain = TyphoonRain.None, wind = false, darkSky = true,
+                    props = new[] { newsTv, newsRadio, newsRadioOn }, grownUps = new[] { newsMom },
+                },
+                new LevelStart
+                {
+                    // Left of the Student, so the "All ready!" bubble at the Go Bag never covers Mom's face.
+                    level = "Typhoon/Easy/3", x = 141f, cast = pack.gameObject,
+                    reactionPosition = new Vector2(-120f, 8f),
+                    typhoon = packTyphoon, rain = TyphoonRain.None, wind = false, darkSky = true,
+                    props = new[] { packTv, packFlashlight, packBagOpen, packBagClosed }, grownUps = new[] { packMom },
                 },
             };
             setting.actOuts = new[]
@@ -1026,8 +1085,74 @@ namespace DisasterSafety.EditorTools
                     key = "phone_numbers", stopAfter = 1, stopPose = StudentPose.Phone,
                     steps = new[] { ActOutStep.Pose(StudentPose.Phone), ActOutStep.Wait(0.45f) },
                 },
+
+                // Typhoon Easy 1's Safe Choice: tell Mom the TV news; she is happy and turns the radio on.
+                new ActOut
+                {
+                    key = "tell_news",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(158f), ActOutStep.Face(false), ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ActOutTellMomTyphoon, 1.4f),
+                        ActOutStep.GrownUpPoseStep(newsMom, GrownUpPose.Happy, 0.4f),
+                        // Mom reaches to the radio and turns it on.
+                        ActOutStep.GrownUpPoseStep(newsMom, GrownUpPose.Reach, 0.3f),
+                        ActOutStep.PropHide(newsRadio.gameObject), ActOutStep.PropShow(newsRadioOn.gameObject),
+                        ActOutStep.Wait(0.5f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Cartoons stops on clear floor in front of the TV, reaching toward it (Batch 5: x 109).
+                new ActOut
+                {
+                    key = "cartoons", stopAfter = 2,
+                    steps = new[] { ActOutStep.Walk(109f), ActOutStep.Face(true), ActOutStep.Pose(StudentPose.Reach, 0.4f) },
+                },
+                // Typhoon Easy 3's Safe Choice: pick up the flashlight, carry it to the open Go Bag, pack it in,
+                // and the bag closes.
+                new ActOut
+                {
+                    key = "flashlight_bag",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(161f),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.22f),
+                        ActOutStep.PropPickUp(packFlashlight.gameObject),
+                        ActOutStep.Carry(233f),
+                        ActOutStep.Pose(StudentPose.Pack, 0.28f),
+                        ActOutStep.PropHide(packFlashlight.gameObject),
+                        ActOutStep.PropHide(packBagOpen.gameObject),
+                        ActOutStep.PropShow(packBagClosed.gameObject),
+                        ActOutStep.Wait(0.22f),
+                        // The bag is shut, so Mom stops packing and stands. She does not cheer.
+                        ActOutStep.GrownUpPoseStep(packMom, GrownUpPose.Idle),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Play stops where the flashlight lay: the Student holds it lit (the flashlight pose has the
+                // flashlight and its short beam), so the floor prop hides until Try Again puts it back.
+                new ActOut
+                {
+                    key = "play_flashlight", stopAfter = 4, stopPose = StudentPose.Flashlight,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(161f),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.22f),
+                        ActOutStep.PropPickUp(packFlashlight.gameObject),
+                        ActOutStep.PropHide(packFlashlight.gameObject),
+                        ActOutStep.Pose(StudentPose.Flashlight, 0.7f),
+                    },
+                },
             };
             return setting;
+        }
+
+        // The Dark Sky of a home "before" Level: the grey panes in the living room window, still from the start.
+        static TyphoonEffect BuildHomeDarkSky(RectTransform cast)
+        {
+            var typhoon = cast.gameObject.AddComponent<TyphoonEffect>();
+            typhoon.layers = BuildTyphoonLayers(cast, new[] { S("Level/v2/home_window_grey") }, 304, 72, "Window Grey");
+            return typhoon;
         }
 
         // Centres a held prop on the Carry pose's hands at (23, 30) in the 32x50 frame.
@@ -1063,6 +1188,20 @@ namespace DisasterSafety.EditorTools
             firefighter.body = Img(Stretch(Rect("Body", r)), firefighter.frames.idle[0], Color.white);
             firefighter.PlaceAtStart();
             return firefighter;
+        }
+
+        // The TV reading SIGNAL NO. 1 in the Typhoon Easy 1 and Easy 3 casts.
+        static LevelProp BuildTyphoonTv(RectTransform cast) =>
+            BuildProp(cast, "typhoon_tv_signal_1", "Level/v2/home_tv_signal_1", 90, 95, Vector2.zero);
+
+        // Mom standing in the living room with her feet on art row footY, with a reach toward a prop beside her.
+        static GrownUpActor BuildStandingMom(RectTransform cast, float x, float footY)
+        {
+            var mom = BuildMom(cast, x);
+            mom.startY = 230f - footY;
+            mom.frames.reach = new[] { S("GrownUp/mom_reach_0") };
+            mom.PlaceAtStart();
+            return mom;
         }
 
         static GrownUpActor BuildMom(RectTransform parent, float startX)
