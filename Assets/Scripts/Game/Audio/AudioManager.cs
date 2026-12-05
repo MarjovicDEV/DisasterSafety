@@ -93,6 +93,9 @@ namespace DisasterSafety.Game
         /// <summary>True while the wind loop plays: started, not paused, and not stopped. For tests.</summary>
         public static bool WindLoopPlaying => instance != null && instance.weatherOn && !instance.weatherPaused && instance.wind.clip != null;
 
+        /// <summary>True while the rain or wind loop plays quietly, as in a "before" or "after" Level. For tests.</summary>
+        public static bool WeatherQuiet => instance != null && instance.weatherOn && instance.weatherQuiet;
+
         /// <summary>True while the heavy rain on a tin roof plays; the music is ducked under it.</summary>
         public static bool HeavyRainPlaying => RainLoopPlaying && instance.heavyRain;
 
