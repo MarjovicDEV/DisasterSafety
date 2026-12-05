@@ -1,0 +1,32 @@
+{
+    "level": "Typhoon/Easy/2",
+    "phase": "before",
+    "setting": "yard",
+    "goal": { "text": "Help get the yard ready before the typhoon.", "sources": ["TY-28"] },
+    "intro": { "text": "Dad ties things down. A pail, a ball and a chair are out." },
+    "hint": { "text": "Strong wind can throw light things left outside.", "sources": ["TY-03", "TY-28"] },
+    "lesson": {
+        "text": "Bring light things inside before a typhoon. Strong wind can throw them.",
+        "sources": ["TY-03", "TY-28"]
+    },
+    "choices": [
+        {
+            "id": "bring_inside",
+            "label": "Help bring light things inside",
+            "icon": "icon_typhoon_bring_inside",
+            "action": "bring_inside",
+            "safe": true,
+            "feedback": "The light things are safe inside. Dad ties down the big things.",
+            "sources": ["TY-28", "TY-29"]
+        },
+        {
+            "id": "play_ball",
+            "label": "Keep playing with the ball",
+            "icon": "icon_typhoon_play_ball",
+            "action": "play_ball",
+            "safe": false,
+            "feedback": "Strong wind can throw a ball or a pail. Help bring them inside.",
+            "sources": ["TY-03", "TY-28"]
+        }
+    ]
+}

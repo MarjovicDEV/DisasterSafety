@@ -82,7 +82,12 @@ namespace DisasterSafety.Core
         static readonly string[] HomeNightSpots = { "tell_mom", "play_candle" };
         // Fire Easy 3 uses call_mom and move_pot. Fire Normal 4 uses shout_out, water and carry_pan.
         static readonly string[] KitchenSpots = { "call_mom", "move_pot", "shout_out", "water", "carry_pan" };
-        static readonly string[] YardSpots = { "run_help", "stop_drop_roll", "beat_hands", "wave_arms" };
+        // Fire Hard 4 uses the first four keys. Typhoon Easy 2 adds bring_inside and play_ball.
+        static readonly string[] YardSpots =
+        {
+            "run_help", "stop_drop_roll", "beat_hands", "wave_arms",
+            "bring_inside", "play_ball",
+        };
         // Typhoon Easy 1 adds tell_news and cartoons, and Easy 3 adds flashlight_bag and play_flashlight. Fire
         // Easy 1's tell_mom is a different Act-out (around the lighter), so it is not reused.
         static readonly string[] HomeSpots =
