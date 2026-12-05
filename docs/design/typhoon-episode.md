@@ -115,6 +115,17 @@ Unsafe reasons: H1, go right away with the family on the set route, and evacuati
   6. The game uses 911 and a fictional Evacuation Center.
 - **Next:** The researcher still approves the wording of every Caption, Hint, Feedback, Choice label, lesson and Act-out line before each slice's Scenario files are committed (T12).
 
+### Typhoon Easy Editor check
+
+- **Scope:** The user played Typhoon Easy 1, Easy 2 and Easy 3 in the Unity Editor on 2026-12-05, after tickets 03 and 04. The checklist covered starting from the Main Menu, picking the Unsafe Choice, Try Again, then the Safe Choice in each Level, as the boy and as the girl.
+- **Result:** The user reported that all three Levels played well, with no changes requested, so no fixes were made.
+- **Text:** The researcher approved the Easy 1 to 3 wording through the user on 2026-12-05, before the Scenario files were committed.
+- **Checks before the play-through:**
+  - The build, all 432 EditMode tests and all 195 PlayMode tests passed.
+  - All 640 earlier screenshots matched byte for byte. The 20 new Easy 2 screenshots were checked at 1920 x 1080 and 2400 x 1080.
+  - The yard leaf band moved to the open sky right of the Caption (x 368 to 440, y 66 to 78), so the leaves show at both sizes.
+  - Evidence: `D:/GameDEV/typhoon-episode-scratch/03-easy-1-3-home/` and `04-easy-2-yard/`.
+
 ## Open questions
 
 - The wording of every Caption, Hint, Feedback, Choice label and Reaction is drafted in the first slice of each Difficulty and checked by the researcher (T12).
