@@ -282,8 +282,25 @@ namespace DisasterSafety.Tests
         public void TyphoonLevels_LoadFromTheTyphoonFolder()
         {
             var levels = Files().Select(Load).Select(s => s.level).ToList();
-            Assert.That(levels, Does.Contain("Typhoon/Normal/1"));
-            Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon/Normal/1.json")), Is.True);
+            Assert.That(levels, Is.SupersetOf(new[] { "Typhoon/Easy/1", "Typhoon/Easy/3", "Typhoon/Normal/1" }));
+            foreach (var level in new[] { "Easy/1", "Easy/3", "Normal/1" })
+                Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")), Is.True, level);
+        }
+
+        // Earthquake Normal 2, Normal 3 and Hard 1 and Fire Easy 1 and Normal 5 keep their keys. Typhoon Easy 1
+        // and Easy 3 add their own four: one key names one Act-out, so Fire's tell_mom is not reused.
+        [Test]
+        public void Home_KeepsItsSpotsAndAddsTyphoonEasy1And3()
+        {
+            Assert.That(ScenarioSettings.ActionSpots("home"), Is.EqualTo(new[]
+            {
+                "hidden", "go_bag", "toys",
+                "glass", "sofa", "table",
+                "own_way", "meeting_place", "meet_home", "phone_numbers", "tell_mom", "light_it",
+                "water", "tell_dad", "pull_plugs",
+                "tell_news", "cartoons", "flashlight_bag", "play_flashlight",
+            }));
+            Assert.That(ScenarioSettings.CanShake("home"), Is.True, "Earthquake still shakes the home");
         }
 
         // Earthquake Easy 1 uses door and desk, Fire Normal 1 adds line_up and bag, and Typhoon Normal 1 adds
@@ -299,6 +316,9 @@ namespace DisasterSafety.Tests
         }
 
         // The Typhoon Level list the researcher approved on 2026-11-27 (design N1), with the wording approved on 2026-12-02.
+        // Easy 1 and Easy 3: design E1 and E3, with the wording approved on 2026-12-05.
+        [TestCase("Easy/1", "home", "before", "cartoons tell_news", "tell_news")]
+        [TestCase("Easy/3", "home", "before", "play_flashlight flashlight_bag", "flashlight_bag")]
         [TestCase("Normal/1", "classroom", "during", "walk_home stay_teacher wait_gate", "stay_teacher")]
         public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
@@ -310,6 +330,14 @@ namespace DisasterSafety.Tests
             Assert.That(s.choices.Select(choice => choice.action), Is.SubsetOf(ScenarioSettings.ActionSpots(s.setting)));
         }
 
+        [TestCase("Easy/1", "cartoons", "Change to cartoons", "icon_typhoon_cartoons", "cartoons",
+            "Your family needs the typhoon news to get ready. Tell Mom first.", "TY-22 TY-31")]
+        [TestCase("Easy/1", "tell_news", "Tell Mom the news", "icon_typhoon_tell_news", "tell_news",
+            "Now Mom knows. Your family can listen for updates and get ready.", "TY-22 TY-31 TY-35")]
+        [TestCase("Easy/3", "play_flashlight", "Play with the flashlight", "icon_typhoon_play_flashlight", "play_flashlight",
+            "The flashlight is for when the power goes out. Put it in the Go Bag.", "TY-23 TY-27")]
+        [TestCase("Easy/3", "flashlight_bag", "Put the flashlight in the Go Bag", "icon_typhoon_flashlight_bag", "flashlight_bag",
+            "The Go Bag is ready. The flashlight helps when the power goes out.", "TY-23 TY-24 TY-27")]
         [TestCase("Normal/1", "walk_home", "Walk home alone", "icon_typhoon_walk_home", "walk_home",
             "Do not walk home alone in a storm. Wait at school with your teacher.", "TY-13 TY-36")]
         [TestCase("Normal/1", "stay_teacher", "Stay with the Teacher until Mom comes", "icon_typhoon_stay_teacher", "stay_teacher",
@@ -344,8 +372,36 @@ namespace DisasterSafety.Tests
             Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-13", "TY-36" }));
         }
 
-        // The warning bubble of Typhoon Normal 1: the Teacher says it with the voice blip (TY-12).
+        // A "before" Level starts still: no shake, no fade-in and no warning. The TV screen shows the signal.
+        [TestCase("Easy/1", "Listen to the news before a typhoon.", "TY-22 TY-35",
+            "The TV says Wind Signal No. 1. A typhoon is coming!", "TY-01 TY-22",
+            "Your family needs the news to get ready.", "TY-22 TY-31",
+            "Tell your family when the news warns of a typhoon. Keep listening for updates.", "TY-22 TY-35")]
+        [TestCase("Easy/3", "Get the Go Bag ready before the typhoon.", "TY-23 TY-24",
+            "Mom is packing the Go Bag. The flashlight is on the floor.", "",
+            "What will you need when the power goes out?", "TY-27",
+            "Keep a flashlight in the Go Bag. You need it when the power goes out.", "TY-03 TY-23 TY-27")]
+        public void TyphoonEasy_KeepsItsApprovedCaptionHintAndLesson(string level, string goal, string goalSources,
+            string intro, string introSources, string hint, string hintSources, string lesson, string lessonSources)
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json"));
+            Assert.That(s.phase, Is.EqualTo("before"));
+            Assert.That(s.StartsTyphoonEffect, Is.False, "a \"before\" Level starts still");
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.goal.text, Is.EqualTo(goal));
+            Assert.That(s.goal.sources, Is.EqualTo(goalSources.Split(' ')));
+            Assert.That(s.intro.text, Is.EqualTo(intro));
+            Assert.That(s.intro.sources ?? new string[0], Is.EqualTo(introSources.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries)));
+            Assert.That(s.hint.text, Is.EqualTo(hint));
+            Assert.That(s.hint.sources, Is.EqualTo(hintSources.Split(' ')));
+            Assert.That(s.lesson.text, Is.EqualTo(lesson));
+            Assert.That(s.lesson.sources, Is.EqualTo(lessonSources.Split(' ')));
+        }
+
+        // The warning bubble of Typhoon Normal 1: the Teacher says it with the voice blip (TY-12). Act-out lines
+        // follow the Reaction rule: no judging words and no Stars.
         [TestCase("WarningClassesSuspended", "Signal No. 2. Classes are suspended.")]
+        [TestCase("ActOutTellMomTyphoon", "Mom, a typhoon!")]
         public void TyphoonWarnings_MatchTheApprovedWording(string name, string line)
         {
             var value = Strings()?.GetField(name)?.GetRawConstantValue() as string;

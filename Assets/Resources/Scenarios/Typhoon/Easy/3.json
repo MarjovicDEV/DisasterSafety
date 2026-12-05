@@ -1,0 +1,32 @@
+{
+    "level": "Typhoon/Easy/3",
+    "phase": "before",
+    "setting": "home",
+    "goal": { "text": "Get the Go Bag ready before the typhoon.", "sources": ["TY-23", "TY-24"] },
+    "intro": { "text": "Mom is packing the Go Bag. The flashlight is on the floor." },
+    "hint": { "text": "What will you need when the power goes out?", "sources": ["TY-27"] },
+    "lesson": {
+        "text": "Keep a flashlight in the Go Bag. You need it when the power goes out.",
+        "sources": ["TY-03", "TY-23", "TY-27"]
+    },
+    "choices": [
+        {
+            "id": "play_flashlight",
+            "label": "Play with the flashlight",
+            "icon": "icon_typhoon_play_flashlight",
+            "action": "play_flashlight",
+            "safe": false,
+            "feedback": "The flashlight is for when the power goes out. Put it in the Go Bag.",
+            "sources": ["TY-23", "TY-27"]
+        },
+        {
+            "id": "flashlight_bag",
+            "label": "Put the flashlight in the Go Bag",
+            "icon": "icon_typhoon_flashlight_bag",
+            "action": "flashlight_bag",
+            "safe": true,
+            "feedback": "The Go Bag is ready. The flashlight helps when the power goes out.",
+            "sources": ["TY-23", "TY-24", "TY-27"]
+        }
+    ]
+}

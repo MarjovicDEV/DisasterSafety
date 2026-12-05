@@ -206,6 +206,8 @@ namespace DisasterSafety.Game
         public const string ShoutFire = "Fire!"; // FI-12
         /// <summary>The Teacher's warning that starts Typhoon Normal 1 (design T4).</summary>
         public const string WarningClassesSuspended = "Signal No. 2. Classes are suspended."; // TY-12
+        /// <summary>The Student tells Mom the TV news in Typhoon Easy 1 (no judging words, no Stars).</summary>
+        public const string ActOutTellMomTyphoon = "Mom, a typhoon!";
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Student feels the closed door with the back of the hand (Fire Hard 2).</summary>

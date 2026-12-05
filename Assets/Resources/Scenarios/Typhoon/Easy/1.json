@@ -1,0 +1,32 @@
+{
+    "level": "Typhoon/Easy/1",
+    "phase": "before",
+    "setting": "home",
+    "goal": { "text": "Listen to the news before a typhoon.", "sources": ["TY-22", "TY-35"] },
+    "intro": { "text": "The TV says Wind Signal No. 1. A typhoon is coming!", "sources": ["TY-01", "TY-22"] },
+    "hint": { "text": "Your family needs the news to get ready.", "sources": ["TY-22", "TY-31"] },
+    "lesson": {
+        "text": "Tell your family when the news warns of a typhoon. Keep listening for updates.",
+        "sources": ["TY-22", "TY-35"]
+    },
+    "choices": [
+        {
+            "id": "cartoons",
+            "label": "Change to cartoons",
+            "icon": "icon_typhoon_cartoons",
+            "action": "cartoons",
+            "safe": false,
+            "feedback": "Your family needs the typhoon news to get ready. Tell Mom first.",
+            "sources": ["TY-22", "TY-31"]
+        },
+        {
+            "id": "tell_news",
+            "label": "Tell Mom the news",
+            "icon": "icon_typhoon_tell_news",
+            "action": "tell_news",
+            "safe": true,
+            "feedback": "Now Mom knows. Your family can listen for updates and get ready.",
+            "sources": ["TY-22", "TY-31", "TY-35"]
+        }
+    ]
+}
