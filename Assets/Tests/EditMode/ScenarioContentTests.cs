@@ -159,13 +159,17 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("kitchen"), Is.False);
         }
 
+        // Fire Hard 4 keeps its four keys, and Typhoon Easy 2 adds its own two: one key names one Act-out.
         [Test]
-        public void Yard_IsAKnownSettingWithFourSpotsAndNeverShakes()
+        public void Yard_IsAKnownSettingWithFireHard4AndTyphoonEasy2SpotsAndNeverShakes()
         {
             Assert.That(ScenarioSettings.IsKnown("yard"), Is.True);
             Assert.That(ScenarioSettings.ActionArtKey("yard"), Is.EqualTo("yard_v2"));
-            Assert.That(ScenarioSettings.ActionSpots("yard"),
-                Is.EquivalentTo(new[] { "run_help", "stop_drop_roll", "beat_hands", "wave_arms" }));
+            Assert.That(ScenarioSettings.ActionSpots("yard"), Is.EqualTo(new[]
+            {
+                "run_help", "stop_drop_roll", "beat_hands", "wave_arms",
+                "bring_inside", "play_ball",
+            }));
             Assert.That(ScenarioSettings.CanShake("yard"), Is.False);
         }
 
@@ -282,8 +286,8 @@ namespace DisasterSafety.Tests
         public void TyphoonLevels_LoadFromTheTyphoonFolder()
         {
             var levels = Files().Select(Load).Select(s => s.level).ToList();
-            Assert.That(levels, Is.SupersetOf(new[] { "Typhoon/Easy/1", "Typhoon/Easy/3", "Typhoon/Normal/1" }));
-            foreach (var level in new[] { "Easy/1", "Easy/3", "Normal/1" })
+            Assert.That(levels, Is.SupersetOf(new[] { "Typhoon/Easy/1", "Typhoon/Easy/2", "Typhoon/Easy/3", "Typhoon/Normal/1" }));
+            foreach (var level in new[] { "Easy/1", "Easy/2", "Easy/3", "Normal/1" })
                 Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")), Is.True, level);
         }
 
@@ -316,8 +320,9 @@ namespace DisasterSafety.Tests
         }
 
         // The Typhoon Level list the researcher approved on 2026-11-27 (design N1), with the wording approved on 2026-12-02.
-        // Easy 1 and Easy 3: design E1 and E3, with the wording approved on 2026-12-05.
+        // Easy 1 to Easy 3: design E1 to E3, with the wording approved on 2026-12-05.
         [TestCase("Easy/1", "home", "before", "cartoons tell_news", "tell_news")]
+        [TestCase("Easy/2", "yard", "before", "bring_inside play_ball", "bring_inside")]
         [TestCase("Easy/3", "home", "before", "play_flashlight flashlight_bag", "flashlight_bag")]
         [TestCase("Normal/1", "classroom", "during", "walk_home stay_teacher wait_gate", "stay_teacher")]
         public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
@@ -334,6 +339,10 @@ namespace DisasterSafety.Tests
             "Your family needs the typhoon news to get ready. Tell Mom first.", "TY-22 TY-31")]
         [TestCase("Easy/1", "tell_news", "Tell Mom the news", "icon_typhoon_tell_news", "tell_news",
             "Now Mom knows. Your family can listen for updates and get ready.", "TY-22 TY-31 TY-35")]
+        [TestCase("Easy/2", "bring_inside", "Help bring light things inside", "icon_typhoon_bring_inside", "bring_inside",
+            "The light things are safe inside. Dad ties down the big things.", "TY-28 TY-29")]
+        [TestCase("Easy/2", "play_ball", "Keep playing with the ball", "icon_typhoon_play_ball", "play_ball",
+            "Strong wind can throw a ball or a pail. Help bring them inside.", "TY-03 TY-28")]
         [TestCase("Easy/3", "play_flashlight", "Play with the flashlight", "icon_typhoon_play_flashlight", "play_flashlight",
             "The flashlight is for when the power goes out. Put it in the Go Bag.", "TY-23 TY-27")]
         [TestCase("Easy/3", "flashlight_bag", "Put the flashlight in the Go Bag", "icon_typhoon_flashlight_bag", "flashlight_bag",
@@ -377,6 +386,10 @@ namespace DisasterSafety.Tests
             "The TV says Wind Signal No. 1. A typhoon is coming!", "TY-01 TY-22",
             "Your family needs the news to get ready.", "TY-22 TY-31",
             "Tell your family when the news warns of a typhoon. Keep listening for updates.", "TY-22 TY-35")]
+        [TestCase("Easy/2", "Help get the yard ready before the typhoon.", "TY-28",
+            "Dad ties things down. A pail, a ball and a chair are out.", "",
+            "Strong wind can throw light things left outside.", "TY-03 TY-28",
+            "Bring light things inside before a typhoon. Strong wind can throw them.", "TY-03 TY-28")]
         [TestCase("Easy/3", "Get the Go Bag ready before the typhoon.", "TY-23 TY-24",
             "Mom is packing the Go Bag. The flashlight is on the floor.", "",
             "What will you need when the power goes out?", "TY-27",
