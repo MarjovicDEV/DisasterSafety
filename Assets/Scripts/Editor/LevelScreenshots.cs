@@ -104,6 +104,15 @@ namespace DisasterSafety.EditorTools
 
             // Typhoon comes after Fire, so its cast never shows in an Earthquake or Fire shot.
             CaptureTyphoonNormalOne(c, scenarios, Shot);
+
+            // Typhoon Easy 1 and Easy 3 in the home (typhoon-e1-*, typhoon-e3-*): the still start with Dark Sky
+            // and the TV, the Action Bar, each Safe ending and Unsafe stop, for the boy and the girl.
+            var easyOne = new LevelId(Episode.Typhoon, Difficulty.Easy, 1);
+            CaptureSharedSettingLevel(c, scenarios, Shot, easyOne, "typhoon-e1", "cartoons", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, easyOne, "typhoon-e1-girl", "cartoons", StudentKind.Girl);
+            var easyThree = new LevelId(Episode.Typhoon, Difficulty.Easy, 3);
+            CaptureSharedSettingLevel(c, scenarios, Shot, easyThree, "typhoon-e3", "play_flashlight", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, easyThree, "typhoon-e3-girl", "play_flashlight", StudentKind.Girl);
         }
 
         // Fire Hard 7's Level Completed when it finishes Fire (fire-h7-completed-next-episode): Typhoon opens, and
@@ -528,6 +537,14 @@ namespace DisasterSafety.EditorTools
                         case ActOutStepKind.PropPickUp:
                             step.target.GetComponent<LevelProp>().PickUp(step.PropHolder(student));
                             if (IsCandle(step.target)) shot(prefix + "-candle-pickup", Array.Empty<ScreenPanel>());
+                            // Typhoon Easy 3: crouching where the flashlight lay, as it is picked up.
+                            if (act.key == "flashlight_bag")
+                            {
+                                student.PlaceAt(x, y);
+                                student.Face(facingLeft);
+                                student.ShowFrame(StudentPose.Crouch, 0);
+                                shot(prefix + "-pickup", Array.Empty<ScreenPanel>());
+                            }
                             break;
                         case ActOutStepKind.PropPlace:
                             step.target.GetComponent<LevelProp>().Place(step.place);
@@ -627,6 +644,7 @@ namespace DisasterSafety.EditorTools
                     }
                     if (step.kind == ActOutStepKind.Say &&
                         (step.line == UIStrings.ActOutSparks || step.line == UIStrings.ActOutCall911
+                         || step.line == UIStrings.ActOutTellMomTyphoon
                          || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
                     {
                         student.PlaceAt(x, y);
