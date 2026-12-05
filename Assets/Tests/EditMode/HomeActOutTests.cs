@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 namespace DisasterSafety.Tests
 {
     /// <summary>
-    /// Typhoon Easy 1 and Easy 3 add their Act-outs to the living room (home). These tests open the built Level
+    /// Typhoon Easy 1, Easy 3 and Normal 5 add their Act-outs to the living room (home). These tests open the built Level
     /// scene and check that the Earthquake and Fire home Act-outs stay as they were: the same keys in the same
     /// order, the same step kinds, and the same step details (a hash of every field of every step).
     /// </summary>
@@ -47,7 +47,11 @@ namespace DisasterSafety.Tests
             var keys = home.actOuts.Select(a => a.key).ToArray();
             Assert.That(keys.Take(EarthquakeAndFireKeys.Length), Is.EqualTo(EarthquakeAndFireKeys));
             Assert.That(keys.Skip(EarthquakeAndFireKeys.Length),
-                Is.EqualTo(new[] { "tell_news", "cartoons", "flashlight_bag", "play_flashlight" }));
+                Is.EqualTo(new[]
+                {
+                    "tell_news", "cartoons", "flashlight_bag", "play_flashlight",
+                    "tell_tanod", "keep_playing", "see_tanod",
+                }));
         }
 
         // Expected values were read from the Level scene built at commit a59e44b, before Typhoon Easy 1 and 3.
