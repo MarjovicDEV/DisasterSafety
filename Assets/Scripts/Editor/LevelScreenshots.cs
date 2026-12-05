@@ -119,6 +119,39 @@ namespace DisasterSafety.EditorTools
             var easyTwo = new LevelId(Episode.Typhoon, Difficulty.Easy, 2);
             CaptureSharedSettingLevel(c, scenarios, Shot, easyTwo, "typhoon-e2", "play_ball", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, easyTwo, "typhoon-e2-girl", "play_ball", StudentKind.Girl);
+
+            CaptureTyphoonNormalFive(c, scenarios, Shot);
+        }
+
+        // Typhoon Normal 5 in the home (typhoon-n5-*): the storm fading in with the Tanod behind the wall, the Tanod
+        // walking into the window, his megaphone warning, then the Action Bar, the call to Mom, the Go Bag pickup and
+        // carry, the Safe ending and both stops, for the boy and the girl.
+        static void CaptureTyphoonNormalFive(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Normal, 5);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var student = c.ActiveSetting.student;
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            var tanod = typhoon.warner;
+
+            tanod.PlaceAt(typhoon.warnerFromX, tanod.startY);
+            typhoon.layers.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("typhoon-n5-fade", Array.Empty<ScreenPanel>());
+            typhoon.layers.ShowAt(2f);
+            // Halfway in: his front half shows through the glass, behind the mullion and the curtain.
+            tanod.PlaceAt((typhoon.warnerFromX + tanod.startX) * 0.5f, tanod.startY);
+            tanod.Face(false);
+            tanod.Play(GrownUpPose.Walk);
+            shot("typhoon-n5-tanod-walks", Array.Empty<ScreenPanel>());
+            tanod.PlaceAtStart();
+            student.ShowFrame(StudentPose.Surprised, 0);
+            tanod.bubble.Say(typhoon.warning);
+            shot("typhoon-n5-warning", Array.Empty<ScreenPanel>());
+            tanod.bubble.Hide();
+            student.ShowFrame(StudentPose.Idle, 0);
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n5", "keep_playing", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n5-girl", "keep_playing", StudentKind.Girl);
         }
 
         // Fire Hard 7's Level Completed when it finishes Fire (fire-h7-completed-next-episode): Typhoon opens, and
@@ -507,6 +540,18 @@ namespace DisasterSafety.EditorTools
                         student.ShowFrame(step.pose, 0);
                         shot(prefix + "-raise-arms", Array.Empty<ScreenPanel>());
                     }
+                    // Typhoon Normal 5: halfway to the door with the Go Bag, while Mom walks to meet the Student there.
+                    if (act.key == "tell_tanod" && step.kind == ActOutStepKind.CarryTo)
+                    {
+                        student.PlaceAt((x + step.x) * 0.5f, y);
+                        student.Face(true);
+                        student.ShowFrame(StudentPose.Carry, 1);
+                        var meets = step.grownUp;
+                        meets.PlaceAt((meets.X + step.grownUpDestination.x) * 0.5f, step.grownUpDestination.y);
+                        meets.Face(true);
+                        meets.Play(GrownUpPose.Walk);
+                        shot(prefix + "-carry", Array.Empty<ScreenPanel>());
+                    }
                     if (step.Moves)
                     {
                         var carrying = step.kind == ActOutStepKind.Carry || step.kind == ActOutStepKind.CarryTo;
@@ -543,8 +588,9 @@ namespace DisasterSafety.EditorTools
                         case ActOutStepKind.PropPickUp:
                             step.target.GetComponent<LevelProp>().PickUp(step.PropHolder(student));
                             if (IsCandle(step.target)) shot(prefix + "-candle-pickup", Array.Empty<ScreenPanel>());
-                            // Typhoon Easy 3 and Easy 2: crouching where the flashlight or the pail lay, as it is picked up.
-                            if (act.key == "flashlight_bag" || act.key == "bring_inside")
+                            // Typhoon Easy 3, Easy 2 and Normal 5: crouching where the flashlight, the pail or the Go
+                            // Bag lay, as it is picked up.
+                            if (act.key == "flashlight_bag" || act.key == "bring_inside" || act.key == "tell_tanod")
                             {
                                 student.PlaceAt(x, y);
                                 student.Face(facingLeft);
@@ -659,7 +705,7 @@ namespace DisasterSafety.EditorTools
                     }
                     if (step.kind == ActOutStepKind.Say &&
                         (step.line == UIStrings.ActOutSparks || step.line == UIStrings.ActOutCall911
-                         || step.line == UIStrings.ActOutTellMomTyphoon
+                         || step.line == UIStrings.ActOutTellMomTyphoon || step.line == UIStrings.ActOutTellMomTanod
                          || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
                     {
                         student.PlaceAt(x, y);
@@ -781,6 +827,8 @@ namespace DisasterSafety.EditorTools
                 Outcome("-door-stop", setting.ActOutFor("hide_cr"), false);
             if (s.SafeChoice.action == "stay_teacher")
                 Outcome("-gate-stop", setting.ActOutFor("wait_gate"), false);
+            if (s.SafeChoice.action == "tell_tanod")
+                Outcome("-window-stop", setting.ActOutFor("see_tanod"), false);
             if (s.SafeChoice.action == "feel_door")
             {
                 Outcome("-closet-stop", setting.ActOutFor("hide_closet"), false);
