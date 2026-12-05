@@ -83,12 +83,15 @@ namespace DisasterSafety.Core
         // Fire Easy 3 uses call_mom and move_pot. Fire Normal 4 uses shout_out, water and carry_pan.
         static readonly string[] KitchenSpots = { "call_mom", "move_pot", "shout_out", "water", "carry_pan" };
         static readonly string[] YardSpots = { "run_help", "stop_drop_roll", "beat_hands", "wave_arms" };
+        // Typhoon Easy 1 adds tell_news and cartoons, and Easy 3 adds flashlight_bag and play_flashlight. Fire
+        // Easy 1's tell_mom is a different Act-out (around the lighter), so it is not reused.
         static readonly string[] HomeSpots =
         {
             "hidden", "go_bag", "toys",
             "glass", "sofa", "table",
             "own_way", "meeting_place", "meet_home", "phone_numbers", "tell_mom", "light_it",
             "water", "tell_dad", "pull_plugs",
+            "tell_news", "cartoons", "flashlight_bag", "play_flashlight",
         };
 
         static readonly string[] SchoolyardSpots =
