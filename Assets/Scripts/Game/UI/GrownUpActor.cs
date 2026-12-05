@@ -11,7 +11,9 @@ namespace DisasterSafety.Game.UI
         Mom,
         Dad,
         /// <summary>A Firefighter in full gear, the mask at the neck so the face shows (Fire Hard 3 and 7).</summary>
-        Firefighter
+        Firefighter,
+        /// <summary>The Barangay Tanod: cap, yellow vest and a megaphone, his face friendly and in view (Typhoon).</summary>
+        Tanod
     }
 
     public enum GrownUpPose
@@ -44,7 +46,9 @@ namespace DisasterSafety.Game.UI
         /// <summary>Using a fire extinguisher away from the Student (Dad, Fire Normal 5).</summary>
         UseExtinguisher,
         /// <summary>Walking sideways with a light thing held in both arms (Dad and the plastic chair, Typhoon Easy 2).</summary>
-        Carry
+        Carry,
+        /// <summary>Calling a warning through the megaphone, facing the front (the Barangay Tanod, Typhoon Normal 5).</summary>
+        Megaphone
     }
 
     /// <summary>The pose frames of one Grown-up. A pose with no frames (Dad has no idle) shows a standing frame of the walk.</summary>
@@ -67,6 +71,7 @@ namespace DisasterSafety.Game.UI
         public Sprite[] phone;
         public Sprite[] useExtinguisher;
         public Sprite[] carry;
+        public Sprite[] megaphone;
 
         Sprite[] standing;
 
@@ -90,6 +95,7 @@ namespace DisasterSafety.Game.UI
                 case GrownUpPose.UseExtinguisher: frames = useExtinguisher; break;
                 case GrownUpPose.Count: frames = count; break;
                 case GrownUpPose.Carry: frames = carry; break;
+                case GrownUpPose.Megaphone: frames = megaphone; break;
                 default: frames = idle; break;
             }
             if (frames != null && frames.Length > 0) return frames;
@@ -99,14 +105,14 @@ namespace DisasterSafety.Game.UI
     }
 
     /// <summary>
-    /// A Teacher, Mom, Dad or Firefighter in a Level scene: plays a pose, faces left or right, walks to a point and
+    /// A Teacher, Mom, Dad, Firefighter or Barangay Tanod in a Level scene: plays a pose, faces left or right, walks to a point and
     /// goes back to its start place and pose on Try Again (see PoseActor). Grown-ups only act as an
     /// Act-out's steps say; they never judge a Choice. Everything follows Time.timeScale.
     /// </summary>
     public sealed class GrownUpActor : PoseActor
     {
         // Frame durations in seconds, in GrownUpPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.16f, 0.35f, 0.18f, 0.14f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.16f, 0.35f, 0.18f, 0.14f, 0.35f };
 
         public GrownUpKind kind;
         public GrownUpFrames frames;
@@ -139,7 +145,8 @@ namespace DisasterSafety.Game.UI
 
         protected override Sprite[] CurrentFrames => frames?.For(pose);
         protected override float CurrentFrameSeconds => FrameSeconds[(int)pose];
-        protected override float BlipPitch => kind == GrownUpKind.Dad ? 0.8f : kind == GrownUpKind.Mom ? 1.15f : 1.05f;
+        protected override float BlipPitch => kind == GrownUpKind.Dad ? 0.8f : kind == GrownUpKind.Mom ? 1.15f
+            : kind == GrownUpKind.Tanod ? 0.9f : 1.05f;
 
         /// <summary>Plays a pose from its first frame.</summary>
         public void Play(GrownUpPose value)
