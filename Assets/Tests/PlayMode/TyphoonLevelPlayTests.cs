@@ -420,6 +420,261 @@ namespace DisasterSafety.Tests
             Assert.That(c.Attempt.LastChoiceSafe, Is.True);
         }
 
+        static readonly LevelId EasyTwo = new LevelId(Episode.Typhoon, Difficulty.Easy, 2);
+        static readonly LevelId FireYard = new LevelId(Episode.Fire, Difficulty.Hard, 4);
+
+        static GrownUpActor LevelDad(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveGrownUps, who => who != null && who.kind == GrownUpKind.Dad);
+
+        // The frame of an actor in art pixels, with y growing down from the top of the art, as the leaf band is given.
+        static Rect ArtFrame(PoseActor who, float width, float height) =>
+            new Rect(who.X - width / 2f, 230f - who.Y - height, width, height);
+
+        static Rect StudentFrame(LevelController c) => ArtFrame(c.Student, 32f, 50f);
+
+        static Rect GrownUpFrame(GrownUpActor who) => ArtFrame(who, 36f, 62f);
+
+        // A prop's place in art pixels (top-left origin): props sit bottom-left in a 1920 x 1080 cast, 4 units a pixel.
+        static Rect PropArtFrame(LevelProp prop)
+        {
+            var r = (RectTransform)prop.transform;
+            var size = r.sizeDelta / 4f;
+            return new Rect(r.anchoredPosition.x / 4f, (1080f - r.anchoredPosition.y) / 4f - size.y, size.x, size.y);
+        }
+
+        static float Gap(Rect a, Rect b)
+        {
+            var dx = Mathf.Max(0f, Mathf.Max(a.xMin - b.xMax, b.xMin - a.xMax));
+            var dy = Mathf.Max(0f, Mathf.Max(a.yMin - b.yMax, b.yMin - a.yMax));
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        [Test]
+        public void TyphoonEasy2_IsPlayable_AndStartsStill()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(EasyTwo), Is.True);
+            Assert.That(library.TryGet(EasyTwo, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("yard"));
+            Assert.That(scenario.StartsTyphoonEffect, Is.False, "Easy 2 is a \"before\" Level");
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design E2 and T3: the yard shows Dark Sky and light Wind from the first frame. The trees and the clothes
+        // sway, small leaves blow across the top band, and the wind loop plays quietly. Dad kneels by the drum.
+        [UnityTest]
+        public IEnumerator TyphoonEasy2_StartsStill_WithDarkSkyAndLightWind_ThenTheActionBarAfterOneSecond()
+        {
+            yield return StartLevel(EasyTwo);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("yard_v2"));
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null, "no Fire in Easy 2");
+            Assert.That(c.Student.X, Is.EqualTo(180f));
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Easy 2 shows the Typhoon layers");
+            Assert.That(typhoon.Wind, Is.True, "light Wind");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.None));
+            var layers = typhoon.layers;
+            Assert.That(layers.opacity.alpha, Is.EqualTo(1f), "the layers show from the first frame, with no fade-in");
+            Assert.That(layers.darkSky.gameObject.activeInHierarchy, Is.True, "Dark Sky over the yard");
+            Assert.That(layers.sway.Length, Is.EqualTo(2), "the trees and the clothes on the line");
+            foreach (var sway in layers.sway)
+                Assert.That(sway.image.gameObject.activeInHierarchy, Is.True, sway.image.name);
+            Assert.That(layers.leaves.Length, Is.GreaterThan(0));
+            foreach (var key in new[] { "typhoon_yard_pail", "typhoon_yard_ball", "typhoon_yard_chair", "typhoon_yard_rope" })
+                Assert.That(PropVisible(c, key), Is.True, key);
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<LevelProp>(), p => p.key == "yard_siga"),
+                Is.False, "the Fire Hard 4 siga is hidden");
+            Assert.That(c.Student.sleeveFlame == null || !c.Student.sleeveFlame.gameObject.activeInHierarchy, Is.True,
+                "the Fire Hard 4 sleeve flame never shows on the Student in Easy 2");
+            var dad = LevelDad(c);
+            Assert.That(dad, Is.Not.Null, "Dad is in the Easy 2 cast");
+            Assert.That(dad.Pose, Is.EqualTo(GrownUpPose.Kneel), "Dad ties things down");
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_kneel_"));
+
+            var swayStart = Array.ConvertAll(layers.sway, sway => sway.image.sprite);
+            var swayPlaces = Array.ConvertAll(layers.sway, sway => ((RectTransform)sway.image.transform).anchoredPosition);
+            var swayed = new bool[layers.sway.Length];
+            var surprised = false;
+            while (!c.actionBar.IsVisible && Time.unscaledTime - started < 6f)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                for (var i = 0; i < swayed.Length; i++) swayed[i] |= layers.sway[i].image.sprite != swayStart[i];
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning before the Action Bar");
+                yield return null;
+            }
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f), "the Action Bar waits 1 second");
+            Assert.That(surprised, Is.False, "a \"before\" Level starts still");
+            Assert.That(swayed, Is.All.True, "the trees and the clothes sway");
+            for (var i = 0; i < swayed.Length; i++)
+                Assert.That(((RectTransform)layers.sway[i].image.transform).anchoredPosition, Is.EqualTo(swayPlaces[i]),
+                    "a swaying thing stays in its place");
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True);
+            Assert.That(AudioManager.WindLoopPlaying, Is.True, "the wind loop plays");
+            Assert.That(AudioManager.WeatherQuiet, Is.True, "quietly, in a \"before\" Level");
+            Assert.That(AudioManager.RainLoopPlaying, Is.False, "no Rain");
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(2), "an Easy Level shows two Choices");
+        }
+
+        // Design T3: small leaves blow across the top band only, never within 40 art pixels of a person. The check
+        // runs through the whole Safe Act-out, while the Student and Dad walk across the yard.
+        [UnityTest]
+        public IEnumerator TyphoonEasy2_LeavesStayInTheTopBand_AtLeast40PixelsFromTheStudentAndDad()
+        {
+            yield return StartLevel(EasyTwo);
+            var c = Level();
+            var layers = c.ActiveSetting.ActiveTyphoon.layers;
+            var dad = LevelDad(c);
+            // The open sky right of the Caption, clear of it and the Pause button at both sizes (moved on 2026-12-05).
+            var band = new Rect(368f, 66f, 72f, 12f);
+            var leafPlaces = new System.Collections.Generic.HashSet<Vector2>();
+
+            void Check()
+            {
+                foreach (var leaf in layers.LeafArtRects())
+                {
+                    leafPlaces.Add(leaf.position);
+                    Assert.That(leaf.xMin >= band.xMin && leaf.xMax <= band.xMax && leaf.yMin >= band.yMin
+                                && leaf.yMax <= band.yMax, Is.True, "leaf " + leaf + " stays in the band " + band);
+                    Assert.That(Gap(leaf, StudentFrame(c)), Is.GreaterThanOrEqualTo(40f), "leaf near the Student");
+                    Assert.That(Gap(leaf, GrownUpFrame(dad)), Is.GreaterThanOrEqualTo(40f), "leaf near Dad");
+                }
+            }
+
+            for (var t = 0f; !c.actionBar.IsVisible && t < 6f; t += Time.unscaledDeltaTime)
+            {
+                Check();
+                yield return null;
+            }
+            Tap(c, "bring_inside");
+            for (var t = 0f; !c.feedbackPanel.IsVisible && t < 20f; t += Time.unscaledDeltaTime)
+            {
+                Check();
+                yield return null;
+            }
+            Assert.That(c.feedbackPanel.IsVisible, Is.True);
+            Assert.That(leafPlaces.Count, Is.GreaterThan(10), "the leaves blow across the band");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy2_SafeChoice_CarriesThePailIn_AndDadCarriesTheChair_Boy() => PlayEasyTwoSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy2_SafeChoice_CarriesThePailIn_AndDadCarriesTheChair_Girl() => PlayEasyTwoSafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyTwoSafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var dad = LevelDad(c);
+            var pail = Prop(c, "typhoon_yard_pail");
+            var chair = Prop(c, "typhoon_yard_chair");
+            var pailParent = pail.transform.parent;
+
+            Tap(c, "bring_inside");
+            yield return WaitFor(() => pail.transform.IsChildOf(c.Student.transform), "the Student picks up the pail", 10f);
+            var carryPrefix = kind == StudentKind.Boy ? "boy_carry_" : "girl_carry_";
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(carryPrefix), "the Student carries the pail", 10f);
+            Assert.That(c.Student.FacingLeft, Is.True, "the house is to the left");
+            yield return WaitFor(() => pail.transform.parent == pailParent, "the Student sets the pail down", 15f);
+            Assert.That(c.Student.X, Is.EqualTo(42f));
+            Assert.That(PropVisible(c, "typhoon_yard_pail"), Is.True, "the pail is down by the house");
+            Assert.That(PropArtFrame(pail).Overlaps(StudentFrame(c)), Is.False, "the pail stays in view beside the Student");
+
+            yield return WaitFor(() => dad.Pose == GrownUpPose.Carry, "Dad lifts the chair", 15f);
+            Assert.That(PropVisible(c, "typhoon_yard_chair"), Is.False, "the chair is in Dad's arms");
+            var carried = false;
+            while (dad.Pose == GrownUpPose.Carry)
+            {
+                carried = true;
+                Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_carry_"));
+                Assert.That(dad.FacingLeft, Is.True, "Dad carries the chair toward the house");
+                Assert.That(GrownUpFrame(dad).Overlaps(StudentFrame(c)), Is.False, "the chair is held clear of the Student");
+                yield return null;
+            }
+            Assert.That(carried, Is.True);
+            Assert.That(dad.X, Is.EqualTo(112f), "Dad stops by the house");
+            Assert.That(PropVisible(c, "typhoon_yard_chair"), Is.True, "Dad sets the chair down");
+            Assert.That(chair.AtStart, Is.False);
+            Assert.That(PropArtFrame(chair).Overlaps(StudentFrame(c)), Is.False, "the chair is set down clear of the Student");
+            Assert.That(PropArtFrame(pail).Overlaps(PropArtFrame(chair)), Is.False, "the pail and the chair stand apart");
+            yield return SafeEndingCompletes(c, 42f);
+        }
+
+        // Keep playing stops beside the ball on clear grass. Try Again returns the Student, the props and Dad.
+        [UnityTest]
+        public IEnumerator TyphoonEasy2_PlayWithTheBall_StopsBesideTheBall_AndTryAgainResetsTheYard_Boy() =>
+            PlayEasyTwoUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy2_PlayWithTheBall_StopsBesideTheBall_AndTryAgainResetsTheYard_Girl() =>
+            PlayEasyTwoUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyTwoUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var dad = LevelDad(c);
+
+            Tap(c, "play_ball");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionWait, "Hmm, wait...", 10f);
+            Assert.That(c.Student.X, Is.EqualTo(260f), "the Student stops beside the ball");
+            Assert.That(PropVisible(c, "typhoon_yard_ball"), Is.True, "the ball stays on the grass");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.False);
+
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Assert.That(c.Student.X, Is.EqualTo(180f));
+            foreach (var key in new[] { "typhoon_yard_pail", "typhoon_yard_ball", "typhoon_yard_chair", "typhoon_yard_rope" })
+            {
+                Assert.That(Prop(c, key).AtStart, Is.True, key);
+                Assert.That(PropVisible(c, key), Is.True, key);
+            }
+            Assert.That(dad.AtStart, Is.True);
+            Assert.That(dad.Pose, Is.EqualTo(GrownUpPose.Kneel));
+            Assert.That(AudioManager.WindLoopPlaying, Is.True, "the light Wind goes on");
+        }
+
+        // Try Again after the stop puts the yard back, so the Safe Choice still carries the pail and the chair in.
+        [UnityTest]
+        public IEnumerator TyphoonEasy2_TryAgainAfterTheStop_ThenTheSafeChoice_StillCompletes()
+        {
+            yield return StartLevel(EasyTwo);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "play_ball");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Tap(c, "bring_inside");
+            yield return SafeEndingCompletes(c, 42f);
+            Assert.That(LevelDad(c).X, Is.EqualTo(112f));
+        }
+
+        // Fire Hard 4 shares the yard: it shows none of the Typhoon cast, and Easy 2 none of the Fire cast.
+        [UnityTest]
+        public IEnumerator FireHard4_InTheYard_ShowsNoTyphoonCast()
+        {
+            yield return StartLevel(FireYard);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("yard_v2"));
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Not.Null);
+            Assert.That(c.Student.X, Is.EqualTo(181f));
+            Assert.That(c.Student.sleeveFlame.gameObject.activeInHierarchy, Is.True, "Fire Hard 4 keeps its sleeve flame");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<LevelProp>(), p => p.key.StartsWith("typhoon_")),
+                Is.False, "no Typhoon prop shows");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<GrownUpActor>(), who => who.kind == GrownUpKind.Dad),
+                Is.False, "Dad is not in Fire Hard 4");
+            Assert.That(AudioManager.WindLoopPlaying, Is.False);
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
