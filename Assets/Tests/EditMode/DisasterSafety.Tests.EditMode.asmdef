@@ -3,6 +3,7 @@
     "rootNamespace": "DisasterSafety.Tests",
     "references": [
         "DisasterSafety.Core",
+        "DisasterSafety.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
