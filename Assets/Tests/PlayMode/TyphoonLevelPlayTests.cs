@@ -675,6 +675,194 @@ namespace DisasterSafety.Tests
             Assert.That(AudioManager.WindLoopPlaying, Is.False);
         }
 
+        static readonly LevelId NormalFive = new LevelId(Episode.Typhoon, Difficulty.Normal, 5);
+
+        // Normal 5's places, in art pixels (ArtSource/README-rollout.md, Typhoon Batches 2, 3 and 6). The Tanod walks
+        // behind the window glass (x 304 to 364), from behind the wall on its left to the middle of the window.
+        const float WindowLeft = 304f, WindowRight = 364f, TanodAtWindow = 334f;
+
+        static GrownUpActor Tanod(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveGrownUps, who => who != null && who.kind == GrownUpKind.Tanod);
+
+        // The Tanod's 36 x 62 frame, centred on his feet. Behind the wall he is wholly outside the glass.
+        static bool BehindTheWall(GrownUpActor tanod) =>
+            tanod.X + 18f <= WindowLeft || tanod.X - 18f >= WindowRight;
+
+        [Test]
+        public void TyphoonNormal5_IsPlayable_AndStartsTheTyphoonEffect()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(NormalFive), Is.True);
+            Assert.That(library.TryGet(NormalFive, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("home"));
+            Assert.That(scenario.StartsTyphoonEffect, Is.True, "Normal 5 is a \"during\" Level");
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design N5 and T3: heavy Rain, Wind and Dark Sky fade in, then the Tanod walks into the window from behind
+        // the wall and calls through the megaphone in a speech bubble, then the Student is surprised.
+        [UnityTest]
+        public IEnumerator TyphoonNormal5_TheTanodWalksIntoTheWindow_AndCallsThroughTheMegaphone_AfterTheLayersFadeIn()
+        {
+            yield return StartLevel(NormalFive);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_v2"));
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Normal 5 starts the Typhoon effect");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(typhoon.Wind, Is.True);
+            Assert.That(typhoon.layers.window.gameObject.activeInHierarchy, Is.True, "the storm shows in the window");
+            Assert.That(typhoon.layers.opacity.alpha, Is.LessThan(1f), "the layers fade in");
+            Assert.That(c.Student.X, Is.EqualTo(177f));
+
+            var tanod = Tanod(c);
+            Assert.That(tanod, Is.Not.Null, "the Barangay Tanod is in the Normal 5 cast");
+            Assert.That(typhoon.warner, Is.SameAs(tanod), "the Tanod says the warning");
+            Assert.That(BehindTheWall(tanod), Is.True, "the Tanod starts behind the wall, out of the window");
+
+            var walked = false;
+            for (var t = 0f; t < 10f && !tanod.bubble.gameObject.activeSelf; t += Time.unscaledDeltaTime)
+            {
+                if (tanod.IsWalking)
+                {
+                    walked = true;
+                    Assert.That(typhoon.layers.opacity.alpha, Is.EqualTo(1f), "the Tanod walks in after the layers fade in");
+                    Assert.That(tanod.CurrentSprite.name, Does.StartWith("tanod_walk_"));
+                    Assert.That(tanod.FacingLeft, Is.False, "the Tanod walks right, past the window");
+                }
+                Assert.That(c.actionBar.IsVisible, Is.False);
+                yield return null;
+            }
+            Assert.That(walked, Is.True, "the Tanod walks past the window");
+            Assert.That(tanod.bubble.gameObject.activeSelf, Is.True, "the megaphone warning shows");
+            Assert.That(tanod.bubble.Line, Is.EqualTo(UIStrings.WarningTanodCreek));
+            Assert.That(tanod.X, Is.EqualTo(TanodAtWindow), "the Tanod calls from the middle of the window");
+            Assert.That(tanod.Pose, Is.EqualTo(GrownUpPose.Megaphone));
+            Assert.That(tanod.CurrentSprite.name, Does.StartWith("tanod_megaphone_"));
+            Assert.That(AudioManager.HeavyRainPlaying && AudioManager.WindLoopPlaying, Is.True, "heavy rain and wind play");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                yield return null;
+            }
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            yield return ActionBarShown(c);
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(3), "a Normal Level shows three Choices");
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False, "a typhoon never shakes the scene");
+            Assert.That(tanod.AtStart, Is.True, "the Tanod stays at the window with the megaphone");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal5_SafeChoice_TellsMom_AndBringsTheGoBagToTheDoor_Boy() => PlayNormalFiveSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal5_SafeChoice_TellsMom_AndBringsTheGoBagToTheDoor_Girl() => PlayNormalFiveSafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalFiveSafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalFive, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            var tanod = Tanod(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the Normal 5 cast");
+            var bag = Prop(c, "typhoon_go_bag");
+            var bagParent = bag.transform.parent;
+            Assert.That(PropVisible(c, "typhoon_go_bag"), Is.True);
+            Assert.That(PropVisible(c, "typhoon_toy"), Is.True);
+
+            Tap(c, "tell_tanod");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ActOutTellMomTanod, "Mom, the Tanod!", 10f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_call_"));
+            Assert.That(c.Student.FacingLeft, Is.True, "Mom is on the Student's left");
+            Assert.That(BehindTheWall(tanod), Is.True, "the Tanod has walked on past the window");
+            yield return WaitFor(() => bag.transform.IsChildOf(c.Student.transform), "the Student picks up the Go Bag", 10f);
+            var carryPrefix = kind == StudentKind.Boy ? "boy_carry_" : "girl_carry_";
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(carryPrefix), "the Student carries the Go Bag", 10f);
+            Assert.That(c.Student.FacingLeft, Is.True, "the door is to the left");
+            yield return WaitFor(() => bag.transform.parent == bagParent, "the Student sets the Go Bag down by Mom", 15f);
+            Assert.That(PropVisible(c, "typhoon_go_bag"), Is.True, "the Go Bag is down by the door");
+            Assert.That(PropArtFrame(bag).Overlaps(StudentFrame(c)), Is.False, "the Go Bag stays in view beside the Student");
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.X, Is.EqualTo(98f));
+            Assert.That(mom.X, Is.EqualTo(72f), "Mom waits at the door");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            Assert.That(AudioManager.RainLoopPlaying, Is.True, "the storm goes on outside");
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        // Keep playing sits down by the toy, and Go out to see the Tanod stops on clear floor before the sofa, under
+        // the closed window. Try Again puts the Student, the Go Bag, the toy, Mom and the Tanod back.
+        [UnityTest]
+        public IEnumerator TyphoonNormal5_UnsafeChoices_StopOnClearFloor_AndTryAgainResetsTheCast_Boy() =>
+            PlayNormalFiveUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal5_UnsafeChoices_StopOnClearFloor_AndTryAgainResetsTheCast_Girl() =>
+            PlayNormalFiveUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalFiveUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalFive, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            var tanod = Tanod(c);
+            var sitPrefix = kind == StudentKind.Boy ? "boy_sit_" : "girl_sit_";
+
+            foreach (var (action, stopX) in new[] { ("keep_playing", 286f), ("see_tanod", 329f) })
+            {
+                Tap(c, action);
+                // The hidden bubble keeps its last line after Try Again, so wait for it to show again.
+                yield return WaitFor(() => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
+                    "Hmm, wait...", 10f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on clear floor");
+                if (action == "keep_playing")
+                    Assert.That(c.Student.CurrentSprite.name, Does.StartWith(sitPrefix), "the Student sits with the toy");
+                else
+                    Assert.That(c.Student.FacingLeft, Is.False, "the Student looks toward the window");
+                Assert.That(tanod.X, Is.EqualTo(TanodAtWindow), "the Tanod is still at the window");
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(177f), action);
+                foreach (var key in new[] { "typhoon_go_bag", "typhoon_toy" })
+                {
+                    Assert.That(Prop(c, key).AtStart, Is.True, action + ": " + key);
+                    Assert.That(PropVisible(c, key), Is.True, action + ": " + key);
+                }
+                Assert.That(mom.AtStart, Is.True, action);
+                Assert.That(tanod.AtStart, Is.True, action);
+                Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "the storm goes on");
+            }
+        }
+
+        // Try Again after a stop puts everything back, so the Safe Choice still brings the Go Bag to Mom.
+        [UnityTest]
+        public IEnumerator TyphoonNormal5_TryAgainAfterTheStop_ThenTheSafeChoice_StillCompletes()
+        {
+            yield return StartLevel(NormalFive);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "keep_playing");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Tap(c, "tell_tanod");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 20f);
+            Assert.That(c.Student.X, Is.EqualTo(98f));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
