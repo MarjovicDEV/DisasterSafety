@@ -1,0 +1,41 @@
+{
+    "level": "Typhoon/Normal/5",
+    "phase": "during",
+    "setting": "home",
+    "goal": { "text": "Listen when the barangay gives a warning.", "sources": ["TY-19", "TY-20"] },
+    "intro": { "text": "A Barangay Tanod calls through a megaphone outside!", "sources": ["TY-20"] },
+    "hint": { "text": "The Tanod's warning is for your family too.", "sources": ["TY-19", "TY-20"] },
+    "lesson": {
+        "text": "The megaphone is the barangay's warning. Tell your family and get the Go Bag.",
+        "sources": ["TY-19", "TY-20", "TY-24", "TY-51"]
+    },
+    "choices": [
+        {
+            "id": "tell_tanod",
+            "label": "Tell Mom and bring the Go Bag",
+            "icon": "icon_typhoon_tell_tanod",
+            "action": "tell_tanod",
+            "safe": true,
+            "feedback": "Tell a Grown-up right away. Keep the Go Bag ready to go.",
+            "sources": ["TY-20", "TY-24", "TY-51"]
+        },
+        {
+            "id": "keep_playing",
+            "label": "Keep playing",
+            "icon": "icon_typhoon_keep_playing",
+            "action": "keep_playing",
+            "safe": false,
+            "feedback": "The megaphone warns your family. Tell Mom at once.",
+            "sources": ["TY-19", "TY-20"]
+        },
+        {
+            "id": "see_tanod",
+            "label": "Go out to see the Tanod",
+            "icon": "icon_typhoon_see_tanod",
+            "action": "see_tanod",
+            "safe": false,
+            "feedback": "Stay indoors in the storm. Tell Mom what the Tanod said.",
+            "sources": ["TY-32", "TY-20"]
+        }
+    ]
+}

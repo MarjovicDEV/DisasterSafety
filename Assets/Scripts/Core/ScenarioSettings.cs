@@ -89,7 +89,8 @@ namespace DisasterSafety.Core
             "bring_inside", "play_ball",
         };
         // Typhoon Easy 1 adds tell_news and cartoons, and Easy 3 adds flashlight_bag and play_flashlight. Fire
-        // Easy 1's tell_mom is a different Act-out (around the lighter), so it is not reused.
+        // Easy 1's tell_mom is a different Act-out (around the lighter), so it is not reused. Typhoon Normal 5 adds
+        // tell_tanod, keep_playing and see_tanod; Earthquake Normal 2's toys packs the toy, so it is not reused.
         static readonly string[] HomeSpots =
         {
             "hidden", "go_bag", "toys",
@@ -97,6 +98,7 @@ namespace DisasterSafety.Core
             "own_way", "meeting_place", "meet_home", "phone_numbers", "tell_mom", "light_it",
             "water", "tell_dad", "pull_plugs",
             "tell_news", "cartoons", "flashlight_bag", "play_flashlight",
+            "tell_tanod", "keep_playing", "see_tanod",
         };
 
         static readonly string[] SchoolyardSpots =
