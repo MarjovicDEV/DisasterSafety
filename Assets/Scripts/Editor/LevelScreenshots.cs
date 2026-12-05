@@ -113,6 +113,12 @@ namespace DisasterSafety.EditorTools
             var easyThree = new LevelId(Episode.Typhoon, Difficulty.Easy, 3);
             CaptureSharedSettingLevel(c, scenarios, Shot, easyThree, "typhoon-e3", "play_flashlight", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, easyThree, "typhoon-e3-girl", "play_flashlight", StudentKind.Girl);
+
+            // Typhoon Easy 2 in the yard (typhoon-e2-*): Dark Sky and light Wind, the pail pickup, Dad carrying the
+            // chair, the Safe ending and the stop beside the ball, for the boy and the girl.
+            var easyTwo = new LevelId(Episode.Typhoon, Difficulty.Easy, 2);
+            CaptureSharedSettingLevel(c, scenarios, Shot, easyTwo, "typhoon-e2", "play_ball", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, easyTwo, "typhoon-e2-girl", "play_ball", StudentKind.Girl);
         }
 
         // Fire Hard 7's Level Completed when it finishes Fire (fire-h7-completed-next-episode): Typhoon opens, and
@@ -537,8 +543,8 @@ namespace DisasterSafety.EditorTools
                         case ActOutStepKind.PropPickUp:
                             step.target.GetComponent<LevelProp>().PickUp(step.PropHolder(student));
                             if (IsCandle(step.target)) shot(prefix + "-candle-pickup", Array.Empty<ScreenPanel>());
-                            // Typhoon Easy 3: crouching where the flashlight lay, as it is picked up.
-                            if (act.key == "flashlight_bag")
+                            // Typhoon Easy 3 and Easy 2: crouching where the flashlight or the pail lay, as it is picked up.
+                            if (act.key == "flashlight_bag" || act.key == "bring_inside")
                             {
                                 student.PlaceAt(x, y);
                                 student.Face(facingLeft);
@@ -568,8 +574,17 @@ namespace DisasterSafety.EditorTools
                             break;
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Carry:
                             var carrier = step.grownUp;
-                            carrier.Face(false);
+                            carrier.Face(carrier.CarryFacesLeft(step.x));
                             carrier.Play(carrier.CarryPose);
+                            // Typhoon Easy 2: Dad halfway to the house with the chair, the pail already set down.
+                            if (act.key == "bring_inside")
+                            {
+                                carrier.PlaceAt((carrier.X + step.x) * 0.5f, step.y);
+                                student.PlaceAt(x, y);
+                                student.Face(facingLeft);
+                                student.ShowFrame(StudentPose.Idle, 0);
+                                shot(prefix + "-dad-carry", Array.Empty<ScreenPanel>());
+                            }
                             // Show the candle walk halfway along its level leg, across the room.
                             if (HoldsCandle(carrier) && Mathf.Approximately(carrier.Y, step.y))
                             {
