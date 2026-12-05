@@ -207,6 +207,219 @@ namespace DisasterSafety.Tests
             }
         }
 
+        static readonly LevelId EasyOne = new LevelId(Episode.Typhoon, Difficulty.Easy, 1);
+        static readonly LevelId EasyThree = new LevelId(Episode.Typhoon, Difficulty.Easy, 3);
+
+        static LevelProp Prop(LevelController c, string key)
+        {
+            var prop = Array.Find(c.ActiveSetting.ActiveProps, p => p != null && p.key == key);
+            Assert.That(prop, Is.Not.Null, c.Level + " has no prop " + key);
+            return prop;
+        }
+
+        static bool PropVisible(LevelController c, string key) => Prop(c, key).gameObject.activeInHierarchy;
+
+        static GrownUpActor LevelMom(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveGrownUps, who => who != null && who.kind == GrownUpKind.Mom);
+
+        // A Safe Act-out ends with "All ready!" where it stopped, then the Feedback, then the Level completes.
+        IEnumerator SafeEndingCompletes(LevelController c, float endX)
+        {
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!", 15f);
+            Assert.That(c.Student.X, Is.EqualTo(endX));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [Test]
+        public void TyphoonEasy1And3_ArePlayable_AndStartStill()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            foreach (var level in new[] { EasyOne, EasyThree })
+            {
+                Assert.That(library.Playable.IsPlayable(level), Is.True, level.Key);
+                Assert.That(library.TryGet(level, out var scenario), Is.True, level.Key);
+                Assert.That(scenario.StartsTyphoonEffect, Is.False, level.Key + " is a \"before\" Level");
+                Assert.That(scenario.Shakes, Is.False, level.Key);
+            }
+        }
+
+        // Design T3: a "before" Level shows its Dark Sky from the first frame, starts still, and shows the
+        // Action Bar after 1 second. Easy 1 and Easy 3 have no Rain and no Wind, so no loop plays.
+        [UnityTest]
+        public IEnumerator TyphoonEasy1_StartsStill_WithDarkSkyAndSignalNo1_ThenTheActionBarAfterOneSecond() =>
+            StartsStill(EasyOne);
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy3_StartsStill_WithDarkSky_ThenTheActionBarAfterOneSecond() => StartsStill(EasyThree);
+
+        IEnumerator StartsStill(LevelId level)
+        {
+            yield return StartLevel(level);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_v2"));
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, level.Key + " shows the Typhoon layers");
+            Assert.That(typhoon.layers.HasLayers, Is.True, "Dark Sky shows in the window");
+            Assert.That(typhoon.layers.window.gameObject.activeInHierarchy, Is.True, "the grey window view shows");
+            Assert.That(typhoon.layers.opacity.alpha, Is.EqualTo(1f), "Dark Sky shows from the first frame, with no fade-in");
+            Assert.That(PropVisible(c, "typhoon_tv_signal_1"), Is.True, "the TV reads SIGNAL NO. 1");
+            Assert.That(c.actionBar.IsVisible, Is.False);
+
+            var surprised = false;
+            while (!c.actionBar.IsVisible && Time.unscaledTime - started < 6f)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning before the Action Bar");
+                yield return null;
+            }
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f), "the Action Bar waits 1 second");
+            Assert.That(surprised, Is.False, "a \"before\" Level starts still");
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False, "a typhoon never shakes the scene");
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying, Is.False, "no Rain and no Wind");
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(2), "an Easy Level shows two Choices");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy1_SafeChoice_TellsMom_WhoTurnsTheRadioOn_Boy() => PlayEasyOneSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy1_SafeChoice_TellsMom_WhoTurnsTheRadioOn_Girl() => PlayEasyOneSafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyOneSafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyOne, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the Easy 1 cast");
+            Assert.That(PropVisible(c, "typhoon_radio"), Is.True);
+            Assert.That(PropVisible(c, "typhoon_radio_on"), Is.False, "the radio starts off");
+
+            Tap(c, "tell_news");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ActOutTellMomTyphoon, "Mom, a typhoon!", 10f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_call_"));
+            yield return WaitFor(() => mom.CurrentSprite.name.StartsWith("mom_happy_"), "Mom is happy", 10f);
+            yield return WaitFor(() => mom.Pose == GrownUpPose.Reach, "Mom reaches to the radio", 10f);
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_reach_"));
+            Assert.That(mom.FacingLeft, Is.False, "the radio is on Mom's right");
+            yield return WaitFor(() => PropVisible(c, "typhoon_radio_on"), "Mom turns the radio on", 10f);
+            yield return SafeEndingCompletes(c, 158f);
+        }
+
+        // Cartoons: the Student walks to the TV and reaches toward it, on clear floor in front of the door.
+        [UnityTest]
+        public IEnumerator TyphoonEasy1_Cartoons_StopsBeforeTheTv_AndTryAgainResetsTheTvRadioAndMom()
+        {
+            yield return StartLevel(EasyOne);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            Assert.That(c.Student.X, Is.EqualTo(144f));
+
+            Tap(c, "cartoons");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionWait, "Hmm, wait...", 10f);
+            Assert.That(c.Student.X, Is.EqualTo(109f), "the Student stops on clear floor before the TV");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.False);
+
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Assert.That(c.Student.X, Is.EqualTo(144f));
+            foreach (var key in new[] { "typhoon_tv_signal_1", "typhoon_radio", "typhoon_radio_on" })
+                Assert.That(Prop(c, key).AtStart, Is.True, key);
+            Assert.That(PropVisible(c, "typhoon_tv_signal_1"), Is.True);
+            Assert.That(PropVisible(c, "typhoon_radio_on"), Is.False);
+            Assert.That(mom.AtStart, Is.True);
+            Assert.That(c.ActiveSetting.ActiveTyphoon.layers.opacity.alpha, Is.EqualTo(1f), "Dark Sky stays");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy3_SafeChoice_PacksTheFlashlight_AndTheBagCloses_Boy() => PlayEasyThreeSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy3_SafeChoice_PacksTheFlashlight_AndTheBagCloses_Girl() => PlayEasyThreeSafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyThreeSafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the Easy 3 cast");
+            Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Reach), "Mom is packing the Go Bag");
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_reach_"));
+            Assert.That(mom.FacingLeft, Is.True, "the Go Bag is on Mom's left");
+            Assert.That(PropVisible(c, "typhoon_flashlight"), Is.True, "the flashlight lies on the floor");
+            Assert.That(PropVisible(c, "typhoon_bag_open"), Is.True, "the Go Bag is open");
+            Assert.That(PropVisible(c, "typhoon_bag_closed"), Is.False);
+
+            Tap(c, "flashlight_bag");
+            yield return WaitFor(() => Prop(c, "typhoon_flashlight").transform.IsChildOf(c.Student.transform),
+                "the Student picks up the flashlight", 10f);
+            yield return WaitFor(() => PropVisible(c, "typhoon_bag_closed"), "the bag closes", 15f);
+            Assert.That(PropVisible(c, "typhoon_bag_open"), Is.False);
+            Assert.That(PropVisible(c, "typhoon_flashlight"), Is.False, "the flashlight is in the bag");
+            yield return WaitFor(() => mom.Pose == GrownUpPose.Idle, "Mom stops packing", 10f);
+            yield return SafeEndingCompletes(c, 233f);
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy3_PlayWithTheFlashlight_StopsInTheFlashlightPose_Boy() => PlayEasyThreeUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy3_PlayWithTheFlashlight_StopsInTheFlashlightPose_Girl() => PlayEasyThreeUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyThreeUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            Assert.That(c.Student.X, Is.EqualTo(141f));
+
+            Tap(c, "play_flashlight");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionWait, "Hmm, wait...", 10f);
+            var prefix = kind == StudentKind.Boy ? "boy_flashlight_" : "girl_flashlight_";
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix), "the stop plays the flashlight pose");
+            Assert.That(c.Student.X, Is.EqualTo(161f), "the Student stops on clear floor");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.False);
+
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Assert.That(c.Student.X, Is.EqualTo(141f));
+            foreach (var key in new[] { "typhoon_flashlight", "typhoon_bag_open", "typhoon_bag_closed", "typhoon_tv_signal_1" })
+                Assert.That(Prop(c, key).AtStart, Is.True, key);
+            Assert.That(PropVisible(c, "typhoon_flashlight"), Is.True, "the flashlight is back on the floor");
+            Assert.That(PropVisible(c, "typhoon_bag_open"), Is.True, "the Go Bag is open again");
+            Assert.That(PropVisible(c, "typhoon_bag_closed"), Is.False);
+            Assert.That(mom.AtStart, Is.True);
+            Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Reach), "Mom is packing again");
+        }
+
+        // Try Again after the stop puts everything back, so the Safe Choice still packs the bag.
+        [UnityTest]
+        public IEnumerator TyphoonEasy3_TryAgainAfterTheStop_ThenTheSafeChoice_StillPacksTheBag()
+        {
+            yield return StartLevel(EasyThree);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "play_flashlight");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Tap(c, "flashlight_bag");
+            yield return WaitFor(() => PropVisible(c, "typhoon_bag_closed"), "the bag closes", 15f);
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
