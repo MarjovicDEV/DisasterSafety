@@ -1444,24 +1444,54 @@ namespace DisasterSafety.EditorTools
             setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.Yard);
             setting.artAnchorY = 0f;
 
+            // The yard and the Student are shared by Fire Hard 4 and Typhoon Easy 2; each Level's cast sits between
+            // them, so Fire Hard 4 draws as it did: the yard, the siga, then the Student.
+            ArtImage(group, "Yard", S("Level/v2/bg_yard"), 0, 0);
             var cast = Stretch(Rect("Fire Hard 4 Cast", group));
-            ArtImage(cast, "Yard", S("Level/v2/bg_yard"), 0, 0);
             var siga = BuildAnimatedProp(cast, "yard_siga", 94, 194, 4, 0.16f);
             var fire = cast.gameObject.AddComponent<FireEffect>();
             fire.start = FireStart.SeenFlames;
             fire.alarmSeconds = 1.2f;
 
-            var student = setting.student = BuildStudent(cast, withBubble: true);
+            // Typhoon Easy 2 ("before", Dark Sky and light Wind from the first frame): the trees and the clothes
+            // sway and small leaves blow across the top band. Dad kneels by the drum, tying it down; the pail, the
+            // ball and the plastic chair are on the grass. Placements are in ArtSource/README-rollout.md (Typhoon
+            // Batch 2, leaf bands, Batch 3, dad_carry, and Batch 5, Easy 2 route). Nothing else moves in the air.
+            var typhoonCast = Stretch(Rect("Typhoon Easy 2 Cast", group));
+            var typhoonEffect = typhoonCast.gameObject.AddComponent<TyphoonEffect>();
+            typhoonEffect.layers = BuildYardTyphoonLayers(typhoonCast);
+            var rope = BuildProp(typhoonCast, "typhoon_yard_rope", "Level/v2/yard_rope", 406, 158, Vector2.zero);
+            var ball = BuildProp(typhoonCast, "typhoon_yard_ball", "Level/v2/yard_ball", 274, 221, Vector2.zero);
+            var chair = BuildProp(typhoonCast, "typhoon_yard_chair", "Level/v2/yard_chair", 347, 205, Vector2.zero);
+            // The pail's top-left sits at (17, 19) in the Student's carry frame, so its bottom-left is 19 rows up.
+            var pail = BuildProp(typhoonCast, "typhoon_yard_pail", "Level/v2/yard_pail", 197, 216, new Vector2(17f, 19f) * Px);
+            // Dad kneels facing the drum with his feet on row 213, 17 rows behind the Student's line.
+            var dad = BuildDad(typhoonCast, 403f, 230f - 213f, Frames("GrownUp/dad_idle", 2));
+            dad.frames.carry = Frames("GrownUp/dad_carry", 4);
+            dad.startPose = GrownUpPose.Kneel;
+            dad.PlaceAtStart();
+            typhoonCast.gameObject.SetActive(false);
+
+            var student = setting.student = BuildStudent(group, withBubble: true);
             student.boy.stopDropRoll = Frames("Student/boy_stop_drop_roll", 6);
             student.girl.stopDropRoll = Frames("Student/girl_stop_drop_roll", 6);
 
+            // The sleeve flame sits on the shared Student's arm, so it is built hidden and shows only in Fire Hard 4.
             var sleeve = student.sleeveFlame = BuildSleeveFlame(student);
+            sleeve.gameObject.SetActive(false);
             setting.levelStarts = new[]
             {
                 new LevelStart
                 {
                     level = "Fire/Hard/4", cast = cast.gameObject, x = 181f, pose = StudentPose.Surprised,
-                    props = new[] { siga, sleeve }, fire = fire,
+                    props = new[] { siga, sleeve }, fire = fire, shownOnlyHere = new[] { sleeve.gameObject },
+                },
+                new LevelStart
+                {
+                    // Right of the Student's head, so "All ready!" stays on screen by the house and clear of Dad's face.
+                    level = "Typhoon/Easy/2", cast = typhoonCast.gameObject, x = 180f, reactionPosition = new Vector2(48f, 8f),
+                    typhoon = typhoonEffect, rain = TyphoonRain.None, wind = true, darkSky = true,
+                    props = new[] { rope, ball, chair, pail }, grownUps = new[] { dad },
                 },
             };
             setting.actOuts = new[]
@@ -1486,9 +1516,78 @@ namespace DisasterSafety.EditorTools
                     key = "wave_arms", stopPose = StudentPose.Surprised,
                     steps = new[] { ActOutStep.Pose(StudentPose.ReachUp, 0.2f) },
                 },
+
+                // Typhoon Easy 2's Safe Choice (design E2): pick up the pail, carry it to the house beyond the left
+                // edge and set it down at the edge, left of the Student, where it stays in view. Then Dad stands,
+                // lifts the chair and carries it in, well behind the Student. He stops at x 112, not Batch 5's 92,
+                // so "All ready!" fits between the left edge and his face, and sets the chair down by the house.
+                new ActOut
+                {
+                    key = "bring_inside",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(191f),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.22f),
+                        ActOutStep.PropPickUp(pail.gameObject),
+                        ActOutStep.Carry(42f),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.22f),
+                        ActOutStep.PropPlace(pail.gameObject, PropPlace(14, 216, 12)),
+                        ActOutStep.Pose(StudentPose.Idle),
+                        ActOutStep.GrownUpPoseStep(dad, GrownUpPose.Idle, 0.3f),
+                        ActOutStep.GrownUpWalk(dad, 358f, 230f - 213f),
+                        // The carry frames draw the chair in Dad's arms, so the chair on the grass hides.
+                        ActOutStep.PropHide(chair.gameObject),
+                        ActOutStep.GrownUpCarry(dad, 112f, 230f - 213f),
+                        ActOutStep.PropPlace(chair.gameObject, PropPlace(78, 191, 22)),
+                        ActOutStep.GrownUpPoseStep(dad, GrownUpPose.Idle, 0.3f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Keep playing stops beside the ball on clear grass, far from the drum and the house.
+                new ActOut
+                {
+                    key = "play_ball", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(260f) },
+                },
             };
             cast.gameObject.SetActive(false);
             return setting;
+        }
+
+        // The Typhoon layers of the yard: the Dark Sky tint, then the swaying tree and clothes drawn over it, and
+        // the small leaves in the open sky right of the Caption, above the clothesline (x 368 to 440, y 66 to 78).
+        // Batch 2's band (x 180 to 300, y 63 to 75) lay under the Caption at 2400 x 1080 and under the Hint at
+        // 1920 x 1080, and a band over the fence (x 170 to 270, y 98 to 110) still lay under the Caption at
+        // 2400 x 1080, so the user moved it here on 2026-12-05. It is clear of the Caption and the Pause button at
+        // both sizes. Its bottom row 78 is 73 rows above Dad's frame (row 151) and further above the Student's.
+        // The yard has no window view, so the window stays empty.
+        static TyphoonLayers BuildYardTyphoonLayers(RectTransform cast)
+        {
+            var root = Stretch(Rect("Typhoon Layers", cast));
+            var layers = root.gameObject.AddComponent<TyphoonLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.lightRainFrames = Frames("Level/v2/typhoon_rain_light", 3);
+            layers.heavyRainFrames = Frames("Level/v2/typhoon_rain_heavy", 3);
+            layers.darkSky = ArtImage(root, "Dark Sky", S("Level/v2/typhoon_dark_sky_yard"), 0, 0).GetComponent<Image>();
+            TyphoonSway Sway(string name, string frames, int x, int y)
+            {
+                var sway = new TyphoonSway { frames = Frames(frames, 4) };
+                sway.image = ArtImage(root, name, sway.frames[0], x, y).GetComponent<Image>();
+                return sway;
+            }
+            layers.sway = new[]
+            {
+                Sway("Tree Sway", "Level/v2/yard_tree_sway", 8, 18),
+                Sway("Clothes Sway", "Level/v2/yard_clothes", 252, 86),
+            };
+            layers.leafFrames = Frames("Level/v2/typhoon_leaf", 4);
+            layers.leafBand = new Rect(368f, 66f, 72f, 12f);
+            layers.leaves = new Image[3];
+            for (var i = 0; i < layers.leaves.Length; i++)
+                layers.leaves[i] = ArtImage(root, "Leaf " + i, layers.leafFrames[0], 368, 66).GetComponent<Image>();
+            return layers;
         }
 
         // Fire Hard 6 (design H6): the neighbor's house across the road shows Flames at its window and a roof
