@@ -36,6 +36,8 @@ namespace DisasterSafety.Game.UI
         [Tooltip("Classmates that share the Student's art. Only the one of the other kind shows, so no classmate looks like the Student.")]
         public GameObject classmateBoy;
         public GameObject classmateGirl;
+        [Tooltip("Things outside the cast that show only in this Level, such as the sleeve flame on the shared Student's arm.")]
+        public GameObject[] shownOnlyHere = Array.Empty<GameObject>();
     }
 
     /// <summary>Scene art and layout for one Scenario Setting.</summary>
@@ -98,8 +100,14 @@ namespace DisasterSafety.Game.UI
             selectedStart = Array.Find(levelStarts, start => start.level == level);
             // Levels may share a cast (Fire Hard 2 and 3), so hide every cast before showing the selected one.
             foreach (var start in levelStarts)
+            {
                 if (start.cast != null) start.cast.SetActive(false);
+                foreach (var thing in start.shownOnlyHere ?? Array.Empty<GameObject>())
+                    if (thing != null) thing.SetActive(false);
+            }
             if (selectedStart?.cast != null) selectedStart.cast.SetActive(true);
+            foreach (var thing in selectedStart?.shownOnlyHere ?? Array.Empty<GameObject>())
+                if (thing != null) thing.SetActive(true);
 
             ActiveFire?.layers?.Select(selectedStart.smoke, selectedStart.flamesAt);
             ActiveTyphoon?.Select(selectedStart.rain, selectedStart.wind, selectedStart.darkSky);

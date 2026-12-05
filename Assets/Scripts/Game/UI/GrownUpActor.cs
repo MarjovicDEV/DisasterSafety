@@ -42,7 +42,9 @@ namespace DisasterSafety.Game.UI
         /// <summary>Calling for help from outside (Mom, Fire Normal 5).</summary>
         Phone,
         /// <summary>Using a fire extinguisher away from the Student (Dad, Fire Normal 5).</summary>
-        UseExtinguisher
+        UseExtinguisher,
+        /// <summary>Walking sideways with a light thing held in both arms (Dad and the plastic chair, Typhoon Easy 2).</summary>
+        Carry
     }
 
     /// <summary>The pose frames of one Grown-up. A pose with no frames (Dad has no idle) shows a standing frame of the walk.</summary>
@@ -64,6 +66,7 @@ namespace DisasterSafety.Game.UI
         public Sprite[] carryCandle;
         public Sprite[] phone;
         public Sprite[] useExtinguisher;
+        public Sprite[] carry;
 
         Sprite[] standing;
 
@@ -86,6 +89,7 @@ namespace DisasterSafety.Game.UI
                 case GrownUpPose.Phone: frames = phone; break;
                 case GrownUpPose.UseExtinguisher: frames = useExtinguisher; break;
                 case GrownUpPose.Count: frames = count; break;
+                case GrownUpPose.Carry: frames = carry; break;
                 default: frames = idle; break;
             }
             if (frames != null && frames.Length > 0) return frames;
@@ -102,7 +106,7 @@ namespace DisasterSafety.Game.UI
     public sealed class GrownUpActor : PoseActor
     {
         // Frame durations in seconds, in GrownUpPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.16f, 0.35f, 0.18f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.16f, 0.35f, 0.18f, 0.14f };
 
         public GrownUpKind kind;
         public GrownUpFrames frames;
@@ -116,8 +120,18 @@ namespace DisasterSafety.Game.UI
         GrownUpPose pose = GrownUpPose.Idle;
 
         public GrownUpPose Pose => pose;
-        /// <summary>The pose for carrying a prop: the candle walk when this Grown-up has its frames, else Reach.</summary>
-        public GrownUpPose CarryPose => frames?.carryCandle?.Length > 0 ? GrownUpPose.CarryCandle : GrownUpPose.Reach;
+        /// <summary>
+        /// The pose for carrying a prop: Carry when its frames draw the thing carried (Dad and the chair), the candle
+        /// walk when this Grown-up has its frames, else Reach.
+        /// </summary>
+        public GrownUpPose CarryPose => CarriesInFrames ? GrownUpPose.Carry
+            : frames?.carryCandle?.Length > 0 ? GrownUpPose.CarryCandle : GrownUpPose.Reach;
+
+        // The Carry frames draw the thing in both arms, so they mirror with the walk and need no held prop.
+        bool CarriesInFrames => frames?.carry?.Length > 0;
+
+        /// <summary>Whether the Grown-up faces left while carrying to that X: Carry frames face the way he goes, the candle walk faces right.</summary>
+        public bool CarryFacesLeft(float artX) => CarriesInFrames && artX < X;
 
         /// <summary>True when the Grown-up stands at its start place, facing and posing as it did.</summary>
         public bool AtStart => !IsWalking && Mathf.Approximately(X, startX) && Mathf.Approximately(Y, startY)
@@ -147,9 +161,11 @@ namespace DisasterSafety.Game.UI
         public IEnumerator WalkTo(float artX, float artY) =>
             Move(artX, artY, WalkSpeed, () => Play(GrownUpPose.Walk), () => Play(GrownUpPose.Idle));
 
-        // Keep the prop in the same hand as Mom steps sideways: she faces right whichever way she moves.
-        public IEnumerator CarryTo(float artX, float artY) =>
-            Move(artX, artY, WalkSpeed / 2f, () => { Face(false); Play(CarryPose); }, null);
+        // Keep the prop in the same hand as Mom steps sideways: she faces right whichever way she moves. Carry
+        // frames hold the thing in both arms, so Dad walks at his usual pace and faces the way he goes.
+        public IEnumerator CarryTo(float artX, float artY) => CarriesInFrames
+            ? Move(artX, artY, WalkSpeed, () => Play(GrownUpPose.Carry), null)
+            : Move(artX, artY, WalkSpeed / 2f, () => { Face(false); Play(CarryPose); }, null);
 
         /// <summary>Walks back to the start place and takes the start pose and facing.</summary>
         public IEnumerator ReturnToStart()
