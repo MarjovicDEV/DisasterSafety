@@ -19,6 +19,10 @@ namespace DisasterSafety.Game.UI
         public string warning;
         [Tooltip("How long the warning bubble shows before the Student is surprised.")]
         public float warningSeconds = 2.5f;
+        [Tooltip("The warner walks in from warnerFromX to its start place, once the layers are in, before the warning.")]
+        public bool warnerWalksIn;
+        [Tooltip("Where the warner starts its walk: the centre x in art pixels, at its start height.")]
+        public float warnerFromX;
 
         TyphoonRain rain;
         bool wind;
@@ -37,9 +41,17 @@ namespace DisasterSafety.Game.UI
         /// <summary>The layers and the loops fade in, then the warning bubble shows. It is still showing when this returns.</summary>
         public IEnumerator Begin()
         {
+            var walksIn = warner != null && warnerWalksIn;
+            // The Barangay Tanod waits out of sight, behind the wall beside the window, while the storm fades in.
+            if (walksIn) warner.PlaceAt(warnerFromX, warner.startY);
             AudioManager.StartWeather(rain, wind, TyphoonLayers.FadeSeconds);
             if (layers != null && layers.HasLayers)
                 yield return new WaitUntil(() => layers.opacity.alpha >= 1f);
+            if (walksIn)
+            {
+                yield return warner.WalkTo(warner.startX, warner.startY);
+                warner.PlaceAtStart();
+            }
             if (warner != null && !string.IsNullOrEmpty(warning))
             {
                 warner.Say(warning, warningSeconds);
