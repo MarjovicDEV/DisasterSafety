@@ -279,7 +279,8 @@ namespace DisasterSafety.Tests
                 yield return null;
             }
             Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
-            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f), "the Action Bar waits 1 second");
+            // One second of game time, which is shorter in real time when the run passes -playSpeed.
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f / TestPlaySpeed.Value), "the Action Bar waits 1 second");
             Assert.That(surprised, Is.False, "a \"before\" Level starts still");
             Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False, "a typhoon never shakes the scene");
             Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying, Is.False, "no Rain and no Wind");
@@ -507,7 +508,8 @@ namespace DisasterSafety.Tests
                 yield return null;
             }
             Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
-            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f), "the Action Bar waits 1 second");
+            // One second of game time, which is shorter in real time when the run passes -playSpeed.
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f / TestPlaySpeed.Value), "the Action Bar waits 1 second");
             Assert.That(surprised, Is.False, "a \"before\" Level starts still");
             Assert.That(swayed, Is.All.True, "the trees and the clothes sway");
             for (var i = 0; i < swayed.Length; i++)
