@@ -104,7 +104,7 @@ namespace DisasterSafety.Game.UI
             Wire();
         }
 
-        void OnDestroy() => Time.timeScale = 1f;
+        void OnDestroy() => Time.timeScale = GameScenes.PlaySpeed;
 
         IEnumerator Start()
         {
@@ -675,7 +675,7 @@ namespace DisasterSafety.Game.UI
         void Resume()
         {
             if (!IsPaused) return;
-            Time.timeScale = 1f;
+            Time.timeScale = GameScenes.PlaySpeed;
             AudioManager.PauseFireBell(false);
             AudioManager.PauseWeather(false);
             pausePanel.Hide();
