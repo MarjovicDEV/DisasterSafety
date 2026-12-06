@@ -1,0 +1,41 @@
+{
+    "level": "Typhoon/Normal/2",
+    "phase": "during",
+    "setting": "home",
+    "goal": { "text": "Stay safe at home when there are no classes.", "sources": ["TY-12", "TY-32"] },
+    "intro": { "text": "The TV says Signal No. 2. You are in your uniform.", "sources": ["TY-16"] },
+    "hint": { "text": "At Signal No. 2, your grade has no classes at school.", "sources": ["TY-12"] },
+    "lesson": {
+        "text": "At Signal No. 2, Grades 3 to 6 have no classes at school. Stay indoors and learn at home.",
+        "sources": ["TY-12", "TY-32"]
+    },
+    "choices": [
+        {
+            "id": "walk_school",
+            "label": "Walk to school anyway",
+            "icon": "icon_typhoon_walk_school",
+            "action": "walk_school",
+            "safe": false,
+            "feedback": "There are no classes for your grade at Signal No. 2.",
+            "sources": ["TY-12", "TY-16"]
+        },
+        {
+            "id": "play_rain",
+            "label": "Go out to play in the rain",
+            "icon": "icon_typhoon_play_rain",
+            "action": "play_rain",
+            "safe": false,
+            "feedback": "Strong wind can throw things. Stay indoors during the storm.",
+            "sources": ["TY-03", "TY-32"]
+        },
+        {
+            "id": "do_module",
+            "label": "Stay home and do your module",
+            "icon": "icon_typhoon_module",
+            "action": "do_module",
+            "safe": true,
+            "feedback": "No classes at Signal No. 2. Stay indoors and do your module.",
+            "sources": ["TY-12", "TY-15", "TY-32"]
+        }
+    ]
+}
