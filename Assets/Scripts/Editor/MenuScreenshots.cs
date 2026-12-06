@@ -13,11 +13,16 @@ namespace DisasterSafety.EditorTools
     /// Renders every Main Menu screen to PNG without entering Play mode, at the reference
     /// resolution and at a wide phone shape. For layout review only; it does not save the scene.
     /// Menu: Disaster Safety > Capture Menu Screenshots. Batch: -executeMethod
-    /// DisasterSafety.EditorTools.MenuScreenshots.CaptureBatch -shotsDir &lt;folder&gt;
+    /// DisasterSafety.EditorTools.MenuScreenshots.CaptureBatch -shotsDir &lt;folder&gt;. Add
+    /// -shotsOnly &lt;prefix,prefix&gt; (such as typhoon-n2,typhoon-n4) to write only the shots whose names start with
+    /// one of the prefixes; the screens are still set up in the same order, so those shots match a full run.
     /// </summary>
     public static class MenuScreenshots
     {
         internal static readonly Vector2Int[] Sizes = { new Vector2Int(1920, 1080), new Vector2Int(2400, 1080) };
+
+        /// <summary>The name prefixes from -shotsOnly, or null to write every shot.</summary>
+        static string[] onlyPrefixes;
 
         [MenuItem("Disaster Safety/Capture Menu Screenshots")]
         public static void CaptureToProjectFolder() => Capture(Path.GetFullPath("Screenshots"));
@@ -27,7 +32,11 @@ namespace DisasterSafety.EditorTools
             var args = Environment.GetCommandLineArgs();
             var dir = Path.GetFullPath("Screenshots");
             for (var i = 0; i < args.Length - 1; i++)
+            {
                 if (args[i] == "-shotsDir") dir = args[i + 1];
+                if (args[i] == "-shotsOnly")
+                    onlyPrefixes = args[i + 1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            }
             try
             {
                 Capture(dir);
@@ -226,8 +235,12 @@ namespace DisasterSafety.EditorTools
             StageLevels(Episode.Earthquake, Difficulty.Easy);
         }
 
+        static bool Wanted(string fileName) =>
+            onlyPrefixes == null || Array.Exists(onlyPrefixes, prefix => fileName.StartsWith(prefix, StringComparison.Ordinal));
+
         internal static void Render(Camera cam, Canvas canvas, Vector2Int size, string path)
         {
+            if (!Wanted(Path.GetFileName(path))) return;
             var rt = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.ARGB32);
             cam.targetTexture = rt;
             for (var pass = 0; pass < 3; pass++)
