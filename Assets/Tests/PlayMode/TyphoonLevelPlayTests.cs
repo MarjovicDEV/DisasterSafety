@@ -1234,6 +1234,211 @@ namespace DisasterSafety.Tests
             Assert.That(c.Attempt.LastChoiceSafe, Is.True);
         }
 
+        static readonly LevelId NormalThree = new LevelId(Episode.Typhoon, Difficulty.Normal, 3);
+        const string BedroomDoorOpen = "typhoon_bedroom_door_open";
+        const string BedroomDoorClosed = "typhoon_bedroom_door_closed";
+
+        // The bedroom window with its rattle frame, in art pixels from the upper left (ArtSource/README-rollout.md,
+        // Typhoon Batch 2, window registration: the 72 x 92 rattle frame at (48,54)).
+        static readonly Rect BedroomWindow = new Rect(48f, 54f, 72f, 92f);
+
+        static bool AnyWindowOpen(LevelController c) =>
+            Array.Exists(c.ActiveSetting.GetComponentsInChildren<LevelProp>(), p => p.key.Contains("window_open"));
+
+        static void AssertNormalThreeAtStart(LevelController c, GrownUpActor mom, string when)
+        {
+            Assert.That(c.Student.X, Is.EqualTo(290f), when + ": the Student's start");
+            Assert.That(c.Student.Y, Is.EqualTo(0f), when);
+            Assert.That(PropVisible(c, BedroomDoorOpen), Is.False, when + ": the bedroom door is closed");
+            Assert.That(PropVisible(c, BedroomDoorClosed), Is.True, when + ": the closed bedroom door shows");
+            Assert.That(Shown(mom), Is.False, when + ": Mom is not in the doorway yet");
+            Assert.That(AnyWindowOpen(c), Is.False, when + ": the window stays closed");
+        }
+
+        [Test]
+        public void TyphoonNormal3_IsPlayable_InTheBedroom_AndStartsTheTyphoonEffect()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(NormalThree), Is.True);
+            Assert.That(library.TryGet(NormalThree, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("bedroom"));
+            Assert.That(scenario.StartsTyphoonEffect, Is.True);
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design N3, T3 and the spec: heavy Rain, Wind and Dark Sky show in the bedroom window, which rattles on its
+        // own frames in its place. No warning bubble plays: the Caption tells the situation. The door and the window
+        // stay closed, Mom is not in the room yet, and nothing flies.
+        [UnityTest]
+        public IEnumerator TyphoonNormal3_HasNoWarning_AndTheClosedWindowRattlesInTheWind()
+        {
+            yield return StartLevel(NormalThree);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("bedroom_v2"));
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Normal 3 starts the Typhoon effect");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(typhoon.Wind, Is.True);
+            Assert.That(typhoon.WarningBubble, Is.Null, "Normal 3 has no warning bubble");
+            Assert.That(string.IsNullOrEmpty(typhoon.warning), Is.True);
+            var layers = typhoon.layers;
+            Assert.That(layers.opacity.alpha, Is.LessThan(1f), "the layers fade in");
+            Assert.That(layers.window.gameObject.activeInHierarchy, Is.True, "the storm in the window");
+            Assert.That(layers.window.sprite.name, Does.StartWith("bedroom_window_storm_"));
+            Assert.That(layers.sway.Length, Is.EqualTo(1), "the window rattles");
+            var rattle = layers.sway[0].image;
+            Assert.That(rattle.gameObject.activeInHierarchy, Is.True);
+            Assert.That(rattle.sprite.name, Does.StartWith("bedroom_window_rattle_"));
+            Assert.That(layers.leaves.Length, Is.EqualTo(0), "no leaves blow past the window");
+            var mom = Mom(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the Normal 3 cast");
+            AssertNormalThreeAtStart(c, mom, "start");
+
+            var rattleStart = rattle.sprite;
+            var rattlePlace = rattle.rectTransform.anchoredPosition;
+            bool rattled = false, surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning bubble");
+                Assert.That(rattle.rectTransform.anchoredPosition, Is.EqualTo(rattlePlace), "the window rattles in its place");
+                Assert.That(AnyWindowOpen(c), Is.False, "the window stays closed");
+                rattled |= rattle.sprite != rattleStart;
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                yield return null;
+            }
+            Assert.That(rattled, Is.True, "the window rattles");
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            yield return ActionBarShown(c);
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(3));
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True, "nothing shakes");
+            Assert.That(AudioManager.HeavyRainPlaying && AudioManager.WindLoopPlaying, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal3_SafeChoice_WalksToTheDoor_WhichOpens_AndGoesOutWithMom_Boy() =>
+            PlayNormalThreeSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal3_SafeChoice_WalksToTheDoor_WhichOpens_AndGoesOutWithMom_Girl() =>
+            PlayNormalThreeSafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalThreeSafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = Mom(c);
+
+            Tap(c, "living_room");
+            yield return WaitFor(() => c.Student.IsWalking, "the Student walks", 5f);
+            Assert.That(c.Student.FacingLeft, Is.False, "away from the window, toward the door");
+            yield return WaitFor(() => PropVisible(c, BedroomDoorOpen), "the bedroom door opens", 10f);
+            Assert.That(c.Student.X, Is.EqualTo(320f), "the Student is at the door when it opens");
+            Assert.That(PropVisible(c, BedroomDoorClosed), Is.False, "the closed door gives way to the open one");
+            yield return WaitFor(() => Shown(mom), "Mom waits in the doorway", 5f);
+            Assert.That(mom.X, Is.EqualTo(363f));
+            Assert.That(mom.Y, Is.EqualTo(230f - 211f), "Mom stands in the doorway");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(c.Student.X, Is.EqualTo(349f), "the Student goes out with Mom");
+            Assert.That(Gap(StudentFrame(c), GrownUpFrame(mom)), Is.LessThanOrEqualTo(4f), "beside Mom");
+            Assert.That(mom.X, Is.EqualTo(363f), "Mom waits in the doorway");
+            Assert.That(AnyWindowOpen(c), Is.False, "the window stays closed");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            Assert.That(AudioManager.RainLoopPlaying, Is.True, "the storm goes on outside");
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        // Watch the storm stops at the bed's end; Open the window walks nearer and reaches up toward the latch, well short
+        // of the window. Both stop on clear floor with the window closed. Try Again closes the door and puts the Student
+        // and Mom back.
+        [UnityTest]
+        public IEnumerator TyphoonNormal3_UnsafeChoices_StopShortOfTheClosedWindow_AndTryAgainResetsTheCast_Boy() =>
+            PlayNormalThreeUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal3_UnsafeChoices_StopShortOfTheClosedWindow_AndTryAgainResetsTheCast_Girl() =>
+            PlayNormalThreeUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalThreeUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = Mom(c);
+
+            foreach (var (action, stopX, stopPose) in new[]
+            {
+                ("watch_window", 225f, StudentPose.Wait), ("open_window", 143f, StudentPose.ReachUp),
+            })
+            {
+                Tap(c, action);
+                yield return WaitFor(() => c.Student.IsWalking, action + ": the Student walks", 5f);
+                Assert.That(c.Student.FacingLeft, Is.True, action + ": toward the window");
+                yield return WaitFor(() => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
+                    "Hmm, wait...", 10f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on clear floor");
+                Assert.That(c.Student.Y, Is.EqualTo(0f), action);
+                Assert.That(c.Student.Pose, Is.EqualTo(stopPose), action);
+                Assert.That(StudentFrame(c).xMin, Is.GreaterThan(BedroomWindow.xMax), action + " stops well short of the window");
+                Assert.That(Gap(StudentFrame(c), BedroomWindow), Is.GreaterThan(0f), action);
+                Assert.That(AnyWindowOpen(c), Is.False, action + ": the window stays closed");
+                Assert.That(PropVisible(c, BedroomDoorOpen), Is.False, action + ": the door stays closed");
+                Assert.That(PropVisible(c, BedroomDoorClosed), Is.True, action);
+                Assert.That(Shown(mom), Is.False, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                AssertNormalThreeAtStart(c, mom, action);
+                Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "the storm goes on");
+            }
+        }
+
+        // Try Again after a stop puts everything back, so the Safe Choice still opens the door and ends beside Mom.
+        [UnityTest]
+        public IEnumerator TyphoonNormal3_TryAgainAfterTheStop_ThenTheSafeChoice_StillCompletes()
+        {
+            yield return StartLevel(NormalThree);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "open_window");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Tap(c, "living_room");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 20f);
+            Assert.That(c.Student.X, Is.EqualTo(349f));
+            Assert.That(PropVisible(c, BedroomDoorOpen), Is.True);
+            Assert.That(Shown(Mom(c)), Is.True);
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Earthquake Normal 1 and Fire Hard 1 share the bedroom and show none of the Normal 3 cast.
+        [UnityTest]
+        public IEnumerator EarthquakeNormal1AndFireHard1_InTheBedroom_ShowNoTyphoonCast()
+        {
+            foreach (var level in new[]
+            {
+                new LevelId(Episode.Earthquake, Difficulty.Normal, 1), new LevelId(Episode.Fire, Difficulty.Hard, 1),
+            })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("bedroom_v2"), level.Key);
+                Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null, level.Key);
+                foreach (var prop in c.ActiveSetting.GetComponentsInChildren<LevelProp>())
+                    Assert.That(prop.key, Does.Not.StartWith("typhoon_"), level.Key);
+                Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(), l => l.gameObject.activeInHierarchy),
+                    Is.False, level.Key + " shows no storm in the window");
+            }
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
