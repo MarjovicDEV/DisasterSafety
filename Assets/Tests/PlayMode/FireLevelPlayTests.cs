@@ -6,6 +6,7 @@ using DisasterSafety.Core;
 using DisasterSafety.Game;
 using DisasterSafety.Game.UI;
 using NUnit.Framework;
+using NUnit.Framework.Constraints;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -1894,7 +1895,11 @@ namespace DisasterSafety.Tests
             Assert.That(Prop(c, "street_roof_smoke"), Is.Null, "the fire is out");
 
             yield return WaitFor(() => firefighter.IsWalking, "the Firefighter to walk over");
-            Assert.That(firefighter.X, Is.GreaterThan(FirefighterX), "the Firefighter walks over toward the family");
+            // In a faster run (-playSpeed) the short walk can end within one long frame, so he may already be at his spot.
+            IResolveConstraint onTheWay = TestPlaySpeed.Value > 1f
+                ? Is.GreaterThanOrEqualTo(FirefighterX)
+                : (IResolveConstraint)Is.GreaterThan(FirefighterX);
+            Assert.That(firefighter.X, onTheWay, "the Firefighter walks over toward the family");
             Assert.That(firefighter.X, Is.LessThanOrEqualTo(FirefighterEnterX));
             Assert.That(firefighter.FacingLeft, Is.True, "the Firefighter walks toward the family");
             Assert.That(c.actionBar.IsVisible, Is.False, "the Action Bar waits for the Firefighter");
