@@ -863,6 +863,49 @@ namespace DisasterSafety.EditorTools
                 new Vector2(23f - 7.5f, 20f - 5.5f) * Px);
             tanodCast.gameObject.SetActive(false);
 
+            // Typhoon Normal 2 ("during", heavy Rain, Wind and Dark Sky): the storm in the window and the TV reading
+            // SIGNAL NO. 2, which says the warning in a speech bubble. The module lies on the table, and the school
+            // bag (Fire's classroom_bag) goes down on the floor by the table. The bag in the Student's hand, the
+            // module in front of the seated Student and the table front are built with the Student below.
+            // Placements are in ArtSource/README-rollout.md (Typhoon Batch 2, window registration; Batch 6,
+            // Normal 2). The door stays closed.
+            var schoolCast = Stretch(Rect("Typhoon Normal 2 Cast", shaking));
+            var schoolTyphoon = schoolCast.gameObject.AddComponent<TyphoonEffect>();
+            schoolTyphoon.layers = BuildTyphoonLayers(schoolCast, "Level/v2/home_window_storm", 304, 72);
+            var signalTwoTv = BuildProp(schoolCast, "typhoon_tv_signal_2", "Level/v2/home_tv_signal_2", 90, 95,
+                Vector2.zero);
+            schoolTyphoon.warningBubble = BuildTvBubble(schoolCast);
+            schoolTyphoon.warning = UIStrings.WarningClassesSuspended;
+            var module = BuildProp(schoolCast, "typhoon_module", "Level/v2/home_module", 226, 178, Vector2.zero);
+            var floorBag = BuildProp(schoolCast, "typhoon_school_bag_floor", "Level/v2/classroom_bag", 172, 215,
+                Vector2.zero, visible: false);
+            schoolCast.gameObject.SetActive(false);
+
+            // Typhoon Normal 4 ("during", heavy Rain, Wind and Dark Sky, no warning): through the window the tree
+            // sways, the mangoes lie still on the grass and the clothes sway on the line. Mom sits by the sofa.
+            // The window inserts share the window origin (ArtSource/README-rollout.md, Typhoon Batch 2 and
+            // Batch 6, Normal 4). Nothing moves through the air, and the door stays closed.
+            var yardViewCast = Stretch(Rect("Typhoon Normal 4 Cast", shaking));
+            var yardViewTyphoon = yardViewCast.gameObject.AddComponent<TyphoonEffect>();
+            var yardViewLayers = yardViewTyphoon.layers =
+                BuildTyphoonLayers(yardViewCast, "Level/v2/home_window_storm", 304, 72);
+            ArtImage((RectTransform)yardViewLayers.transform, "Window Mangoes", S("Level/v2/home_window_mangoes"), 304, 72);
+            var clothesFrames = Frames("Level/v2/home_window_clothes", 4);
+            yardViewLayers.sway = new[]
+            {
+                new TyphoonSway
+                {
+                    image = ArtImage((RectTransform)yardViewLayers.transform, "Window Clothes", clothesFrames[0], 304, 72)
+                        .GetComponent<Image>(),
+                    frames = clothesFrames,
+                },
+            };
+            var sittingMom = BuildMom(yardViewCast, 319f);
+            sittingMom.startY = 230f - 215f;
+            sittingMom.startPose = GrownUpPose.Sit;
+            sittingMom.PlaceAtStart();
+            yardViewCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
             setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
@@ -871,6 +914,22 @@ namespace DisasterSafety.EditorTools
             setting.student.girl.flashlight = Frames("Student/girl_flashlight", 2);
             var tableFront = ArtImage(shaking, "Table Front", S("Level/v2/table_front"), 174, 188).gameObject;
             tableFront.SetActive(false);
+
+            // Typhoon Normal 2's school bag starts in the Student's hand, held by its handle at the hip (Typhoon
+            // Batch 6, Normal 2 placements). It sits on the shared Student, so it shows only in Normal 2. The table
+            // front hides the seated Student's legs, and the module is drawn again in front of the seated Student;
+            // both are props that Try Again hides again. All three draw over the Student.
+            var heldBag = BuildProp(schoolCast, "typhoon_school_bag", "Level/v2/classroom_bag", 0, 0,
+                new Vector2(15f, 1f) * Px);
+            var held = (RectTransform)heldBag.transform;
+            held.SetParent(setting.student.Hands, false);
+            held.anchorMin = held.anchorMax = Vector2.zero;
+            held.anchoredPosition = heldBag.holdOffset;
+            heldBag.gameObject.SetActive(false);
+            var schoolTableFront = BuildProp(shaking, "typhoon_table_front", "Level/v2/table_front", 174, 188,
+                Vector2.zero, visible: false);
+            var moduleFront = BuildProp(shaking, "typhoon_module_front", "Level/v2/home_module", 226, 178,
+                Vector2.zero, visible: false);
 
             // Leave the board and boxes visible without raising the table Reaction into Hint.
             var raisedReaction = new Vector2(0f, 132f);
@@ -927,6 +986,21 @@ namespace DisasterSafety.EditorTools
                     reactionPosition = new Vector2(150f, 8f),
                     typhoon = tanodTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = true,
                     props = new[] { goBag, floorToy }, grownUps = new[] { tanodMom, tanod },
+                },
+                new LevelStart
+                {
+                    level = "Typhoon/Normal/2", x = 144f, cast = schoolCast.gameObject,
+                    typhoon = schoolTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = true,
+                    props = new[] { signalTwoTv, heldBag, floorBag, module, moduleFront, schoolTableFront },
+                    shownOnlyHere = new[] { heldBag.gameObject },
+                },
+                new LevelStart
+                {
+                    // Left of the Student, so "I'm safe!" beside Mom never covers her face.
+                    level = "Typhoon/Normal/4", x = 165f, cast = yardViewCast.gameObject,
+                    reactionPosition = new Vector2(-120f, 8f),
+                    typhoon = yardViewTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = true,
+                    grownUps = new[] { sittingMom },
                 },
             };
             setting.actOuts = new[]
@@ -1206,6 +1280,72 @@ namespace DisasterSafety.EditorTools
                     key = "see_tanod", stopAfter = 1,
                     steps = new[] { ActOutStep.Walk(329f), ActOutStep.Face(false) },
                 },
+                // Typhoon Normal 2's Unsafe Choices stop on clear floor before the closed door (x 16 to 72), 31 pixels
+                // apart. Walk to school carries the school bag toward the door.
+                new ActOut
+                {
+                    key = "walk_school", stopAfter = 1,
+                    steps = new[] { ActOutStep.Carry(95f), ActOutStep.Face(left: true) },
+                },
+                // Go out to play walks toward the door with the bag still in hand (design N2).
+                new ActOut
+                {
+                    key = "play_rain", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(126f), ActOutStep.Face(left: true) },
+                },
+                // Typhoon Normal 2's Safe Choice (design N2): the Student sets the bag down by the table, goes round
+                // to the far side, sits at the table behind its front and writes in the module, then stands up beside
+                // the table and plays happy.
+                new ActOut
+                {
+                    key = "do_module",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(180f),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.22f),
+                        ActOutStep.PropHide(heldBag.gameObject),
+                        ActOutStep.PropShow(floorBag.gameObject),
+                        ActOutStep.Wait(0.22f),
+                        ActOutStep.Walk(282f),
+                        ActOutStep.PropShow(schoolTableFront.gameObject),
+                        ActOutStep.PropHide(module.gameObject),
+                        ActOutStep.PropShow(moduleFront.gameObject),
+                        ActOutStep.StageStudent(235f, 230f - 201f),
+                        ActOutStep.Pose(StudentPose.Sit, 0.6f),
+                        ActOutStep.Pose(StudentPose.Pack, 0.8f),
+                        ActOutStep.PropHide(moduleFront.gameObject),
+                        ActOutStep.PropShow(module.gameObject),
+                        ActOutStep.PropHide(schoolTableFront.gameObject),
+                        ActOutStep.StageStudent(235f, 0f),
+                        ActOutStep.Walk(282f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Typhoon Normal 4's Unsafe Choices stop on clear floor before the closed door, 30 pixels apart. Pick up
+                // the mangoes walks toward the door; Bring in the clothes also reaches toward the knob, short of it.
+                new ActOut
+                {
+                    key = "pick_mangoes", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(120f), ActOutStep.Face(left: true) },
+                },
+                new ActOut
+                {
+                    key = "bring_clothes", stopAfter = 2, stopPose = StudentPose.Reach,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(90f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Reach, 0.5f),
+                    },
+                },
+                // Typhoon Normal 4's Safe Choice (design N4): the Student walks away from the door to Mom, sits
+                // beside her, then stands up and plays happy.
+                new ActOut
+                {
+                    key = "stay_inside",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(292f), ActOutStep.Pose(StudentPose.Sit, 0.5f), ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
             };
             return setting;
         }
@@ -1311,6 +1451,19 @@ namespace DisasterSafety.EditorTools
         // The TV reading SIGNAL NO. 1 in the Typhoon Easy 1 and Easy 3 casts.
         static LevelProp BuildTyphoonTv(RectTransform cast) =>
             BuildProp(cast, "typhoon_tv_signal_1", "Level/v2/home_tv_signal_1", 90, 95, Vector2.zero);
+
+        // Typhoon Normal 2's TV says the warning in a speech bubble under the screen, between the TV and the board.
+        // It stays clear of the Caption, which covers the art down to about row 100 at 2400 x 1080, and the Hint.
+        static SpeechBubble BuildTvBubble(RectTransform cast)
+        {
+            var bubble = BuildSpeechBubble(cast, 480f, 104f);
+            var b = (RectTransform)bubble.transform;
+            b.anchorMin = b.anchorMax = new Vector2(0f, 1f);
+            b.pivot = new Vector2(0.5f, 1f);
+            b.anchoredPosition = new Vector2(115f * Px, -124f * Px);
+            bubble.Hide();
+            return bubble;
+        }
 
         // Mom standing in the living room with her feet on art row footY, with a reach toward a prop beside her.
         static GrownUpActor BuildStandingMom(RectTransform cast, float x, float footY)
