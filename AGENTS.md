@@ -23,6 +23,13 @@ A full PlayMode run takes about 26 minutes, and the screenshot batch takes about
 "C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -projectPath D:/GameDEV/DisasterSafety-redesign -executeMethod DisasterSafety.EditorTools.MenuScreenshots.CaptureBatch -shotsDir D:/GameDEV/DisasterSafety-redesign/Screenshots -shotsOnly typhoon-n2,typhoon-n4 -logFile shots-quick.log
 ```
 
+To save time, run the checks with `tools/run-checks.ps1`. It runs PlayMode in a mirrored copy of the project (`D:/GameDEV/DisasterSafety-runner`) at the same time as EditMode and the screenshots here. It puts back `Boot.unity`, `MainMenu.unity` and `ProjectSettings.asset` at the end, and it writes the logs and results to `Logs/checks/<time>`. Add `-Build` when `ProjectBuilder*.cs` or the art changed. The quick options are `-TestFilter`, `-PlaySpeed` and `-ShotsOnly`:
+
+```
+powershell -ExecutionPolicy Bypass -File tools/run-checks.ps1 -Build
+powershell -ExecutionPolicy Bypass -File tools/run-checks.ps1 -TestFilter TyphoonLevelPlayTests -PlaySpeed 4 -ShotsOnly typhoon-n2,typhoon-n4
+```
+
 `-testFilter` runs only the tests whose names match it. `-playSpeed N` (1 to 10) makes game time run N times faster. The full run stays at speed 1, because some tests count real seconds. `-shotsOnly` writes only the shots whose names start with one of the given prefixes.
 
 ## Code rules
