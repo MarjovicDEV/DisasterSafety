@@ -31,13 +31,15 @@ namespace DisasterSafety.Tests
             dir = Path.Combine(Path.GetTempPath(), "ds-level-tests-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             GameServices.Reset();
-            Time.timeScale = 1f;
+            // These tests time music ducking, Pause and panels that run in real time, so they keep speed 1 even when
+            // the run passes -playSpeed.
+            TestPlaySpeed.Reset();
         }
 
         [TearDown]
         public void TearDown()
         {
-            Time.timeScale = 1f;
+            TestPlaySpeed.Reset();
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
         }
 

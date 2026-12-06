@@ -31,13 +31,13 @@ namespace DisasterSafety.Tests
             dir = Path.Combine(Path.GetTempPath(), "ds-fire-tests-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             GameServices.Reset();
-            Time.timeScale = 1f;
+            TestPlaySpeed.Apply();
         }
 
         [TearDown]
         public void TearDown()
         {
-            Time.timeScale = 1f;
+            TestPlaySpeed.Reset();
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
         }
 
