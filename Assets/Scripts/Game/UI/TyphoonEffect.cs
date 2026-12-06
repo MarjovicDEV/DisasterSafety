@@ -13,8 +13,10 @@ namespace DisasterSafety.Game.UI
     public sealed class TyphoonEffect : MonoBehaviour
     {
         public TyphoonLayers layers;
-        [Tooltip("Who says the warning in a speech bubble, or empty when the Caption tells the situation.")]
+        [Tooltip("Who says the warning in a speech bubble, or empty when a thing says it or the Caption tells the situation.")]
         public GrownUpActor warner;
+        [Tooltip("The speech bubble of a thing that says the warning when no Grown-up does, such as the TV.")]
+        public SpeechBubble warningBubble;
         [Tooltip("The warning line, from UIStrings.")]
         public string warning;
         [Tooltip("How long the warning bubble shows before the Student is surprised.")]
@@ -26,6 +28,9 @@ namespace DisasterSafety.Game.UI
 
         TyphoonRain rain;
         bool wind;
+
+        /// <summary>The bubble the warning shows in: the warner's, or the TV's. Null when the Caption tells the situation.</summary>
+        public SpeechBubble WarningBubble => warner != null ? warner.bubble : warningBubble;
 
         public TyphoonRain Rain => rain;
         public bool Wind => wind;
@@ -52,9 +57,15 @@ namespace DisasterSafety.Game.UI
                 yield return warner.WalkTo(warner.startX, warner.startY);
                 warner.PlaceAtStart();
             }
-            if (warner != null && !string.IsNullOrEmpty(warning))
+            if (WarningBubble != null && !string.IsNullOrEmpty(warning))
             {
-                warner.Say(warning, warningSeconds);
+                if (warner != null) warner.Say(warning, warningSeconds);
+                else
+                {
+                    // A thing such as the TV says the warning in its own bubble, with the same voice blip.
+                    warningBubble.Say(warning, warningSeconds);
+                    AudioManager.PlayBlip(1f);
+                }
                 yield return new WaitForSeconds(warningSeconds * 0.6f);
             }
         }
