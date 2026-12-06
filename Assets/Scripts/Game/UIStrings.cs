@@ -204,8 +204,8 @@ namespace DisasterSafety.Game
         public const string ActOutSparks = "Dad, sparks!"; // FI-12, FI-54
         /// <summary>The shout that starts a home Fire Level and warns everyone (F5).</summary>
         public const string ShoutFire = "Fire!"; // FI-12
-        /// <summary>The Teacher's warning that starts Typhoon Normal 1 (design T4).</summary>
-        public const string WarningClassesSuspended = "Signal No. 2. Classes are suspended."; // TY-12
+        /// <summary>The Teacher's warning that starts Typhoon Normal 1, and the TV's in Normal 2 (design T4).</summary>
+        public const string WarningClassesSuspended = "Signal No. 2. Classes are suspended."; // TY-12, TY-16
         /// <summary>The Student tells Mom the TV news in Typhoon Easy 1 (no judging words, no Stars).</summary>
         public const string ActOutTellMomTyphoon = "Mom, a typhoon!";
         /// <summary>The Barangay Tanod's megaphone warning that starts Typhoon Normal 5 (design T4).</summary>
