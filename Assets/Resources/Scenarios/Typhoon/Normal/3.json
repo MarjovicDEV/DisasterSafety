@@ -1,0 +1,41 @@
+{
+    "level": "Typhoon/Normal/3",
+    "phase": "during",
+    "setting": "bedroom",
+    "goal": { "text": "Stay away from windows in a strong wind.", "sources": ["TY-33"] },
+    "intro": { "text": "The wind is loud. The window rattles!" },
+    "hint": { "text": "Go to a room away from the window glass.", "sources": ["TY-33"] },
+    "lesson": {
+        "text": "Strong wind can break windows. Stay in an inside room with your family.",
+        "sources": ["TY-04", "TY-33"]
+    },
+    "choices": [
+        {
+            "id": "living_room",
+            "label": "Go to the living room with Mom",
+            "icon": "icon_typhoon_living_room",
+            "action": "living_room",
+            "safe": true,
+            "feedback": "The living room is away from the window. Stay there with Mom.",
+            "sources": ["TY-33", "TY-32"]
+        },
+        {
+            "id": "watch_window",
+            "label": "Watch the storm at the window",
+            "icon": "icon_typhoon_watch_window",
+            "action": "watch_window",
+            "safe": false,
+            "feedback": "Strong wind can break the glass. Stay away from windows.",
+            "sources": ["TY-04", "TY-05", "TY-33"]
+        },
+        {
+            "id": "open_window",
+            "label": "Open the window",
+            "icon": "icon_typhoon_open_window",
+            "action": "open_window",
+            "safe": false,
+            "feedback": "Keep windows closed in a storm. Stay away from them.",
+            "sources": ["TY-38", "TY-33"]
+        }
+    ]
+}
