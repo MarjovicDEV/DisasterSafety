@@ -863,6 +863,374 @@ namespace DisasterSafety.Tests
             Assert.That(c.Attempt.LastChoiceSafe, Is.True);
         }
 
+        static readonly LevelId NormalTwo = new LevelId(Episode.Typhoon, Difficulty.Normal, 2);
+        static readonly LevelId NormalFour = new LevelId(Episode.Typhoon, Difficulty.Normal, 4);
+
+        // The right edge of the closed living room door, in art pixels (the door spans x 16 to 72). No Unsafe stop in
+        // Normal 2 or Normal 4 reaches it.
+        const float DoorRight = 72f;
+
+        // Normal 2's props: the TV showing SIGNAL NO. 2, the school bag in the Student's hand and the same bag on the
+        // floor by the table, the module booklet on the table and its copy drawn in front of the seated Student, and the
+        // table front that hides the Student's legs. Try Again puts each back as it started.
+        static readonly string[] NormalTwoProps =
+        {
+            "typhoon_tv_signal_2", "typhoon_school_bag", "typhoon_school_bag_floor", "typhoon_module",
+            "typhoon_module_front", "typhoon_table_front",
+        };
+
+        static readonly string[] NormalTwoShownAtStart = { "typhoon_tv_signal_2", "typhoon_school_bag", "typhoon_module" };
+
+        static void AssertNormalTwoAtStart(LevelController c, string when)
+        {
+            foreach (var key in NormalTwoProps)
+            {
+                Assert.That(Prop(c, key).AtStart, Is.True, when + ": " + key);
+                Assert.That(PropVisible(c, key), Is.EqualTo(Array.IndexOf(NormalTwoShownAtStart, key) >= 0), when + ": " + key);
+            }
+            Assert.That(Prop(c, "typhoon_school_bag").transform.IsChildOf(c.Student.transform), Is.True,
+                when + ": the school bag is back in the Student's hand");
+        }
+
+        [TestCase(2)]
+        [TestCase(4)]
+        public void TyphoonNormal2And4_ArePlayable_InTheHome_AndStartTheTyphoonEffect(int number)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Normal, number);
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(level), Is.True);
+            Assert.That(library.TryGet(level, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("home"));
+            Assert.That(scenario.StartsTyphoonEffect, Is.True, level.Key + " is a \"during\" Level");
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design N2, T3 and T4: heavy Rain, Wind and Dark Sky fade in at the window, then the TV says the warning in a
+        // speech bubble, then the Student is surprised, then the Action Bar slides up. The Student starts in uniform
+        // with the school bag in hand.
+        [UnityTest]
+        public IEnumerator TyphoonNormal2_TheTvSaysTheWarning_AfterTheLayersFadeIn_AndBeforeTheSurprisedPose()
+        {
+            yield return StartLevel(NormalTwo);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_v2"));
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Normal 2 starts the Typhoon effect");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(typhoon.Wind, Is.True);
+            Assert.That(typhoon.layers.window.gameObject.activeInHierarchy, Is.True, "the storm shows in the window");
+            Assert.That(typhoon.layers.opacity.alpha, Is.LessThan(1f), "the layers fade in");
+            Assert.That(c.Student.X, Is.EqualTo(144f));
+            Assert.That(PropVisible(c, "typhoon_tv_signal_2"), Is.True, "the TV shows SIGNAL NO. 2");
+            Assert.That(PropVisible(c, "typhoon_school_bag"), Is.True, "the Student holds the school bag");
+            Assert.That(Prop(c, "typhoon_school_bag").transform.IsChildOf(c.Student.transform), Is.True);
+            Assert.That(LevelMom(c), Is.Null, "nobody else is in the room");
+            Assert.That(typhoon.warner, Is.Null, "no Grown-up says the warning");
+            var bubble = typhoon.WarningBubble;
+            Assert.That(bubble, Is.Not.Null, "the TV has a speech bubble");
+
+            var blips = AudioManager.BlipsPlayed;
+            for (var t = 0f; t < 10f && !bubble.gameObject.activeSelf; t += Time.unscaledDeltaTime)
+            {
+                Assert.That(c.Student.CurrentSprite.name, Does.Not.Contain("surprised"), "not surprised before the warning");
+                Assert.That(c.actionBar.IsVisible, Is.False);
+                yield return null;
+            }
+            Assert.That(bubble.gameObject.activeSelf, Is.True, "the TV warning shows");
+            Assert.That(typhoon.layers.opacity.alpha, Is.EqualTo(1f), "the warning comes after the layers fade in");
+            Assert.That(bubble.Line, Is.EqualTo(UIStrings.WarningClassesSuspended));
+            Assert.That(AudioManager.BlipsPlayed, Is.EqualTo(blips + 1), "the warning plays one voice blip");
+            Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "the warning is the only line");
+            Assert.That(AudioManager.HeavyRainPlaying && AudioManager.WindLoopPlaying, Is.True, "heavy rain and wind play");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                yield return null;
+            }
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            yield return ActionBarShown(c);
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(3), "a Normal Level shows three Choices");
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False, "a typhoon never shakes the scene");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal2_SafeChoice_PutsTheBagDown_SitsAtTheTable_AndWritesInTheModule_ThenStandsHappy_Boy() =>
+            PlayNormalTwoSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal2_SafeChoice_PutsTheBagDown_SitsAtTheTable_AndWritesInTheModule_ThenStandsHappy_Girl() =>
+            PlayNormalTwoSafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalTwoSafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            AssertNormalTwoAtStart(c, "start");
+            var prefix = kind == StudentKind.Boy ? "boy_" : "girl_";
+
+            Tap(c, "do_module");
+            yield return WaitFor(() => PropVisible(c, "typhoon_school_bag_floor"), "the Student puts the bag down", 10f);
+            Assert.That(PropVisible(c, "typhoon_school_bag"), Is.False, "the bag is out of the Student's hand");
+            Assert.That(c.Student.X, Is.EqualTo(180f), "the bag goes down by the table");
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "crouch_"), "the Student crouches to set it down");
+
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "sit_"), "the Student sits at the table", 10f);
+            Assert.That(PropVisible(c, "typhoon_table_front"), Is.True, "the table hides the Student's legs");
+            Assert.That(c.Student.X, Is.EqualTo(235f));
+            Assert.That(c.Student.Y, Is.EqualTo(230f - 201f), "behind the table");
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "pack_"), "the Student writes in the module", 10f);
+            Assert.That(PropVisible(c, "typhoon_module_front"), Is.True, "the module lies in front of the Student");
+            Assert.That(PropVisible(c, "typhoon_module"), Is.False);
+
+            // Done writing, the Student stands up, steps out from behind the table and plays happy.
+            yield return WaitFor(() => c.Student.Pose == StudentPose.Happy, "the Student stands up and plays happy", 10f);
+            Assert.That(PropVisible(c, "typhoon_table_front"), Is.False, "the Student is out from behind the table");
+            Assert.That(PropVisible(c, "typhoon_module"), Is.True, "the module lies on the table again");
+            Assert.That(PropVisible(c, "typhoon_module_front"), Is.False);
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(c.Student.X, Is.EqualTo(282f), "beside the table");
+            Assert.That(c.Student.Y, Is.EqualTo(0f), "standing on the floor");
+            Assert.That(PropArtFrame(Prop(c, "typhoon_school_bag_floor")).Overlaps(StudentFrame(c)), Is.False,
+                "the bag stays in view on the floor");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            Assert.That(AudioManager.RainLoopPlaying, Is.True, "the storm goes on outside");
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        // Walk to school carries the bag in both arms toward the door; Go out to play walks toward the door with the bag
+        // still in hand. Both stop on clear floor inside the room, at clearly different points, short of the closed
+        // door. Try Again puts the Student, the bag, the module and the table front back.
+        [UnityTest]
+        public IEnumerator TyphoonNormal2_UnsafeChoices_StopBeforeTheClosedDoor_AndTryAgainResetsTheCast_Boy() =>
+            PlayNormalTwoUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal2_UnsafeChoices_StopBeforeTheClosedDoor_AndTryAgainResetsTheCast_Girl() =>
+            PlayNormalTwoUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalTwoUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+
+            foreach (var (action, stopX, stride) in new[] { ("walk_school", 95f, StudentPose.Carry), ("play_rain", 126f, StudentPose.Walk) })
+            {
+                Tap(c, action);
+                yield return WaitFor(() => c.Student.IsWalking, action + ": the Student walks", 5f);
+                Assert.That(c.Student.Pose, Is.EqualTo(stride), action + ": the stride");
+                // The hidden bubble keeps its last line after Try Again, so wait for it to show again.
+                yield return WaitFor(() => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
+                    "Hmm, wait...", 10f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on clear floor");
+                Assert.That(c.Student.Y, Is.EqualTo(0f), action);
+                Assert.That(c.Student.FacingLeft, Is.True, action + ": the Student faces the door");
+                Assert.That(StudentFrame(c).xMin, Is.GreaterThan(DoorRight), action + " stops before the door");
+                Assert.That(PropVisible(c, "typhoon_school_bag"), Is.True, action + ": the bag stays in hand");
+                Assert.That(PropVisible(c, "typhoon_school_bag_floor"), Is.False, action + ": no bag on the floor");
+                Assert.That(PropVisible(c, "typhoon_table_front"), Is.False, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(144f), action);
+                AssertNormalTwoAtStart(c, action);
+                Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "the storm goes on");
+            }
+        }
+
+        // Try Again after a stop puts the bag back in hand, so the Safe Choice still sets it down and sits to write.
+        [UnityTest]
+        public IEnumerator TyphoonNormal2_TryAgainAfterTheStop_ThenTheSafeChoice_StillCompletes()
+        {
+            yield return StartLevel(NormalTwo);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "play_rain");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Tap(c, "do_module");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 20f);
+            Assert.That(c.Student.X, Is.EqualTo(282f));
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(PropVisible(c, "typhoon_school_bag_floor"), Is.True);
+            Assert.That(PropVisible(c, "typhoon_school_bag"), Is.False);
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Normal 2's TV, bag and module show only in Normal 2: Normal 5 shares the home and shows none of them.
+        [UnityTest]
+        public IEnumerator TyphoonNormal5_InTheHome_ShowsNoNormal2Prop()
+        {
+            yield return StartLevel(NormalFive);
+            var c = Level();
+            foreach (var prop in c.ActiveSetting.GetComponentsInChildren<LevelProp>())
+                Assert.That(Array.IndexOf(NormalTwoProps, prop.key), Is.LessThan(0), prop.key + " shows in Normal 5");
+            Assert.That(c.ActiveSetting.ActiveTyphoon.WarningBubble, Is.SameAs(Tanod(c).bubble));
+        }
+
+        static Transform WindowMangoes(TyphoonLayers layers) =>
+            Array.Find(layers.GetComponentsInChildren<Transform>(true), t => t.name == "Window Mangoes");
+
+        // Design N4, T3 and the spec: no warning bubble plays, and the Caption tells the situation. Through the window the
+        // mangoes lie still on the grass; only the tree and the clothes on the line sway, and nothing flies. Mom sits
+        // by the sofa, and the door stays closed.
+        [UnityTest]
+        public IEnumerator TyphoonNormal4_HasNoWarning_TheMangoesLieStill_AndOnlyTheTreeAndTheClothesSway()
+        {
+            yield return StartLevel(NormalFour);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_v2"));
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Normal 4 starts the Typhoon effect");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(typhoon.Wind, Is.True);
+            Assert.That(typhoon.WarningBubble, Is.Null, "Normal 4 has no warning bubble");
+            Assert.That(string.IsNullOrEmpty(typhoon.warning), Is.True);
+            var layers = typhoon.layers;
+            Assert.That(layers.opacity.alpha, Is.LessThan(1f), "the layers fade in");
+            Assert.That(layers.window.gameObject.activeInHierarchy, Is.True, "the storm and the swaying tree in the window");
+            Assert.That(layers.sway.Length, Is.EqualTo(1), "only the clothes on the line sway beside the tree");
+            Assert.That(layers.sway[0].image.gameObject.activeInHierarchy, Is.True);
+            Assert.That(layers.leaves.Length, Is.EqualTo(0), "no leaves blow past the window");
+            var mangoes = WindowMangoes(layers);
+            Assert.That(mangoes, Is.Not.Null, "the mangoes lie on the grass outside the window");
+            Assert.That(mangoes.gameObject.activeInHierarchy, Is.True);
+            Assert.That(c.Student.X, Is.EqualTo(165f));
+            var mom = LevelMom(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the Normal 4 cast");
+            Assert.That(mom.X, Is.EqualTo(319f));
+            Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Sit), "Mom sits by the sofa");
+
+            var mangoSprite = mangoes.GetComponent<UnityEngine.UI.Image>().sprite;
+            var mangoPlace = ((RectTransform)mangoes).anchoredPosition;
+            var windowStart = layers.window.sprite;
+            var clothesStart = layers.sway[0].image.sprite;
+            var clothesPlace = ((RectTransform)layers.sway[0].image.transform).anchoredPosition;
+            bool treeSwayed = false, clothesSwayed = false, surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning bubble");
+                Assert.That(mom.bubble == null || !mom.bubble.gameObject.activeSelf, Is.True, "Mom says no warning");
+                Assert.That(mangoes.GetComponent<UnityEngine.UI.Image>().sprite, Is.SameAs(mangoSprite), "the mangoes lie still");
+                Assert.That(((RectTransform)mangoes).anchoredPosition, Is.EqualTo(mangoPlace), "no mango falls through the air");
+                Assert.That(((RectTransform)layers.sway[0].image.transform).anchoredPosition, Is.EqualTo(clothesPlace),
+                    "the clothes sway in their place");
+                treeSwayed |= layers.window.sprite != windowStart;
+                clothesSwayed |= layers.sway[0].image.sprite != clothesStart;
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                yield return null;
+            }
+            Assert.That(treeSwayed, Is.True, "the tree sways");
+            Assert.That(clothesSwayed, Is.True, "the clothes sway");
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            yield return ActionBarShown(c);
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(3));
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False);
+            Assert.That(AudioManager.HeavyRainPlaying && AudioManager.WindLoopPlaying, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal4_SafeChoice_WalksAwayFromTheDoor_AndSitsBesideMom_ThenStandsHappy_Boy() => PlayNormalFourSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal4_SafeChoice_WalksAwayFromTheDoor_AndSitsBesideMom_ThenStandsHappy_Girl() => PlayNormalFourSafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalFourSafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalFour, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            var prefix = kind == StudentKind.Boy ? "boy_" : "girl_";
+
+            Tap(c, "stay_inside");
+            yield return WaitFor(() => c.Student.IsWalking, "the Student walks", 5f);
+            Assert.That(c.Student.FacingLeft, Is.False, "away from the door, toward Mom");
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "sit_"), "the Student sits beside Mom", 10f);
+            Assert.That(c.Student.X, Is.EqualTo(292f));
+            Assert.That(Gap(StudentFrame(c), GrownUpFrame(mom)), Is.LessThanOrEqualTo(4f), "beside Mom");
+            // Then the Student stands up beside Mom and plays happy.
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy), "the Student stands and plays happy");
+            Assert.That(c.Student.X, Is.EqualTo(292f));
+            Assert.That(Gap(StudentFrame(c), GrownUpFrame(mom)), Is.LessThanOrEqualTo(4f), "still beside Mom");
+            Assert.That(mom.AtStart, Is.True, "Mom stays sitting by the sofa");
+            Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Sit));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        // Pick up the mangoes stops on clear floor; Bring in the clothes stops 30 pixels nearer the closed door and reaches
+        // toward the knob without touching it. Try Again puts the Student and Mom back.
+        [UnityTest]
+        public IEnumerator TyphoonNormal4_UnsafeChoices_StopBeforeTheClosedDoor_AndTryAgainResetsTheCast_Boy() =>
+            PlayNormalFourUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal4_UnsafeChoices_StopBeforeTheClosedDoor_AndTryAgainResetsTheCast_Girl() =>
+            PlayNormalFourUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalFourUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalFour, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+
+            foreach (var (action, stopX) in new[] { ("pick_mangoes", 120f), ("bring_clothes", 90f) })
+            {
+                Tap(c, action);
+                yield return WaitFor(() => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
+                    "Hmm, wait...", 10f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on clear floor");
+                Assert.That(c.Student.FacingLeft, Is.True, action + ": the Student faces the door");
+                Assert.That(StudentFrame(c).xMin, Is.GreaterThan(DoorRight), action + " stops before the door");
+                if (action == "bring_clothes")
+                    Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Reach), "reaches toward the knob");
+                Assert.That(mom.AtStart, Is.True, action + ": Mom stays by the sofa");
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(165f), action);
+                Assert.That(mom.AtStart, Is.True, action);
+                Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Sit), action);
+                Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "the storm goes on");
+            }
+        }
+
+        // Try Again after a stop puts everything back, so the Safe Choice still ends happy beside Mom.
+        [UnityTest]
+        public IEnumerator TyphoonNormal4_TryAgainAfterTheStop_ThenTheSafeChoice_StillCompletes()
+        {
+            yield return StartLevel(NormalFour);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "bring_clothes");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Tap(c, "stay_inside");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 20f);
+            Assert.That(c.Student.X, Is.EqualTo(292f));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
