@@ -19,6 +19,8 @@ namespace DisasterSafety.Game.UI
     {
         public Image image;
         public Sprite[] frames;
+        [Tooltip("Seconds per frame, or 0 for the usual sway speed. The bedroom window rattles faster.")]
+        public float frameSeconds;
     }
 
     /// <summary>
@@ -109,7 +111,8 @@ namespace DisasterSafety.Game.UI
             if (Shown(window)) window.sprite = windowFrames[Mathf.FloorToInt(seconds / WindowFrameSeconds) % windowFrames.Length];
             foreach (var thing in sway ?? new TyphoonSway[0])
                 if (Shown(thing.image))
-                    thing.image.sprite = thing.frames[Mathf.FloorToInt(seconds / SwayFrameSeconds) % thing.frames.Length];
+                    thing.image.sprite = thing.frames[Mathf.FloorToInt(
+                        seconds / (thing.frameSeconds > 0f ? thing.frameSeconds : SwayFrameSeconds)) % thing.frames.Length];
             for (var i = 0; leaves != null && i < leaves.Length; i++)
                 if (Shown(leaves[i])) PlaceLeaf(i, seconds);
         }
