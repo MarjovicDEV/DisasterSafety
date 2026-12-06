@@ -16,6 +16,15 @@ Close the Unity Editor before any batch run, because a project open in the Edito
 
 `-runTests`, `CaptureBatch` and `BuildAndroidBatch` exit by themselves, so leave out `-quit`. `BuildAndroidBatch` runs the full build, then writes the test APK to `Builds/DisasterSafety-pilot.apk` (ignored by git). Run the build before the tests and the screenshots whenever `ProjectBuilder*.cs` or the art changed. A change is done when the build succeeds and both test runs report zero failures. Then read the screenshots for the screens you touched.
 
+A full PlayMode run takes about 26 minutes, and the screenshot batch takes about 10. While you fix, use these quick forms. Then run the full commands above once before the change is done:
+
+```
+"C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -projectPath D:/GameDEV/DisasterSafety-redesign -runTests -testPlatform PlayMode -testFilter "TyphoonLevelPlayTests" -playSpeed 4 -testResults playmode-quick.xml -logFile playmode-quick.log
+"C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -projectPath D:/GameDEV/DisasterSafety-redesign -executeMethod DisasterSafety.EditorTools.MenuScreenshots.CaptureBatch -shotsDir D:/GameDEV/DisasterSafety-redesign/Screenshots -shotsOnly typhoon-n2,typhoon-n4 -logFile shots-quick.log
+```
+
+`-testFilter` runs only the tests whose names match it. `-playSpeed N` (1 to 10) makes game time run N times faster. The full run stays at speed 1, because some tests count real seconds. `-shotsOnly` writes only the shots whose names start with one of the given prefixes.
+
 ## Code rules
 
 - Gameplay rules live in `Assets/Scripts/Core` (`DisasterSafety.Core`): plain C# with no MonoBehaviour, covered by EditMode tests.
