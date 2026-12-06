@@ -127,15 +127,17 @@ namespace DisasterSafety.Tests
         }
 
         // Earthquake Normal 1 uses picture, low_shelf and books_top. Fire Hard 1, 2 and 3 add their bedroom spots.
-        // Hard 3 opens the door from beside it, so its key is open_hot_door: one key names one Act-out.
+        // Hard 3 opens the door from beside it, so its key is open_hot_door: one key names one Act-out. Typhoon
+        // Normal 3 adds living_room, watch_window and open_window; Fire's open_door and jump_window are other Act-outs.
         [Test]
-        public void Bedroom_KeepsItsEarthquakeSpotsAndAddsFireHard1To3()
+        public void Bedroom_KeepsItsEarthquakeAndFireSpotsAndAddsTyphoonNormal3()
         {
-            Assert.That(ScenarioSettings.ActionSpots("bedroom"), Is.EquivalentTo(new[]
+            Assert.That(ScenarioSettings.ActionSpots("bedroom"), Is.EqualTo(new[]
             {
                 "picture", "low_shelf", "books_top", "hide_bed", "crawl_low", "run_standing", "get_toy",
                 "open_door", "feel_door", "hide_closet", "wait_bed",
                 "jump_window", "block_signal", "open_hot_door", "take_video",
+                "living_room", "watch_window", "open_window",
             }));
             Assert.That(ScenarioSettings.CanShake("bedroom"), Is.False);
         }
@@ -289,9 +291,9 @@ namespace DisasterSafety.Tests
             Assert.That(levels, Is.SupersetOf(new[]
             {
                 "Typhoon/Easy/1", "Typhoon/Easy/2", "Typhoon/Easy/3",
-                "Typhoon/Normal/1", "Typhoon/Normal/2", "Typhoon/Normal/4", "Typhoon/Normal/5",
+                "Typhoon/Normal/1", "Typhoon/Normal/2", "Typhoon/Normal/3", "Typhoon/Normal/4", "Typhoon/Normal/5",
             }));
-            foreach (var level in new[] { "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/4", "Normal/5" })
+            foreach (var level in new[] { "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/3", "Normal/4", "Normal/5" })
                 Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")), Is.True, level);
         }
 
@@ -333,6 +335,7 @@ namespace DisasterSafety.Tests
         [TestCase("Easy/3", "home", "before", "play_flashlight flashlight_bag", "flashlight_bag")]
         [TestCase("Normal/1", "classroom", "during", "walk_home stay_teacher wait_gate", "stay_teacher")]
         [TestCase("Normal/2", "home", "during", "walk_school play_rain do_module", "do_module")]
+        [TestCase("Normal/3", "bedroom", "during", "living_room watch_window open_window", "living_room")]
         [TestCase("Normal/4", "home", "during", "pick_mangoes bring_clothes stay_inside", "stay_inside")]
         [TestCase("Normal/5", "home", "during", "tell_tanod keep_playing see_tanod", "tell_tanod")]
         public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
@@ -375,6 +378,12 @@ namespace DisasterSafety.Tests
             "Strong wind can throw things. Stay indoors during the storm.", "TY-03 TY-32")]
         [TestCase("Normal/2", "do_module", "Stay home and do your module", "icon_typhoon_module", "do_module",
             "No classes at Signal No. 2. Stay indoors and do your module.", "TY-12 TY-15 TY-32")]
+        [TestCase("Normal/3", "living_room", "Go to the living room with Mom", "icon_typhoon_living_room", "living_room",
+            "The living room is away from the window. Stay there with Mom.", "TY-33 TY-32")]
+        [TestCase("Normal/3", "watch_window", "Watch the storm at the window", "icon_typhoon_watch_window", "watch_window",
+            "Strong wind can break the glass. Stay away from windows.", "TY-04 TY-05 TY-33")]
+        [TestCase("Normal/3", "open_window", "Open the window", "icon_typhoon_open_window", "open_window",
+            "Keep windows closed in a storm. Stay away from them.", "TY-38 TY-33")]
         [TestCase("Normal/4", "pick_mangoes", "Pick up the mangoes", "icon_typhoon_pick_mangoes", "pick_mangoes",
             "Fruit and branches can fall in strong wind. Stay inside.", "TY-46")]
         [TestCase("Normal/4", "bring_clothes", "Bring in the clothes", "icon_typhoon_bring_clothes", "bring_clothes",
@@ -429,16 +438,21 @@ namespace DisasterSafety.Tests
 
         // Normal 2: the TV shows SIGNAL NO. 2 and the Student is in uniform with the school bag (design N2). Normal 4:
         // the mangoes lie in the windy yard and the clothes are still on the line (design N4). Their intro is a story
-        // line with no finding, as approved on 2026-12-02.
+        // line with no finding, as approved on 2026-12-02. Normal 3: the wind is loud and the bedroom window rattles
+        // (design N3); its intro is a story line too.
         [TestCase("Normal/2", "Stay safe at home when there are no classes.", "TY-12 TY-32",
             "The TV says Signal No. 2. You are in your uniform.", "TY-16",
             "At Signal No. 2, your grade has no classes at school.", "TY-12",
             "At Signal No. 2, Grades 3 to 6 have no classes at school. Stay indoors and learn at home.", "TY-12 TY-32")]
+        [TestCase("Normal/3", "Stay away from windows in a strong wind.", "TY-33",
+            "The wind is loud. The window rattles!", "",
+            "Go to a room away from the window glass.", "TY-33",
+            "Strong wind can break windows. Stay in an inside room with your family.", "TY-04 TY-33")]
         [TestCase("Normal/4", "Stay indoors while the strong wind blows.", "TY-32 TY-46",
             "Mangoes are falling in the yard. The clothes are still out!", "",
             "Strong wind can make things fly. Stay inside.", "TY-46 TY-32",
             "Strong wind makes things fly and branches fall. Stay inside until the storm is over.", "TY-46 TY-32")]
-        public void TyphoonNormal2And4_KeepTheirApprovedCaptionHintAndLesson(string level, string goal, string goalSources,
+        public void TyphoonNormal2To4_KeepTheirApprovedCaptionHintAndLesson(string level, string goal, string goalSources,
             string intro, string introSources, string hint, string hintSources, string lesson, string lessonSources)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json"));
@@ -626,7 +640,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.phase, Is.EqualTo(ScenarioPhases.Before));
             Assert.That(s.setting, Is.EqualTo(ScenarioSettings.Bedroom));
             Assert.That(ScenarioSettings.CanShake(s.setting), Is.False);
-            // Fire Hard 1 to 3 share the bedroom and add their own spots (Bedroom_KeepsItsEarthquakeSpotsAndAddsFireHard1To3).
+            // Fire Hard 1 to 3 share the bedroom and add their own spots (Bedroom_KeepsItsEarthquakeAndFireSpotsAndAddsTyphoonNormal3).
             Assert.That(ScenarioSettings.ActionSpots(s.setting),
                 Is.SupersetOf(new[] { "picture", "low_shelf", "books_top" }));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(new[] { "picture", "low_shelf", "books_top" }));
