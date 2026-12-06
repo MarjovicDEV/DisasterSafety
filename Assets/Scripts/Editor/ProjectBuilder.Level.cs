@@ -510,6 +510,37 @@ namespace DisasterSafety.EditorTools
             outsideMom.frames.phone = Frames("GrownUp/mom_fire_call", 2);
             trapped.gameObject.SetActive(false);
 
+            // Typhoon Normal 3's cast ("during", heavy Rain, Wind and Dark Sky, no warning): the storm in the window,
+            // and over it the closed window rattling in the Wind on its own frames, in its place. The bedroom door
+            // (Fire's open frame) opens for the Safe exit, and Mom waits in the doorway. She is not one of the Level's
+            // Grown-ups, so she stays hidden at the start and after Try Again. Placements are in
+            // ArtSource/README-rollout.md (Typhoon Batch 2, window registration; Batch 6, Normal 3). The window
+            // stays closed, and nothing moves through the air. The bedroom art has no door, so the closed door is a
+            // prop too, as in Fire Hard 2 and 3.
+            var storm = Stretch(Rect("Typhoon Normal 3 Cast", group));
+            var stormTyphoon = storm.gameObject.AddComponent<TyphoonEffect>();
+            var stormLayers = stormTyphoon.layers = BuildTyphoonLayers(storm, "Level/v2/bedroom_window_storm", 53, 59);
+            var rattleFrames = Frames("Level/v2/bedroom_window_rattle", 2);
+            stormLayers.sway = new[]
+            {
+                new TyphoonSway
+                {
+                    image = ArtImage((RectTransform)stormLayers.transform, "Window Rattle", rattleFrames[0], 48, 54)
+                        .GetComponent<Image>(),
+                    frames = rattleFrames,
+                    frameSeconds = 0.12f,
+                },
+            };
+            var stormDoorClosed = BuildProp(storm, "typhoon_bedroom_door_closed", "Level/v2/bedroom_door_0", 319, 102,
+                Vector2.zero);
+            var stormDoor = BuildProp(storm, "typhoon_bedroom_door_open", "Level/v2/bedroom_door_1", 319, 102,
+                Vector2.zero, visible: false);
+            var doorwayMom = BuildMom(storm, 363f);
+            doorwayMom.startY = 230f - 211f;
+            doorwayMom.PlaceAtStart();
+            doorwayMom.SetVisible(false);
+            storm.gameObject.SetActive(false);
+
             setting.student = BuildStudent(group, withBubble: true);
             setting.student.boy.crawl = Frames("Student/boy_crawl", 4);
             setting.student.girl.crawl = Frames("Student/girl_crawl", 4);
@@ -550,6 +581,14 @@ namespace DisasterSafety.EditorTools
                     level = "Fire/Hard/3", x = trappedX, cast = trapped.gameObject,
                     props = new[] { bed, closedDoor, blanket, gap, cloth, windowOpen, yard },
                     grownUps = new[] { outsideMom, firefighter }, fire = trappedSmoke, smoke = true,
+                },
+                new LevelStart
+                {
+                    // Left of the Student, so "I'm safe!" beside Mom in the doorway never covers her face.
+                    level = "Typhoon/Normal/3", x = 290f, cast = storm.gameObject,
+                    reactionPosition = new Vector2(-200f, 8f),
+                    typhoon = stormTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = true,
+                    props = new[] { stormDoorClosed, stormDoor },
                 },
             };
 
@@ -733,6 +772,31 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "get_toy", stopAfter = 1, stopPose = StudentPose.Reach,
                     steps = new[] { ActOutStep.Walk(offBedX), ActOutStep.Walk(258f) },
+                },
+                // Typhoon Normal 3's Safe Choice (design N3, TY-33): walk away from the window to the bedroom door,
+                // which opens with Mom waiting in the doorway, and go out to her.
+                new ActOut
+                {
+                    key = "living_room",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(320f),
+                        ActOutStep.PropHide(stormDoorClosed.gameObject),
+                        ActOutStep.PropShow(stormDoor.gameObject),
+                        ActOutStep.StageActor(doorwayMom, 363f, 230f - 211f),
+                        ActOutStep.Wait(0.3f),
+                        ActOutStep.Walk(349f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Typhoon Normal 3's Unsafe stops stay on clear floor with the window closed. Watch the storm stops at
+                // the bed's end; Open the window walks on and reaches up toward the latch, well short of the window
+                // (its frame ends at x 120).
+                new ActOut { key = "watch_window", stopAfter = 0, steps = new[] { ActOutStep.Walk(225f) } },
+                new ActOut
+                {
+                    key = "open_window", stopAfter = 1, stopPose = StudentPose.ReachUp,
+                    steps = new[] { ActOutStep.Walk(143f), ActOutStep.Pose(StudentPose.ReachUp, 0.4f) },
                 },
             };
             return setting;
