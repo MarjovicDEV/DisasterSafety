@@ -121,6 +121,46 @@ namespace DisasterSafety.EditorTools
             CaptureSharedSettingLevel(c, scenarios, Shot, easyTwo, "typhoon-e2-girl", "play_ball", StudentKind.Girl);
 
             CaptureTyphoonNormalFive(c, scenarios, Shot);
+            CaptureTyphoonNormalTwo(c, scenarios, Shot);
+            CaptureTyphoonNormalFour(c, scenarios, Shot);
+        }
+
+        // Typhoon Normal 2 in the home (typhoon-n2-*): the storm fading in at the window with SIGNAL NO. 2 on the TV
+        // and the school bag in hand, the TV's warning bubble, then the Action Bar, the bag set down by the table, the
+        // Student sitting at the table, the Safe ending writing in the module and both stops before the door, for the
+        // boy and the girl.
+        static void CaptureTyphoonNormalTwo(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Normal, 2);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var student = c.ActiveSetting.student;
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+
+            typhoon.layers.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("typhoon-n2-fade", Array.Empty<ScreenPanel>());
+            typhoon.layers.ShowAt(2f);
+            student.ShowFrame(StudentPose.Surprised, 0);
+            typhoon.WarningBubble.Say(typhoon.warning);
+            shot("typhoon-n2-warning", Array.Empty<ScreenPanel>());
+            typhoon.WarningBubble.Hide();
+            student.ShowFrame(StudentPose.Idle, 0);
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n2", "walk_school", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n2-girl", "walk_school", StudentKind.Girl);
+        }
+
+        // Typhoon Normal 4 in the home (typhoon-n4-*): the storm fading in at the window over the mangoes on the grass
+        // and the clothes on the line, with no warning, then the Action Bar, the Safe ending beside Mom and both stops
+        // before the door, for the boy and the girl.
+        static void CaptureTyphoonNormalFour(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Normal, 4);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            c.ActiveSetting.ActiveTyphoon.layers.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("typhoon-n4-fade", Array.Empty<ScreenPanel>());
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n4", "pick_mangoes", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n4-girl", "pick_mangoes", StudentKind.Girl);
         }
 
         // Typhoon Normal 5 in the home (typhoon-n5-*): the storm fading in with the Tanod behind the wall, the Tanod
@@ -582,6 +622,14 @@ namespace DisasterSafety.EditorTools
                         case ActOutStepKind.PropShow:
                             var shownProp = step.target.GetComponent<LevelProp>();
                             shownProp.Show();
+                            // Typhoon Normal 2: crouching by the table as the school bag goes down on the floor.
+                            if (act.key == "do_module" && shownProp.key == "typhoon_school_bag_floor")
+                            {
+                                student.PlaceAt(x, y);
+                                student.Face(facingLeft);
+                                student.ShowFrame(StudentPose.Crouch, 0);
+                                shot(prefix + "-bag-down", Array.Empty<ScreenPanel>());
+                            }
                             if (shownProp.key == "home_extinguisher_discharge")
                                 shot(prefix + "-dad-extinguishes", Array.Empty<ScreenPanel>());
                             break;
@@ -746,8 +794,10 @@ namespace DisasterSafety.EditorTools
                         shot("h5-dad-entry", Array.Empty<ScreenPanel>());
                     }
 
-                    // Typhoon Normal 1: the Student sits at the desk and waits, then Mom comes in at the door.
-                    if (act.key == "stay_teacher" && step.kind == ActOutStepKind.Pose && step.pose == StudentPose.Sit)
+                    // Typhoon Normal 1: the Student sits at the desk and waits, then Mom comes in at the door. Typhoon
+                    // Normal 2: the Student sits at the table before writing in the module.
+                    if ((act.key == "stay_teacher" || act.key == "do_module") && step.kind == ActOutStepKind.Pose
+                        && step.pose == StudentPose.Sit)
                     {
                         student.PlaceAt(x, y);
                         student.Face(false);
@@ -829,6 +879,10 @@ namespace DisasterSafety.EditorTools
                 Outcome("-gate-stop", setting.ActOutFor("wait_gate"), false);
             if (s.SafeChoice.action == "tell_tanod")
                 Outcome("-window-stop", setting.ActOutFor("see_tanod"), false);
+            if (s.SafeChoice.action == "do_module")
+                Outcome("-rain-stop", setting.ActOutFor("play_rain"), false);
+            if (s.SafeChoice.action == "stay_inside")
+                Outcome("-clothes-stop", setting.ActOutFor("bring_clothes"), false);
             if (s.SafeChoice.action == "feel_door")
             {
                 Outcome("-closet-stop", setting.ActOutFor("hide_closet"), false);
