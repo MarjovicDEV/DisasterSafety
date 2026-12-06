@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 namespace DisasterSafety.Tests
 {
     /// <summary>
-    /// Typhoon Easy 1, Easy 3 and Normal 5 add their Act-outs to the living room (home). These tests open the built Level
+    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2 and Normal 4 add their Act-outs to the living room (home). These tests open the built Level
     /// scene and check that the Earthquake and Fire home Act-outs stay as they were: the same keys in the same
     /// order, the same step kinds, and the same step details (a hash of every field of every step).
     /// </summary>
@@ -51,6 +51,7 @@ namespace DisasterSafety.Tests
                 {
                     "tell_news", "cartoons", "flashlight_bag", "play_flashlight",
                     "tell_tanod", "keep_playing", "see_tanod",
+                    "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
                 }));
         }
 

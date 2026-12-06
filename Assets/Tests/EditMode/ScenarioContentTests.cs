@@ -288,17 +288,18 @@ namespace DisasterSafety.Tests
             var levels = Files().Select(Load).Select(s => s.level).ToList();
             Assert.That(levels, Is.SupersetOf(new[]
             {
-                "Typhoon/Easy/1", "Typhoon/Easy/2", "Typhoon/Easy/3", "Typhoon/Normal/1", "Typhoon/Normal/5",
+                "Typhoon/Easy/1", "Typhoon/Easy/2", "Typhoon/Easy/3",
+                "Typhoon/Normal/1", "Typhoon/Normal/2", "Typhoon/Normal/4", "Typhoon/Normal/5",
             }));
-            foreach (var level in new[] { "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/5" })
+            foreach (var level in new[] { "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/4", "Normal/5" })
                 Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")), Is.True, level);
         }
 
         // Earthquake Normal 2, Normal 3 and Hard 1 and Fire Easy 1 and Normal 5 keep their keys. Typhoon Easy 1
-        // and Easy 3 add their own four, and Normal 5 its own three: one key names one Act-out, so Fire's
-        // tell_mom and Earthquake's toys are not reused.
+        // and Easy 3 add their own four, and Normal 5, Normal 2 and Normal 4 their own three each: one key names
+        // one Act-out, so Fire's tell_mom and Earthquake's toys are not reused.
         [Test]
-        public void Home_KeepsItsSpotsAndAddsTyphoonEasy1And3AndNormal5()
+        public void Home_KeepsItsSpotsAndAddsTyphoonEasy1And3AndNormal2_4And5()
         {
             Assert.That(ScenarioSettings.ActionSpots("home"), Is.EqualTo(new[]
             {
@@ -308,6 +309,7 @@ namespace DisasterSafety.Tests
                 "water", "tell_dad", "pull_plugs",
                 "tell_news", "cartoons", "flashlight_bag", "play_flashlight",
                 "tell_tanod", "keep_playing", "see_tanod",
+                "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
             }));
             Assert.That(ScenarioSettings.CanShake("home"), Is.True, "Earthquake still shakes the home");
         }
@@ -330,6 +332,8 @@ namespace DisasterSafety.Tests
         [TestCase("Easy/2", "yard", "before", "bring_inside play_ball", "bring_inside")]
         [TestCase("Easy/3", "home", "before", "play_flashlight flashlight_bag", "flashlight_bag")]
         [TestCase("Normal/1", "classroom", "during", "walk_home stay_teacher wait_gate", "stay_teacher")]
+        [TestCase("Normal/2", "home", "during", "walk_school play_rain do_module", "do_module")]
+        [TestCase("Normal/4", "home", "during", "pick_mangoes bring_clothes stay_inside", "stay_inside")]
         [TestCase("Normal/5", "home", "during", "tell_tanod keep_playing see_tanod", "tell_tanod")]
         public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
@@ -365,6 +369,18 @@ namespace DisasterSafety.Tests
             "The megaphone warns your family. Tell Mom at once.", "TY-19 TY-20")]
         [TestCase("Normal/5", "see_tanod", "Go out to see the Tanod", "icon_typhoon_see_tanod", "see_tanod",
             "Stay indoors in the storm. Tell Mom what the Tanod said.", "TY-32 TY-20")]
+        [TestCase("Normal/2", "walk_school", "Walk to school anyway", "icon_typhoon_walk_school", "walk_school",
+            "There are no classes for your grade at Signal No. 2.", "TY-12 TY-16")]
+        [TestCase("Normal/2", "play_rain", "Go out to play in the rain", "icon_typhoon_play_rain", "play_rain",
+            "Strong wind can throw things. Stay indoors during the storm.", "TY-03 TY-32")]
+        [TestCase("Normal/2", "do_module", "Stay home and do your module", "icon_typhoon_module", "do_module",
+            "No classes at Signal No. 2. Stay indoors and do your module.", "TY-12 TY-15 TY-32")]
+        [TestCase("Normal/4", "pick_mangoes", "Pick up the mangoes", "icon_typhoon_pick_mangoes", "pick_mangoes",
+            "Fruit and branches can fall in strong wind. Stay inside.", "TY-46")]
+        [TestCase("Normal/4", "bring_clothes", "Bring in the clothes", "icon_typhoon_bring_clothes", "bring_clothes",
+            "Strong wind can throw things at you. The clothes can wait.", "TY-03 TY-46")]
+        [TestCase("Normal/4", "stay_inside", "Stay inside with Mom", "icon_typhoon_stay_inside", "stay_inside",
+            "Inside, you are safe from flying things. Wait with Mom.", "TY-32 TY-46")]
         public void TyphoonChoices_KeepTheirApprovedWordingIconActionAndSources(
             string level, string id, string label, string icon, string action, string feedback, string sources)
         {
@@ -411,6 +427,34 @@ namespace DisasterSafety.Tests
             Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-19", "TY-20", "TY-24", "TY-51" }));
         }
 
+        // Normal 2: the TV shows SIGNAL NO. 2 and the Student is in uniform with the school bag (design N2). Normal 4:
+        // the mangoes lie in the windy yard and the clothes are still on the line (design N4). Their intro is a story
+        // line with no finding, as approved on 2026-12-02.
+        [TestCase("Normal/2", "Stay safe at home when there are no classes.", "TY-12 TY-32",
+            "The TV says Signal No. 2. You are in your uniform.", "TY-16",
+            "At Signal No. 2, your grade has no classes at school.", "TY-12",
+            "At Signal No. 2, Grades 3 to 6 have no classes at school. Stay indoors and learn at home.", "TY-12 TY-32")]
+        [TestCase("Normal/4", "Stay indoors while the strong wind blows.", "TY-32 TY-46",
+            "Mangoes are falling in the yard. The clothes are still out!", "",
+            "Strong wind can make things fly. Stay inside.", "TY-46 TY-32",
+            "Strong wind makes things fly and branches fall. Stay inside until the storm is over.", "TY-46 TY-32")]
+        public void TyphoonNormal2And4_KeepTheirApprovedCaptionHintAndLesson(string level, string goal, string goalSources,
+            string intro, string introSources, string hint, string hintSources, string lesson, string lessonSources)
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json"));
+            Assert.That(s.phase, Is.EqualTo("during"));
+            Assert.That(s.StartsTyphoonEffect, Is.True);
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.goal.text, Is.EqualTo(goal));
+            Assert.That(s.goal.sources, Is.EqualTo(goalSources.Split(' ')));
+            Assert.That(s.intro.text, Is.EqualTo(intro));
+            Assert.That(s.intro.sources ?? new string[0], Is.EqualTo(introSources.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries)));
+            Assert.That(s.hint.text, Is.EqualTo(hint));
+            Assert.That(s.hint.sources, Is.EqualTo(hintSources.Split(' ')));
+            Assert.That(s.lesson.text, Is.EqualTo(lesson));
+            Assert.That(s.lesson.sources, Is.EqualTo(lessonSources.Split(' ')));
+        }
+
         // A "before" Level starts still: no shake, no fade-in and no warning. The TV screen shows the signal.
         [TestCase("Easy/1", "Listen to the news before a typhoon.", "TY-22 TY-35",
             "The TV says Wind Signal No. 1. A typhoon is coming!", "TY-01 TY-22",
@@ -441,7 +485,8 @@ namespace DisasterSafety.Tests
             Assert.That(s.lesson.sources, Is.EqualTo(lessonSources.Split(' ')));
         }
 
-        // The warning bubble of Typhoon Normal 1: the Teacher says it with the voice blip (TY-12). Act-out lines
+        // The warning bubble of Typhoon Normal 1 and Normal 2: the Teacher, and in Normal 2 the TV, says it with the
+        // voice blip (TY-12, TY-16: suspensions are announced on TV). Act-out lines
         // follow the Reaction rule: no judging words and no Stars.
         [TestCase("WarningClassesSuspended", "Signal No. 2. Classes are suspended.")]
         [TestCase("ActOutTellMomTyphoon", "Mom, a typhoon!")]
