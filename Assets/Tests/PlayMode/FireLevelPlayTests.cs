@@ -41,9 +41,10 @@ namespace DisasterSafety.Tests
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
         }
 
+        // Waits this many seconds of game time. It counts real time, so it also ends while the game is paused.
         static IEnumerator Wait(float seconds)
         {
-            for (var t = 0f; t < seconds; t += Time.unscaledDeltaTime) yield return null;
+            for (var t = 0f; t < seconds / TestPlaySpeed.Value; t += Time.unscaledDeltaTime) yield return null;
         }
 
         static IEnumerator WaitFor(Func<bool> condition, string what, float timeout = 8f)
