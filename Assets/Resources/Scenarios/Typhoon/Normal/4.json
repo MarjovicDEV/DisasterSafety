@@ -1,0 +1,41 @@
+{
+    "level": "Typhoon/Normal/4",
+    "phase": "during",
+    "setting": "home",
+    "goal": { "text": "Stay indoors while the strong wind blows.", "sources": ["TY-32", "TY-46"] },
+    "intro": { "text": "Mangoes are falling in the yard. The clothes are still out!" },
+    "hint": { "text": "Strong wind can make things fly. Stay inside.", "sources": ["TY-46", "TY-32"] },
+    "lesson": {
+        "text": "Strong wind makes things fly and branches fall. Stay inside until the storm is over.",
+        "sources": ["TY-46", "TY-32"]
+    },
+    "choices": [
+        {
+            "id": "pick_mangoes",
+            "label": "Pick up the mangoes",
+            "icon": "icon_typhoon_pick_mangoes",
+            "action": "pick_mangoes",
+            "safe": false,
+            "feedback": "Fruit and branches can fall in strong wind. Stay inside.",
+            "sources": ["TY-46"]
+        },
+        {
+            "id": "bring_clothes",
+            "label": "Bring in the clothes",
+            "icon": "icon_typhoon_bring_clothes",
+            "action": "bring_clothes",
+            "safe": false,
+            "feedback": "Strong wind can throw things at you. The clothes can wait.",
+            "sources": ["TY-03", "TY-46"]
+        },
+        {
+            "id": "stay_inside",
+            "label": "Stay inside with Mom",
+            "icon": "icon_typhoon_stay_inside",
+            "action": "stay_inside",
+            "safe": true,
+            "feedback": "Inside, you are safe from flying things. Wait with Mom.",
+            "sources": ["TY-32", "TY-46"]
+        }
+    ]
+}
