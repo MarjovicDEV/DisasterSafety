@@ -123,6 +123,32 @@ namespace DisasterSafety.EditorTools
             CaptureTyphoonNormalFive(c, scenarios, Shot);
             CaptureTyphoonNormalTwo(c, scenarios, Shot);
             CaptureTyphoonNormalFour(c, scenarios, Shot);
+            CaptureTyphoonNormalThree(c, scenarios, Shot);
+        }
+
+        // Typhoon Normal 3 in the bedroom (typhoon-n3-*): the storm fading in at the closed window with no warning, both
+        // rattle frames, then the Action Bar, the Safe ending beside Mom at the open bedroom door, and both stops short
+        // of the window, for the boy and the girl.
+        static void CaptureTyphoonNormalThree(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Normal, 3);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var layers = c.ActiveSetting.ActiveTyphoon.layers;
+            var mom = Array.Find(layers.transform.parent.GetComponentsInChildren<GrownUpActor>(true),
+                g => g.kind == GrownUpKind.Mom);
+            layers.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("typhoon-n3-fade", Array.Empty<ScreenPanel>());
+            // The rattle frames change every 0.12 seconds: 1.98 shows the first frame and 2.1 the second.
+            layers.ShowAt(1.98f);
+            shot("typhoon-n3-rattle-0", Array.Empty<ScreenPanel>());
+            layers.ShowAt(2.1f);
+            shot("typhoon-n3-rattle-1", Array.Empty<ScreenPanel>());
+
+            // Mom is not one of the Level's Grown-ups, so hide her again before each stop.
+            void HideMomAtStops(bool safe) { if (!safe) mom.SetVisible(false); }
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n3", "watch_window", StudentKind.Boy, HideMomAtStops);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-n3-girl", "watch_window", StudentKind.Girl,
+                HideMomAtStops);
         }
 
         // Typhoon Normal 2 in the home (typhoon-n2-*): the storm fading in at the window with SIGNAL NO. 2 on the TV
@@ -883,6 +909,8 @@ namespace DisasterSafety.EditorTools
                 Outcome("-rain-stop", setting.ActOutFor("play_rain"), false);
             if (s.SafeChoice.action == "stay_inside")
                 Outcome("-clothes-stop", setting.ActOutFor("bring_clothes"), false);
+            if (s.SafeChoice.action == "living_room")
+                Outcome("-latch-stop", setting.ActOutFor("open_window"), false);
             if (s.SafeChoice.action == "feel_door")
             {
                 Outcome("-closet-stop", setting.ActOutFor("hide_closet"), false);
