@@ -971,6 +971,42 @@ namespace DisasterSafety.EditorTools
             sittingMom.PlaceAtStart();
             yardViewCast.gameObject.SetActive(false);
 
+            // Typhoon Hard 4 ("during", heavy Rain, Wind and Dark Sky, no warning): the eye of the storm. After the
+            // Action Bar shows, the storm glass fades out over the calm glass with the bike in the yard, and in the
+            // Safe Act-out the radio on the table says "Stay inside." and the storm fades back in. Mom sits on the
+            // sofa. Placements are in ArtSource/README-rollout.md (Typhoon Batch 9, Hard 4). The door stays closed.
+            var eyeCast = Stretch(Rect("Typhoon Hard 4 Cast", shaking));
+            var eyeTyphoon = eyeCast.gameObject.AddComponent<TyphoonEffect>();
+            eyeTyphoon.calmAfterActionBar = true;
+            var eyeLayers = eyeTyphoon.layers = BuildTyphoonLayers(eyeCast, "Level/v2/home_window_storm", 304, 72);
+            var eyeRoot = (RectTransform)eyeLayers.transform;
+            eyeLayers.calmWindow = ArtImage(eyeRoot, "Window Calm", S("Level/v2/home_window_calm"), 304, 72).GetComponent<Image>();
+            var windowBike = ArtImage(eyeRoot, "Window Bike", S("Level/v2/home_window_bike"), 304, 72);
+            // The calm glass and the bike lie under the storm glass, which fades out over them.
+            var stormGlass = eyeLayers.window.transform.GetSiblingIndex();
+            eyeLayers.calmWindow.transform.SetSiblingIndex(stormGlass);
+            windowBike.SetSiblingIndex(stormGlass + 1);
+            var eyeRadio = BuildProp(eyeCast, "typhoon_radio_on", "Level/v2/evacuation_area_radio_on_0", 199, 151, Vector2.zero);
+            var eyeWaves = eyeRadio.gameObject.AddComponent<SpriteAnimator>();
+            eyeWaves.frames = Frames("Level/v2/evacuation_area_radio_on", 2);
+            eyeWaves.framesPerSecond = 1000f / 260f;
+            eyeWaves.randomStart = false;
+            // The radio says its line in its own 67 x 26 bubble, up and to the left of it on the table: art x 139 to 205
+            // and rows 122 to 147. It stays clear of the radio's sound waves, and of the Hint, which covers art x 211
+            // to 267 down to row 127 at 2400 x 1080.
+            var radioBubble = BuildSpeechBubble(eyeCast, 67f * Px, 26f * Px);
+            radioBubble.name = "Radio Bubble";
+            var rb = (RectTransform)radioBubble.transform;
+            rb.anchorMin = rb.anchorMax = new Vector2(0f, 1f);
+            rb.pivot = new Vector2(0.5f, 1f);
+            rb.anchoredPosition = new Vector2(172f * Px, -122f * Px);
+            radioBubble.Hide();
+            var sofaMom = BuildMom(eyeCast, 314f);
+            sofaMom.startY = 230f - 220f;
+            sofaMom.startPose = GrownUpPose.Sit;
+            sofaMom.PlaceAtStart();
+            eyeCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
             setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
@@ -1066,6 +1102,14 @@ namespace DisasterSafety.EditorTools
                     reactionPosition = new Vector2(-120f, 8f),
                     typhoon = yardViewTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = true,
                     grownUps = new[] { sittingMom },
+                },
+                new LevelStart
+                {
+                    // The usual 67 x 26 Reaction, centred at (Student x, 151) on the walk line.
+                    level = "Typhoon/Hard/4", x = 166f, cast = eyeCast.gameObject,
+                    reactionPosition = new Vector2(0f, 64f), reactionSize = new Vector2(67f, 26f) * Px,
+                    typhoon = eyeTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = true,
+                    props = new[] { eyeRadio }, grownUps = new[] { sofaMom },
                 },
             };
             setting.actOuts = new[]
@@ -1411,6 +1455,38 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.Walk(292f), ActOutStep.Pose(StudentPose.Sit, 0.5f), ActOutStep.Pose(StudentPose.Happy),
                     },
                 },
+                // Typhoon Hard 4's Unsafe Choices play in the calm and stop on clear floor before the closed door: the
+                // run-start to play and the bike face the door; the friend faces the window.
+                new ActOut
+                {
+                    key = "go_play", stopAfter = 1,
+                    steps = new[] { ActOutStep.Run(119f), ActOutStep.Face(left: true) },
+                },
+                new ActOut
+                {
+                    key = "get_bike", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(87f), ActOutStep.Face(left: true) },
+                },
+                // Typhoon Hard 4's Safe Choice (design H4): the Student walks to Mom by the radio, the radio says
+                // "Stay inside.", the storm fades back in, and the Student sits and listens beside Mom. The Reaction
+                // moves to (265,151), clear of the radio and Mom.
+                new ActOut
+                {
+                    key = "listen_radio", placeReaction = true, reactionPosition = new Vector2(-17f * Px, 64f),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(254f),
+                        ActOutStep.ThingSay(radioBubble, UIStrings.WarningRadioStayInside, 1.6f),
+                        ActOutStep.StormReturns(),
+                        ActOutStep.Walk(282f),
+                        ActOutStep.Pose(StudentPose.Sit, 1.5f),
+                    },
+                },
+                new ActOut
+                {
+                    key = "visit_friend", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(146f), ActOutStep.Face(left: false) },
+                },
             };
             return setting;
         }
@@ -1571,34 +1647,84 @@ namespace DisasterSafety.EditorTools
             var setting = group.gameObject.AddComponent<LevelSetting>();
             setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.HomeNight);
             setting.artAnchorY = 0f;
-            setting.startY = -7f;
             ArtImage(group, "Living Room at Night", S("Level/v2/bg_home_night"), 0, 0);
-            BuildLevelAnimation(group, "Curtain", Frames("Level/v2/home_night_curtain", 2),
+
+            // Fire Easy 2: the curtain, the plate, Mom standing by the table and the lit candle near the curtain. They
+            // keep their order, in a cast of their own, so Typhoon Hard 3 shows none of them.
+            var fireCast = Stretch(Rect("Fire Easy 2 Cast", group));
+            BuildLevelAnimation(fireCast, "Curtain", Frames("Level/v2/home_night_curtain", 2),
                 292, 65, 1f / 0.42f, onlyWhileShaking: false);
-            ArtImage(group, "Plate", S("Level/v2/home_night_plate"), 193, 206);
-            var mom = BuildMom(group, 264f);
+            ArtImage(fireCast, "Plate", S("Level/v2/home_night_plate"), 193, 206);
+            var mom = BuildMom(fireCast, 264f);
             mom.startY = -3f;
             mom.frames.reach = new[] { S("GrownUp/mom_reach_0") };
             mom.frames.offerFlashlight = new[] { S("GrownUp/mom_reach_1") };
             mom.frames.carryCandle = Frames("GrownUp/mom_candle_carry", 4);
 
-            var loop = BuildLevelAnimation(group, "Candle", Frames("Level/v2/home_night_candle", 2),
+            var loop = BuildLevelAnimation(fireCast, "Candle", Frames("Level/v2/home_night_candle", 2),
                 289, 170, 1f / 0.24f, onlyWhileShaking: false);
             var candle = loop.gameObject.AddComponent<LevelProp>();
             candle.image = loop.GetComponent<Image>();
             candle.key = "candle";
             candle.holdOffset = new Vector2(30f, 28f) * Px;
+            fireCast.gameObject.SetActive(false);
+
+            // Typhoon Hard 3 ("during", heavy Rain and Wind at night): the power is out, and the storm shows only in
+            // the night window. The shelf holds the flashlight, the unlit candle and the closed matchbox; Mom sits on
+            // the floor. Only the flashlight ever leaves the shelf (ADR 0005). Placements are in
+            // ArtSource/README-rollout.md (Typhoon Batch 9, Hard 3). Nothing moves through the air.
+            var brownout = Stretch(Rect("Typhoon Hard 3 Cast", group));
+            var brownoutTyphoon = brownout.gameObject.AddComponent<TyphoonEffect>();
+            brownoutTyphoon.layers = BuildTyphoonLayers(brownout, "Level/v2/home_night_window_storm", 304, 72);
+            var shelf = BuildProp(brownout, "typhoon_night_shelf", "Level/v2/home_night_shelf", 262, 170, Vector2.zero);
+            // Picked up where it lies: the reach-up hand at (260,213) is on it, so it keeps its place on the pickup.
+            // On the walk to Mom its grip (3,4) sits on the Student's hand in each walk frame (Typhoon Batch 4).
+            var nightFlashlight = BuildProp(brownout, "typhoon_night_flashlight", "Level/v2/home_night_flashlight",
+                264, 162, new Vector2(20f, 43f) * Px);
+            nightFlashlight.grip = new Vector2(3f, 4f);
+            nightFlashlight.boyWalkHands = new[] { new Vector2(9f, 32f), new Vector2(14f, 31f), new Vector2(19f, 32f), new Vector2(14f, 31f) };
+            nightFlashlight.girlWalkHands = new[] { new Vector2(9f, 35f), new Vector2(14f, 34f), new Vector2(19f, 35f), new Vector2(14f, 34f) };
+            var unlitCandle = BuildProp(brownout, "typhoon_night_candle_unlit", "Level/v2/home_night_candle_unlit",
+                281, 156, Vector2.zero);
+            var matches = BuildProp(brownout, "typhoon_night_matches", "Level/v2/home_night_matches", 296, 164, Vector2.zero);
+            var floorMom = BuildMom(brownout, 123f);
+            floorMom.startY = 230f - 225f;
+            floorMom.startPose = GrownUpPose.Sit;
+            floorMom.PlaceAtStart();
+            brownout.gameObject.SetActive(false);
 
             setting.student = BuildStudent(group, withBubble: true);
             setting.student.boy.flashlight = Frames("Student/boy_flashlight", 2);
             setting.student.girl.flashlight = Frames("Student/girl_flashlight", 2);
+            setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
+            setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
             ((RectTransform)setting.student.bubble.transform).sizeDelta = new Vector2(520f, 126f);
+
+            // Hard 3's flashlight rests on the floor beside the seated Student, drawn in front of the Student.
+            var brownoutFront = Stretch(Rect("Typhoon Hard 3 Front", group));
+            var restingFlashlight = BuildProp(brownoutFront, "typhoon_night_flashlight_resting",
+                "Level/v2/home_night_flashlight", 155, 224, Vector2.zero, visible: false);
+            brownoutFront.gameObject.SetActive(false);
+
+            // The usual 67 x 26 Reaction, centred at (Student x, 151) on the walk line.
+            var hardReactionSize = new Vector2(67f, 26f) * Px;
+            var hardReaction = new Vector2(0f, 64f);
             setting.levelStarts = new[]
             {
                 new LevelStart
                 {
-                    level = "Fire/Easy/2", x = 147f, grownUps = new[] { mom }, props = new[] { candle },
+                    level = "Fire/Easy/2", x = 147f, y = -7f, cast = fireCast.gameObject,
+                    grownUps = new[] { mom }, props = new[] { candle },
                     reactionPosition = new Vector2(-300f, 32f),
+                },
+                new LevelStart
+                {
+                    level = "Typhoon/Hard/3", x = 176f, cast = brownout.gameObject,
+                    reactionPosition = hardReaction, reactionSize = hardReactionSize,
+                    typhoon = brownoutTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = false,
+                    props = new[] { shelf, nightFlashlight, unlitCandle, matches, restingFlashlight },
+                    grownUps = new[] { floorMom },
+                    shownOnlyHere = new[] { brownoutFront.gameObject },
                 },
             };
             setting.actOuts = new[]
@@ -1628,6 +1754,47 @@ namespace DisasterSafety.EditorTools
                 new ActOut
                 {
                     key = "play_candle", steps = new[] { ActOutStep.Walk(216f, -7f) },
+                },
+                // Typhoon Hard 3's Safe Choice (design H3, Typhoon Batch 9): the Student walks to the shelf, reaches up
+                // for the flashlight, steps down and turns it on, carries it to Mom on the walk grips and sits beside
+                // her, with the flashlight resting on the floor. The candle and the matches stay on the shelf.
+                new ActOut
+                {
+                    key = "flashlight_on",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(254f, 230f - 222f),
+                        ActOutStep.Walk(260f, 230f - 213f),
+                        ActOutStep.Pose(StudentPose.ReachUp, 0.35f),
+                        ActOutStep.PropPickUp(nightFlashlight.gameObject),
+                        ActOutStep.Walk(267f, 0f),
+                        ActOutStep.PropHide(nightFlashlight.gameObject),
+                        ActOutStep.Pose(StudentPose.Flashlight, 0.8f),
+                        ActOutStep.PropPickUp(nightFlashlight.gameObject),
+                        ActOutStep.Walk(201f, 0f),
+                        ActOutStep.Walk(151f, 0f),
+                        ActOutStep.PropHide(nightFlashlight.gameObject),
+                        ActOutStep.PropShow(restingFlashlight.gameObject),
+                        ActOutStep.Pose(StudentPose.Sit),
+                    },
+                },
+                // Light a candle stops on clear floor left of every shelf item, and nobody touches the candle or the
+                // matches. The Reaction moves to (213,151), so the shelf stays in view.
+                new ActOut
+                {
+                    key = "light_candle", stopAfter = 0, placeReaction = true, reactionPosition = new Vector2(-22f * Px, 64f),
+                    steps = new[] { ActOutStep.Walk(235f) },
+                },
+                // Check the lights stops before the closed door; play games plays the phone pose where the Student stands.
+                new ActOut
+                {
+                    key = "check_lights", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(93f), ActOutStep.Face(left: true) },
+                },
+                new ActOut
+                {
+                    key = "phone_games", stopAfter = 1, stopPose = StudentPose.Phone,
+                    steps = new[] { ActOutStep.Pose(StudentPose.Phone), ActOutStep.Wait(0.45f) },
                 },
             };
             return setting;
