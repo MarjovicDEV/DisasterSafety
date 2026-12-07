@@ -7,9 +7,10 @@ using UnityEngine.SceneManagement;
 namespace DisasterSafety.Tests
 {
     /// <summary>
-    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2 and Normal 4 add their Act-outs to the living room (home). These tests open the built Level
-    /// scene and check that the Earthquake and Fire home Act-outs stay as they were: the same keys in the same
-    /// order, the same step kinds, and the same step details (a hash of every field of every step).
+    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2, Normal 4 and Hard 4 add their Act-outs to the living room (home).
+    /// These tests open the built Level scene and check that the Earthquake, Fire and earlier Typhoon home Act-outs
+    /// stay as they were: the same keys in the same order, the same step kinds, and the same step details (a hash
+    /// of every field of every step).
     /// </summary>
     public class HomeActOutTests
     {
@@ -52,6 +53,7 @@ namespace DisasterSafety.Tests
                     "tell_news", "cartoons", "flashlight_bag", "play_flashlight",
                     "tell_tanod", "keep_playing", "see_tanod",
                     "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
+                    "go_play", "get_bike", "listen_radio", "visit_friend",
                 }));
         }
 
@@ -71,6 +73,20 @@ namespace DisasterSafety.Tests
         [TestCase("meeting_place", "Walk Pose PropPickUp Carry Pose PropPlace Wait GrownUp", "5bb74a07a396201c")]
         [TestCase("meet_home", "Walk Pose PropPickUp Carry Pose PropPlace Wait", "a14744c6c6fd18d5")]
         [TestCase("phone_numbers", "Pose Wait", "98bbc9f98707a6b7")]
+        // The Typhoon Easy and Normal home Act-outs, read from the Level scene built at commit c0fd79c, before Hard 4.
+        [TestCase("tell_news", "Walk Face Pose Say GrownUp GrownUp PropHide PropShow Wait Pose", "60a1c162d4c94577")]
+        [TestCase("cartoons", "Walk Face Pose", "a2c17055d61c99dd")]
+        [TestCase("flashlight_bag", "Walk Pose PropPickUp Carry Pose PropHide PropHide PropShow Wait GrownUp Pose", "062e51ec3ba6e1d2")]
+        [TestCase("play_flashlight", "Walk Pose PropPickUp PropHide Pose", "e18e220b4119115c")]
+        [TestCase("tell_tanod", "Walk Face Pose Say Walk Pose PropPickUp CarryTo Pose PropPlace Wait Pose", "e87365783a0b2751")]
+        [TestCase("keep_playing", "Walk Pose", "a04dfda3b21c8971")]
+        [TestCase("see_tanod", "Walk Face", "28866aee8cd6ca86")]
+        [TestCase("walk_school", "Carry Face", "40bfc03fa22bfceb")]
+        [TestCase("play_rain", "Walk Face", "5f15a8fd3e4b0c2e")]
+        [TestCase("do_module", "Walk Pose PropHide PropShow Wait Walk PropShow PropHide PropShow StageActor Pose Pose PropHide PropShow PropHide StageActor Walk Pose", "a3284d2fa9f87278")]
+        [TestCase("pick_mangoes", "Walk Face", "5eb1b55b360c03f4")]
+        [TestCase("bring_clothes", "Walk Face Pose", "c4f19c206c756a32")]
+        [TestCase("stay_inside", "Walk Pose Pose", "489f639e02b5189c")]
         public void HomeActOut_IsUnchanged(string key, string expectedKinds, string expectedHash)
         {
             var act = home.ActOutFor(key);
@@ -78,6 +94,28 @@ namespace DisasterSafety.Tests
             Assert.That(ActOutFingerprint.Kinds(act) + " / " + ActOutFingerprint.Hash(act),
                 Is.EqualTo(expectedKinds + " / " + expectedHash),
                 key + " step kinds / step details");
+        }
+
+        // Typhoon Hard 4 (design H4, Typhoon Batch 9): its own cast with the calm step, the playing radio and Mom on the
+        // sofa. The calm is a field of the Level's Typhoon effect, not a rule keyed on the Level's name.
+        [Test]
+        public void TyphoonHard4_HasItsOwnCast_WithTheCalmStepTheRadioAndMom()
+        {
+            var start = System.Array.Find(home.levelStarts, s => s.level == "Typhoon/Hard/4");
+            Assert.That(start, Is.Not.Null, "Typhoon Hard 4 starts in home");
+            Assert.That(start.cast, Is.Not.Null);
+            Assert.That(start.x, Is.EqualTo(166f));
+            Assert.That(start.typhoon, Is.Not.Null);
+            Assert.That(start.rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(start.wind, Is.True);
+            Assert.That(start.darkSky, Is.True);
+            Assert.That(start.typhoon.calmAfterActionBar, Is.True, "the calm step follows the Action Bar");
+            Assert.That(start.typhoon.layers.calmWindow, Is.Not.Null, "the calm glass with the bike under the storm glass");
+            Assert.That(start.grownUps.Select(g => g.kind + " " + g.startX + " " + g.startY + " " + g.startPose),
+                Is.EqualTo(new[] { "Mom 314 10 Sit" }));
+            Assert.That(start.props.Select(p => p.key), Does.Contain("typhoon_radio_on"));
+            foreach (var other in home.levelStarts.Where(s => s.typhoon != null && s.level != "Typhoon/Hard/4"))
+                Assert.That(other.typhoon.calmAfterActionBar, Is.False, other.level + " has no calm step");
         }
     }
 }
