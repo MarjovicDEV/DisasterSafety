@@ -1,0 +1,50 @@
+{
+    "level": "Typhoon/Hard/4",
+    "phase": "during",
+    "setting": "home",
+    "goal": { "text": "Stay inside when the wind stops in the eye of the storm.", "sources": ["TY-37"] },
+    "intro": { "text": "The wind suddenly stops. The sky looks lighter!", "sources": ["TY-37"] },
+    "hint": { "text": "The calm may not be the end of the storm.", "sources": ["TY-37"] },
+    "lesson": {
+        "text": "When the wind stops, the storm can come back in minutes. Stay inside and listen to the radio.",
+        "sources": ["TY-37", "TY-35"]
+    },
+    "choices": [
+        {
+            "id": "go_play",
+            "label": "Go out to play",
+            "icon": "icon_typhoon_go_play",
+            "action": "go_play",
+            "safe": false,
+            "feedback": "The strong wind can come back in minutes. Stay inside.",
+            "sources": ["TY-37", "TY-32"]
+        },
+        {
+            "id": "get_bike",
+            "label": "Get your bike from the yard",
+            "icon": "icon_typhoon_get_bike",
+            "action": "get_bike",
+            "safe": false,
+            "feedback": "The other side of the storm can come back fast. Stay inside.",
+            "sources": ["TY-37", "TY-46"]
+        },
+        {
+            "id": "listen_radio",
+            "label": "Stay inside and listen to the radio",
+            "icon": "icon_radio",
+            "action": "listen_radio",
+            "safe": true,
+            "feedback": "The eye of the storm is not the end. The radio keeps you updated.",
+            "sources": ["TY-37", "TY-35"]
+        },
+        {
+            "id": "visit_friend",
+            "label": "Visit your friend next door",
+            "icon": "icon_typhoon_visit_friend",
+            "action": "visit_friend",
+            "safe": false,
+            "feedback": "The storm can come back while you are outside. Stay in.",
+            "sources": ["TY-37", "TY-32"]
+        }
+    ]
+}

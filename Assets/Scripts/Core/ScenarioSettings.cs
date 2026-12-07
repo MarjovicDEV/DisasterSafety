@@ -85,7 +85,13 @@ namespace DisasterSafety.Core
             "living_room", "watch_window", "open_window",
         };
 
-        static readonly string[] HomeNightSpots = { "tell_mom", "play_candle" };
+        // Fire Easy 2 uses tell_mom and play_candle. Typhoon Hard 3 adds flashlight_on, light_candle, check_lights and
+        // phone_games: the power is out at night in the storm.
+        static readonly string[] HomeNightSpots =
+        {
+            "tell_mom", "play_candle",
+            "flashlight_on", "light_candle", "check_lights", "phone_games",
+        };
         // Fire Easy 3 uses call_mom and move_pot. Fire Normal 4 uses shout_out, water and carry_pan.
         static readonly string[] KitchenSpots = { "call_mom", "move_pot", "shout_out", "water", "carry_pan" };
         // Fire Hard 4 uses the first four keys. Typhoon Easy 2 adds bring_inside and play_ball.
@@ -98,7 +104,8 @@ namespace DisasterSafety.Core
         // Easy 1's tell_mom is a different Act-out (around the lighter), so it is not reused. Typhoon Normal 5 adds
         // tell_tanod, keep_playing and see_tanod; Earthquake Normal 2's toys packs the toy, so it is not reused.
         // Typhoon Normal 2 adds walk_school, play_rain and do_module, and Normal 4 adds pick_mangoes,
-        // bring_clothes and stay_inside.
+        // bring_clothes and stay_inside. Hard 4, the eye of the storm, adds go_play, get_bike, listen_radio and
+        // visit_friend.
         static readonly string[] HomeSpots =
         {
             "hidden", "go_bag", "toys",
@@ -108,6 +115,7 @@ namespace DisasterSafety.Core
             "tell_news", "cartoons", "flashlight_bag", "play_flashlight",
             "tell_tanod", "keep_playing", "see_tanod",
             "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
+            "go_play", "get_bike", "listen_radio", "visit_friend",
         };
 
         static readonly string[] SchoolyardSpots =

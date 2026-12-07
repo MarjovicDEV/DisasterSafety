@@ -212,6 +212,8 @@ namespace DisasterSafety.Game
         public const string WarningTanodCreek = "Families near the creek, get ready!"; // TY-19, TY-20
         /// <summary>The Student tells Mom what the Tanod called in Typhoon Normal 5 (no judging words, no Stars).</summary>
         public const string ActOutTellMomTanod = "Mom, the Tanod!";
+        /// <summary>What the radio says in Typhoon Hard 4's Safe Act-out, in the eye of the storm (design H4).</summary>
+        public const string WarningRadioStayInside = "Stay inside."; // TY-37, TY-35
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Student feels the closed door with the back of the hand (Fire Hard 2).</summary>

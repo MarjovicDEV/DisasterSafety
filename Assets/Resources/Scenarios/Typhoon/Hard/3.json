@@ -1,0 +1,50 @@
+{
+    "level": "Typhoon/Hard/3",
+    "phase": "during",
+    "setting": "home_night",
+    "goal": { "text": "Use a flashlight, not a candle, when the power goes out.", "sources": ["TY-39"] },
+    "intro": { "text": "The power is out in the storm. It is dark!", "sources": ["TY-40"] },
+    "hint": { "text": "Choose a light that cannot start a fire.", "sources": ["TY-39"] },
+    "lesson": {
+        "text": "Use a flashlight when the power is out. Candles can start fires. Stay with your family.",
+        "sources": ["TY-39", "TY-27", "TY-40"]
+    },
+    "choices": [
+        {
+            "id": "flashlight_on",
+            "label": "Turn on the flashlight and stay with Mom",
+            "icon": "icon_typhoon_flashlight_on",
+            "action": "flashlight_on",
+            "safe": true,
+            "feedback": "A flashlight gives light with no fire. Stay close to Mom.",
+            "sources": ["TY-39", "TY-27"]
+        },
+        {
+            "id": "light_candle",
+            "label": "Light a candle",
+            "icon": "icon_typhoon_light_candle",
+            "action": "light_candle",
+            "safe": false,
+            "feedback": "A candle flame can start a fire. Use a flashlight instead.",
+            "sources": ["TY-39"]
+        },
+        {
+            "id": "check_lights",
+            "label": "Go out to check the lights",
+            "icon": "icon_typhoon_check_lights",
+            "action": "check_lights",
+            "safe": false,
+            "feedback": "Stay indoors in the storm. Wires may be down outside.",
+            "sources": ["TY-32", "TY-40", "TY-44"]
+        },
+        {
+            "id": "phone_games",
+            "label": "Play games on the phone",
+            "icon": "icon_typhoon_phone_games",
+            "action": "phone_games",
+            "safe": false,
+            "feedback": "Save the phone battery. The power may be out for a long time.",
+            "sources": ["TY-25", "TY-40"]
+        }
+    ]
+}
