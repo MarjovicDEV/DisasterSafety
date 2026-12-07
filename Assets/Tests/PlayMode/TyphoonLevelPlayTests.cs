@@ -1903,6 +1903,624 @@ namespace DisasterSafety.Tests
                 i => i.sprite != null && i.sprite.name.StartsWith("coast_")), Is.False, "no coast art on the beach");
         }
 
+        static readonly LevelId HardThree = new LevelId(Episode.Typhoon, Difficulty.Hard, 3);
+        static readonly LevelId HardFour = new LevelId(Episode.Typhoon, Difficulty.Hard, 4);
+
+        // The closed living room door spans art x 18 to 69 in bg_home and bg_home_night; the wall starts at x 70.
+        const float HardHomeDoorRight = 70f;
+        // Hard 3's places at night (Typhoon Batch 9): the Student starts on the walk line at (176,230), and Mom sits at
+        // (123,225). The Safe ending sits beside Mom at (151,230), with the flashlight resting at (155,224).
+        const float HardThreeStartX = 176f, HardThreeMomX = 123f, HardThreeMomY = 230f - 225f, HardThreeSitX = 151f;
+        // Hard 4's places in the living room: the Student starts at (166,230), Mom sits on the sofa at (314,220), the
+        // radio plays on the table at (199,151), and the Safe ending sits by the radio at (282,230).
+        const float HardFourStartX = 166f, HardFourMomX = 314f, HardFourMomY = 230f - 220f, HardFourSitX = 282f;
+        const float HardFourRadioX = 254f;
+        // What the radio says in Hard 4's Safe Act-out (UIStrings.WarningRadioStayInside, TY-37, TY-35).
+        const string RadioLine = "Stay inside.";
+
+        // The Student's walk grips for the held flashlight (Typhoon Batch 4): the hand in each walk frame, art pixels
+        // from the frame's upper left. The flashlight's grip (3,4) sits on the hand, mirrored with the walk.
+        static readonly Vector2[] BoyWalkHands = { new Vector2(9f, 32f), new Vector2(14f, 31f), new Vector2(19f, 32f), new Vector2(14f, 31f) };
+        static readonly Vector2[] GirlWalkHands = { new Vector2(9f, 35f), new Vector2(14f, 34f), new Vector2(19f, 35f), new Vector2(14f, 34f) };
+
+        // The centre of the Student's Reaction in art pixels from the upper left of the art.
+        static Vector2 ReactionCentre(LevelController c)
+        {
+            var reaction = (RectTransform)c.Student.bubble.transform;
+            return new Vector2(c.Student.X + reaction.anchoredPosition.x / 4f,
+                230f - c.Student.Y - 50f - reaction.anchoredPosition.y / 4f - reaction.sizeDelta.y / 8f);
+        }
+
+        static void AssertHardReaction(LevelController c, Vector2 centre, string when)
+        {
+            Assert.That(((RectTransform)c.Student.bubble.transform).sizeDelta, Is.EqualTo(new Vector2(268f, 104f)),
+                when + ": the 67 x 26 Reaction");
+            Assert.That(ReactionCentre(c), Is.EqualTo(centre), when + ": the Reaction centre");
+        }
+
+        static bool LitCandleShows(LevelController c) =>
+            Array.Exists(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(),
+                i => i.sprite != null && i.sprite.name.StartsWith("home_night_candle_") && i.sprite.name != "home_night_candle_unlit");
+
+        // ADR 0005: the candle stays unlit on the shelf, and nobody holds it or the matches.
+        static void AssertCandleAndMatchesStay(LevelController c, string when)
+        {
+            foreach (var key in new[] { "typhoon_night_candle_unlit", "typhoon_night_matches" })
+            {
+                var prop = Prop(c, key);
+                Assert.That(prop.AtStart, Is.True, when + ": " + key + " stays on the shelf");
+                Assert.That(prop.gameObject.activeInHierarchy, Is.True, when + ": " + key + " shows");
+                Assert.That(prop.transform.IsChildOf(c.Student.transform), Is.False, when + ": nobody holds " + key);
+            }
+            Assert.That(Prop(c, "typhoon_night_candle_unlit").image.sprite.name, Is.EqualTo("home_night_candle_unlit"),
+                when + ": the candle is unlit");
+            Assert.That(LitCandleShows(c), Is.False, when + ": no flame shows");
+        }
+
+        static IEnumerator WaitWithTheCandleStill(LevelController c, Func<bool> condition, string what, float timeout)
+        {
+            for (var t = 0f; t < timeout && !condition(); t += Time.unscaledDeltaTime)
+            {
+                AssertCandleAndMatchesStay(c, what);
+                yield return null;
+            }
+            Assert.That(condition(), Is.True, "timed out waiting for " + what);
+            AssertCandleAndMatchesStay(c, what);
+        }
+
+        static void AssertHardThreeAtStart(LevelController c, GrownUpActor mom, string when)
+        {
+            Assert.That(c.Student.X, Is.EqualTo(HardThreeStartX), when + ": the Student's start");
+            Assert.That(c.Student.Y, Is.EqualTo(0f), when + ": on the walk line");
+            Assert.That(mom.X, Is.EqualTo(HardThreeMomX), when + ": Mom sits at her place");
+            Assert.That(mom.Y, Is.EqualTo(HardThreeMomY), when);
+            Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Sit), when + ": Mom sits");
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_sit_"), when + ": Mom's sitting frame");
+            Assert.That(Prop(c, "typhoon_night_flashlight").AtStart, Is.True, when + ": the flashlight is on the shelf");
+            Assert.That(PropVisible(c, "typhoon_night_flashlight_resting"), Is.False, when + ": no flashlight on the floor");
+            AssertCandleAndMatchesStay(c, when);
+        }
+
+        [Test]
+        public void TyphoonHard3And4_ArePlayable_AsDuringLevelsAtHome()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            foreach (var (level, setting) in new[] { (HardThree, "home_night"), (HardFour, "home") })
+            {
+                Assert.That(library.Playable.IsPlayable(level), Is.True, level.Key);
+                Assert.That(library.TryGet(level, out var scenario), Is.True, level.Key);
+                Assert.That(scenario.setting, Is.EqualTo(setting), level.Key);
+                Assert.That(scenario.StartsTyphoonEffect, Is.True, level.Key + " is a \"during\" Level");
+                Assert.That(scenario.Shakes, Is.False, level.Key);
+            }
+        }
+
+        // Design H3 and T3: the power is out at night. Heavy Rain and Wind fade in at the window of the living room at
+        // night, with no warning bubble (the Caption tells the situation), the Student is surprised, and the Action Bar
+        // shows. Mom sits on the floor; the shelf holds the flashlight, the unlit candle and the closed matchbox.
+        [UnityTest]
+        public IEnumerator TyphoonHard3_StartsWithTheStorm_AtNight_WithNoWarning_ThenTheActionBar()
+        {
+            yield return StartLevel(HardThree);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_night_v2"));
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(),
+                i => i.sprite != null && i.sprite.name == "bg_home_night"), Is.True, "the living room at night");
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Hard 3 starts the Typhoon effect");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(typhoon.Wind, Is.True);
+            Assert.That(typhoon.WarningBubble, Is.Null, "Hard 3 has no warning bubble");
+            Assert.That(string.IsNullOrEmpty(typhoon.warning), Is.True);
+            Assert.That(typhoon.calmAfterActionBar, Is.False, "the calm step is Hard 4's only");
+            var layers = typhoon.layers;
+            Assert.That(layers.opacity.alpha, Is.LessThan(1f), "the layers fade in");
+            Assert.That(layers.window.gameObject.activeInHierarchy, Is.True, "the storm in the night window");
+            Assert.That(layers.windowFrames[0].name, Is.EqualTo("home_night_window_storm_0"));
+            Assert.That(ArtRectOf(layers.window.rectTransform), Is.EqualTo(new Rect(304f, 72f, 60f, 65f)));
+            Assert.That(layers.leaves.Length, Is.EqualTo(0), "nothing blows through the air");
+            foreach (var (key, rect) in new[]
+            {
+                ("typhoon_night_shelf", new Rect(262f, 170f, 45f, 9f)),
+                ("typhoon_night_flashlight", new Rect(264f, 162f, 12f, 8f)),
+                ("typhoon_night_candle_unlit", new Rect(281f, 156f, 12f, 15f)),
+                ("typhoon_night_matches", new Rect(296f, 164f, 10f, 6f)),
+            })
+            {
+                Assert.That(PropVisible(c, key), Is.True, key);
+                Assert.That(ArtRectOf(Prop(c, key).image.rectTransform), Is.EqualTo(rect), key);
+            }
+            var mom = LevelMom(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the Hard 3 cast");
+            Assert.That(Mom(c), Is.SameAs(mom), "Fire Easy 2's standing Mom stays hidden");
+            AssertHardThreeAtStart(c, mom, "start");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning bubble");
+                Assert.That(mom.bubble == null || !mom.bubble.gameObject.activeSelf, Is.True, "Mom says no warning");
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                AssertCandleAndMatchesStay(c, "the storm fades in");
+                yield return null;
+            }
+            yield return ActionBarShown(c);
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            Assert.That(layers.opacity.alpha, Is.EqualTo(1f));
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4), "a Hard Level shows four Choices");
+            Assert.That(AudioManager.HeavyRainPlaying && AudioManager.WindLoopPlaying, Is.True, "the storm loops play");
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_idle_"), "the Student stands still, not mid-stride");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard3_SafeChoice_TurnsOnTheFlashlight_AndSitsBesideMom_Boy() => PlayHardThreeSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard3_SafeChoice_TurnsOnTheFlashlight_AndSitsBesideMom_Girl() => PlayHardThreeSafe(StudentKind.Girl);
+
+        // Design H3 (Typhoon Batch 9): the Student walks to the shelf (254,222), reaches up for the flashlight at
+        // (260,213), steps down to (267,230) and turns it on (the flashlight pose with its beam), carries it to Mom on
+        // the walk grips through (201,230) and sits beside her at (151,230), with the flashlight resting at (155,224).
+        // Only the flashlight leaves the shelf, and the candle and the matches stay on it, unlit.
+        IEnumerator PlayHardThreeSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            var flashlight = Prop(c, "typhoon_night_flashlight");
+            var prefix = kind == StudentKind.Boy ? "boy_" : "girl_";
+            var hands = kind == StudentKind.Boy ? BoyWalkHands : GirlWalkHands;
+
+            Tap(c, "flashlight_on");
+            yield return WaitWithTheCandleStill(c, () => c.Student.IsWalking, "the Student walks to the shelf", 5f);
+            Assert.That(c.Student.FacingLeft, Is.False, "toward the shelf");
+            yield return WaitWithTheCandleStill(c, () => c.Student.CurrentSprite.name.StartsWith(prefix + "home_reachup_"),
+                "the Student reaches up to the shelf", 10f);
+            Assert.That(c.Student.X, Is.EqualTo(260f));
+            Assert.That(c.Student.Y, Is.EqualTo(230f - 213f), "the pickup point by the shelf");
+            yield return WaitWithTheCandleStill(c, () => flashlight.transform.IsChildOf(c.Student.transform),
+                "the Student picks up the flashlight", 5f);
+            yield return WaitWithTheCandleStill(c, () => c.Student.Pose == StudentPose.Flashlight, "the flashlight turns on", 5f);
+            Assert.That(c.Student.X, Is.EqualTo(267f));
+            Assert.That(c.Student.Y, Is.EqualTo(0f));
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "flashlight_"), "the beam is on");
+            Assert.That(flashlight.gameObject.activeInHierarchy, Is.False, "the lit flashlight is in the pose");
+
+            yield return WaitWithTheCandleStill(c, () => c.Student.IsWalking && c.Student.FacingLeft, "the walk to Mom", 5f);
+            var gripsChecked = 0;
+            while (c.Student.IsWalking)
+            {
+                AssertCandleAndMatchesStay(c, "the walk to Mom");
+                var sprite = c.Student.CurrentSprite.name;
+                if (sprite.StartsWith(prefix + "walk_"))
+                {
+                    Assert.That(flashlight.gameObject.activeInHierarchy, Is.True, "the Student carries the flashlight");
+                    var hand = hands[int.Parse(sprite.Substring(sprite.Length - 1))];
+                    Assert.That(((RectTransform)flashlight.transform).anchoredPosition,
+                        Is.EqualTo(new Vector2(hand.x - 3f, 46f - hand.y) * 4f), "the flashlight sits on the walk grip of " + sprite);
+                    gripsChecked++;
+                }
+                yield return null;
+            }
+            Assert.That(gripsChecked, Is.GreaterThan(0), "the walk grips were checked");
+
+            yield return WaitWithTheCandleStill(c, () => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.X, Is.EqualTo(HardThreeSitX), "the Student sits beside Mom");
+            Assert.That(c.Student.Y, Is.EqualTo(0f));
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit));
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "sit_"));
+            Assert.That(Gap(StudentFrame(c), GrownUpFrame(mom)), Is.LessThanOrEqualTo(4f), "beside Mom");
+            Assert.That(mom.AtStart, Is.True, "Mom stays sitting");
+            Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Sit));
+            Assert.That(flashlight.gameObject.activeInHierarchy, Is.False, "the flashlight left the shelf");
+            Assert.That(PropVisible(c, "typhoon_night_flashlight_resting"), Is.True, "the flashlight rests beside the Student");
+            Assert.That(ArtRectOf(Prop(c, "typhoon_night_flashlight_resting").image.rectTransform),
+                Is.EqualTo(new Rect(155f, 224f, 12f, 8f)));
+            AssertHardReaction(c, new Vector2(HardThreeSitX, 151f), "beside Mom");
+            AssertCandleAndMatchesStay(c, "the Safe ending");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard3_UnsafeChoices_StopOnClearFloor_AndTryAgainResetsTheCast_Boy() =>
+            PlayHardThreeUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard3_UnsafeChoices_StopOnClearFloor_AndTryAgainResetsTheCast_Girl() =>
+            PlayHardThreeUnsafe(StudentKind.Girl);
+
+        // Light a candle stops at (235,230), left of every shelf item (the upright frame ends at x 250), with the
+        // Reaction moved to (213,151) so the shelf stays in view; nobody touches the candle or the matches. Check the
+        // lights stops at (93,230) before the closed door. Play games plays the phone pose where the Student stands.
+        IEnumerator PlayHardThreeUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            var shelf = new Rect(262f, 156f, 45f, 23f);
+
+            foreach (var (action, stopX, pose, reactionX) in new[]
+            {
+                ("light_candle", 235f, StudentPose.Wait, 213f),
+                ("check_lights", 93f, StudentPose.Wait, 93f),
+                ("phone_games", HardThreeStartX, StudentPose.Phone, HardThreeStartX),
+            })
+            {
+                Tap(c, action);
+                yield return WaitWithTheCandleStill(c,
+                    () => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
+                    "Hmm, wait...", 12f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on clear floor");
+                Assert.That(c.Student.Y, Is.EqualTo(0f), action);
+                Assert.That(c.Student.Pose, Is.EqualTo(pose), action);
+                Assert.That(StudentFrame(c).xMax, Is.LessThanOrEqualTo(251f), action + ": left of every shelf item");
+                Assert.That(Gap(StudentFrame(c), shelf), Is.GreaterThan(10f), action + ": the shelf stays out of reach");
+                Assert.That(StudentFrame(c).xMin, Is.GreaterThan(HardHomeDoorRight), action + ": the door stays closed and clear");
+                if (action == "check_lights")
+                    Assert.That(c.Student.FacingLeft, Is.True, "toward the door");
+                if (action == "phone_games")
+                    Assert.That(c.Student.CurrentSprite.name, Does.Contain("_phone_"), "the phone pose");
+                AssertHardReaction(c, new Vector2(reactionX, 151f), action);
+                Assert.That(mom.AtStart, Is.True, action + ": Mom stays sitting");
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                AssertHardThreeAtStart(c, mom, action);
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Idle), action + ": the Student stands again");
+                Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "the storm goes on");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard3_TryAgainAfterTheStop_ThenTheSafeChoice_StillCompletes()
+        {
+            yield return StartLevel(HardThree);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "light_candle");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            AssertHardThreeAtStart(c, LevelMom(c), "after Try Again");
+            Tap(c, "flashlight_on");
+            yield return WaitWithTheCandleStill(c, () => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 25f);
+            Assert.That(c.Student.X, Is.EqualTo(HardThreeSitX));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Fire Easy 2 still plays in the living room at night as before: Mom standing by the lit candle, and none of
+        // the storm, the shelf or Hard 3's Mom.
+        [UnityTest]
+        public IEnumerator FireEasy2_StaysInTheNightHome_WithNoTyphoonCast()
+        {
+            var level = new LevelId(Episode.Fire, Difficulty.Easy, 2);
+            yield return StartLevel(level);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_night_v2"), level.Key);
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null, level.Key);
+            Assert.That(c.Student.X, Is.EqualTo(147f), "Fire Easy 2's start");
+            Assert.That(c.Student.Y, Is.EqualTo(-7f));
+            var mom = LevelMom(c);
+            Assert.That(mom, Is.Not.Null);
+            Assert.That(mom.X, Is.EqualTo(264f), "Mom stands by the table");
+            Assert.That(mom.Pose, Is.Not.EqualTo(GrownUpPose.Sit));
+            Assert.That(PropVisible(c, "candle"), Is.True, "the lit candle by the curtain");
+            Assert.That(LitCandleShows(c), Is.True);
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(), l => l != null), Is.False,
+                "no storm in the window");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(),
+                i => i.sprite != null && (i.sprite.name == "home_night_shelf" || i.sprite.name == "home_night_candle_unlit"
+                                          || i.sprite.name == "home_night_matches")), Is.False, "no Hard 3 shelf");
+            Assert.That(c.ActiveSetting.ActOutFor("tell_mom"), Is.Not.Null);
+            Assert.That(c.ActiveSetting.ActOutFor("play_candle"), Is.Not.Null);
+        }
+
+        // ------------------------------------------------------------------------------------------------------------
+        // Hard 4, the eye of the storm.
+
+        static SpeechBubble RadioBubble(LevelController c) =>
+            Array.Find(c.ActiveSetting.GetComponentsInChildren<SpeechBubble>(true), b => b.name == "Radio Bubble");
+
+        static UnityEngine.UI.Image WindowBike(TyphoonLayers layers) =>
+            Array.Find(layers.GetComponentsInChildren<UnityEngine.UI.Image>(true), i => i.name == "Window Bike");
+
+        static void AssertHardFourAtStart(LevelController c, GrownUpActor mom, string when)
+        {
+            Assert.That(c.Student.X, Is.EqualTo(HardFourStartX), when + ": the Student's start");
+            Assert.That(c.Student.Y, Is.EqualTo(0f), when);
+            Assert.That(mom.X, Is.EqualTo(HardFourMomX), when + ": Mom sits on the sofa");
+            Assert.That(mom.Y, Is.EqualTo(HardFourMomY), when);
+            Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Sit), when);
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_sit_"), when);
+            Assert.That(Prop(c, "typhoon_radio_on").AtStart, Is.True, when + ": the radio plays on the table");
+        }
+
+        // In the calm the storm glass has faded out over the calm glass with the bike, and the loops are silent.
+        static void AssertCalm(LevelController c, string when)
+        {
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon.Calm.Phase, Is.EqualTo(StormCalmPhase.Calm), when + ": the calm");
+            Assert.That(typhoon.layers.Storm, Is.EqualTo(0f), when + ": the storm glass is gone");
+            Assert.That(typhoon.layers.window.color.a, Is.EqualTo(0f), when);
+            Assert.That(typhoon.layers.calmWindow.gameObject.activeInHierarchy, Is.True, when + ": the calm glass");
+            Assert.That(WindowBike(typhoon.layers).gameObject.activeInHierarchy, Is.True, when + ": the bike in the yard");
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying, Is.False, when + ": the loops are silent");
+        }
+
+        static IEnumerator CalmShown(LevelController c) =>
+            WaitFor(() => c.ActiveSetting.ActiveTyphoon.Calm.Phase == StormCalmPhase.Calm, "the calm", 10f);
+
+        // Design H4 and T3: heavy Rain, Wind and Dark Sky fade in at the window with no warning bubble, the Student is
+        // surprised and the Action Bar shows. Mom sits on the sofa, and the radio plays on the table.
+        [UnityTest]
+        public IEnumerator TyphoonHard4_StartsWithTheStorm_WithNoWarning_ThenTheActionBar()
+        {
+            yield return StartLevel(HardFour);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_v2"));
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null);
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(typhoon.Wind, Is.True);
+            Assert.That(typhoon.WarningBubble, Is.Null, "no warning bubble at the start");
+            Assert.That(string.IsNullOrEmpty(typhoon.warning), Is.True);
+            Assert.That(typhoon.calmAfterActionBar, Is.True);
+            var layers = typhoon.layers;
+            Assert.That(layers.opacity.alpha, Is.LessThan(1f), "the layers fade in");
+            Assert.That(layers.windowFrames[0].name, Is.EqualTo("home_window_storm_0"));
+            Assert.That(ArtRectOf(layers.window.rectTransform), Is.EqualTo(new Rect(304f, 72f, 60f, 65f)));
+            Assert.That(layers.calmWindow.sprite.name, Is.EqualTo("home_window_calm"));
+            Assert.That(ArtRectOf(layers.calmWindow.rectTransform), Is.EqualTo(new Rect(304f, 72f, 60f, 65f)));
+            Assert.That(WindowBike(layers).sprite.name, Is.EqualTo("home_window_bike"));
+            Assert.That(layers.leaves.Length, Is.EqualTo(0), "nothing blows through the air");
+            Assert.That(PropVisible(c, "typhoon_radio_on"), Is.True);
+            Assert.That(ArtRectOf(Prop(c, "typhoon_radio_on").image.rectTransform), Is.EqualTo(new Rect(199f, 151f, 28f, 30f)));
+            Assert.That(RadioBubble(c), Is.Not.Null, "the radio has its own bubble");
+            var mom = LevelMom(c);
+            Assert.That(mom, Is.Not.Null);
+            AssertHardFourAtStart(c, mom, "start");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning bubble");
+                Assert.That(RadioBubble(c).gameObject.activeSelf, Is.False, "the radio says nothing yet");
+                Assert.That(typhoon.Calm.Phase, Is.EqualTo(StormCalmPhase.Storm), "the full storm before the Choices");
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                yield return null;
+            }
+            yield return ActionBarShown(c);
+            Assert.That(surprised, Is.True);
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4));
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False, "a typhoon never shakes the home");
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_idle_"), "the Student stands still, not mid-stride");
+        }
+
+        // The calm step (design H4): after the Action Bar shows, the Rain, the Wind and their loops fade out over 1.5
+        // seconds, the storm glass blends to the calm glass with the bike, and the Dark Sky lightens.
+        [UnityTest]
+        public IEnumerator TyphoonHard4_TheCalmFadesTheStormOut_AfterTheActionBar()
+        {
+            yield return StartLevel(HardFour);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon.Calm.Phase, Is.Not.EqualTo(StormCalmPhase.Storm), "the calm begins with the Action Bar");
+            var last = 1f;
+            var between = false;
+            while (typhoon.Calm.Phase != StormCalmPhase.Calm)
+            {
+                var storm = typhoon.layers.Storm;
+                Assert.That(storm, Is.LessThanOrEqualTo(last), "the storm only fades out");
+                Assert.That(typhoon.layers.window.color.a, Is.EqualTo(storm).Within(1e-4f), "the storm glass fades with it");
+                if (storm > 0.05f && storm < 0.95f)
+                {
+                    between = true;
+                    Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "the loops fade with the layers");
+                    Assert.That(AudioManager.WeatherLevel, Is.EqualTo(storm).Within(1e-4f), "the loops' volume follows the storm");
+                }
+                last = storm;
+                yield return null;
+            }
+            Assert.That(between, Is.True, "the calm fades in over several frames");
+            AssertCalm(c, "after the fade");
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Learner chooses in the calm");
+            Assert.That(AudioManager.HeavyRainPlaying, Is.False, "the music is no longer ducked under the rain");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard4_SafeChoice_ListensToTheRadio_AndTheStormReturns_Boy() => PlayHardFourSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard4_SafeChoice_ListensToTheRadio_AndTheStormReturns_Girl() => PlayHardFourSafe(StudentKind.Girl);
+
+        // Design H4 (Typhoon Batch 9): the Student walks to Mom by the radio (254,230), the radio says "Stay inside.", the
+        // Rain and Wind fade back in with their loops, and the Student sits and listens at (282,230), beside Mom. The
+        // Reaction is centred at (265,151), clear of the radio and Mom.
+        IEnumerator PlayHardFourSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardFour, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return CalmShown(c);
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            var mom = LevelMom(c);
+            var prefix = kind == StudentKind.Boy ? "boy_" : "girl_";
+
+            Tap(c, "listen_radio");
+            yield return WaitFor(() => c.Student.IsWalking, "the Student walks", 5f);
+            Assert.That(c.Student.FacingLeft, Is.False, "away from the door, toward Mom and the radio");
+            yield return WaitFor(() => RadioBubble(c).gameObject.activeSelf, "the radio speaks", 10f);
+            Assert.That(RadioBubble(c).Line, Is.EqualTo(RadioLine));
+            Assert.That(c.Student.X, Is.EqualTo(HardFourRadioX), "the Student listens by the radio");
+            Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "one speaker at a time");
+            Assert.That(typhoon.Calm.Phase, Is.EqualTo(StormCalmPhase.Calm), "still calm while the radio speaks");
+            yield return WaitFor(() => typhoon.Calm.Phase == StormCalmPhase.Returning, "the storm returns", 10f);
+            Assert.That(RadioBubble(c).gameObject.activeSelf, Is.False, "the storm returns after the radio's line");
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "sit_"), "the Student sits", 10f);
+            Assert.That(c.Student.X, Is.EqualTo(HardFourSitX));
+            Assert.That(Gap(StudentFrame(c), GrownUpFrame(mom)), Is.LessThanOrEqualTo(4f), "beside Mom");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit), "the Student listens, sitting");
+            AssertHardReaction(c, new Vector2(265f, 151f), "by the radio");
+            Assert.That(mom.AtStart, Is.True, "Mom stays on the sofa");
+            yield return FeedbackShown(c);
+            Assert.That(typhoon.Calm.Phase, Is.EqualTo(StormCalmPhase.Storm), "the storm is back");
+            Assert.That(typhoon.layers.Storm, Is.EqualTo(1f));
+            Assert.That(typhoon.layers.window.color.a, Is.EqualTo(1f), "the storm glass is back");
+            Assert.That(AudioManager.HeavyRainPlaying && AudioManager.WindLoopPlaying, Is.True, "the loops are back");
+            Assert.That(AudioManager.WeatherLevel, Is.EqualTo(1f));
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard4_UnsafeChoices_StopInTheCalm_AndTryAgainReturnsToTheCalm_Boy() =>
+            PlayHardFourUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard4_UnsafeChoices_StopInTheCalm_AndTryAgainReturnsToTheCalm_Girl() =>
+            PlayHardFourUnsafe(StudentKind.Girl);
+
+        // Every Unsafe Act-out plays in the calm and stops on clear floor before the closed door: the run-start to play
+        // stops at (119,230), the bike at (87,230), both facing the door, and the friend at (146,230), facing the window.
+        // Try Again returns the scene to the calm, not to the storm, because the Action Bar is already showing.
+        IEnumerator PlayHardFourUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardFour, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return CalmShown(c);
+            var mom = LevelMom(c);
+
+            foreach (var (action, stopX, facingLeft) in new[]
+            {
+                ("go_play", 119f, true), ("get_bike", 87f, true), ("visit_friend", 146f, false),
+            })
+            {
+                Tap(c, action);
+                yield return WaitFor(() => c.Student.IsWalking, action + ": the Student moves", 5f);
+                Assert.That(c.Student.FacingLeft, Is.True, action + ": toward the door");
+                for (var t = 0f; t < 12f && !c.Student.bubble.gameObject.activeSelf; t += Time.unscaledDeltaTime)
+                {
+                    AssertCalm(c, action + " in the calm");
+                    Assert.That(StudentFrame(c).xMin, Is.GreaterThan(HardHomeDoorRight), action + " never reaches the door");
+                    yield return null;
+                }
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on clear floor");
+                Assert.That(c.Student.Y, Is.EqualTo(0f), action);
+                Assert.That(c.Student.FacingLeft, Is.EqualTo(facingLeft), action + (facingLeft ? ": faces the door" : ": faces the window"));
+                Assert.That(RadioBubble(c).gameObject.activeSelf, Is.False, action + ": the radio says nothing");
+                AssertHardReaction(c, new Vector2(stopX, 151f), action);
+                AssertCalm(c, action + " at the stop");
+                Assert.That(mom.AtStart, Is.True, action + ": Mom stays on the sofa");
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                AssertHardFourAtStart(c, mom, action);
+                AssertCalm(c, action + " after Try Again");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard4_TryAgainAfterTheStop_ThenTheSafeChoice_StillBringsTheStormBack()
+        {
+            yield return StartLevel(HardFour);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return CalmShown(c);
+            Tap(c, "get_bike");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            AssertCalm(c, "after Try Again");
+            Tap(c, "listen_radio");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 25f);
+            Assert.That(c.Student.X, Is.EqualTo(HardFourSitX));
+            yield return FeedbackShown(c);
+            Assert.That(c.ActiveSetting.ActiveTyphoon.Calm.Phase, Is.EqualTo(StormCalmPhase.Storm));
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Pause during the calm stops the fade and the layer clock, and Resume continues the fade; in the full calm,
+        // Resume keeps the loops silent.
+        [UnityTest]
+        public IEnumerator TyphoonHard4_PauseDuringTheCalm_StopsAndResumesTheFade()
+        {
+            yield return StartLevel(HardFour);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            var layers = typhoon.layers;
+            yield return WaitFor(() => typhoon.Calm.Phase == StormCalmPhase.Calming && layers.Storm < 0.8f, "the calm fading in", 5f);
+
+            c.pauseButton.onClick.Invoke();
+            Assert.That(c.IsPaused, Is.True);
+            var storm = layers.Storm;
+            var frozen = layers.Elapsed;
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying, Is.False, "Pause stops the loops");
+            yield return Wait(0.6f);
+            Assert.That(layers.Storm, Is.EqualTo(storm), "Pause stops the fade");
+            Assert.That(layers.Elapsed, Is.EqualTo(frozen), "Pause stops the layers");
+
+            c.resumeButton.onClick.Invoke();
+            if (storm > 0f)
+                Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "Resume continues the fading loops");
+            yield return CalmShown(c);
+            AssertCalm(c, "after Resume");
+
+            c.pauseButton.onClick.Invoke();
+            yield return Wait(0.3f);
+            c.resumeButton.onClick.Invoke();
+            AssertCalm(c, "Pause and Resume in the full calm");
+        }
+
+        // Pause during the return of the storm stops the fade-in, the layers and the loops; Resume continues all three.
+        [UnityTest]
+        public IEnumerator TyphoonHard4_PauseDuringTheReturn_StopsAndResumesTheStorm()
+        {
+            yield return StartLevel(HardFour);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return CalmShown(c);
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            var layers = typhoon.layers;
+            Tap(c, "listen_radio");
+            yield return WaitFor(() => typhoon.Calm.Phase == StormCalmPhase.Returning && layers.Storm > 0.1f,
+                "the storm coming back", 15f);
+
+            c.pauseButton.onClick.Invoke();
+            var storm = layers.Storm;
+            var frozen = layers.Elapsed;
+            Assert.That(storm, Is.LessThan(1f), "paused while the storm fades back in");
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying, Is.False, "Pause stops the loops");
+            yield return Wait(0.6f);
+            Assert.That(layers.Storm, Is.EqualTo(storm), "Pause stops the return");
+            Assert.That(layers.Elapsed, Is.EqualTo(frozen), "Pause stops the layers");
+            Assert.That(typhoon.Calm.Phase, Is.EqualTo(StormCalmPhase.Returning));
+
+            c.resumeButton.onClick.Invoke();
+            Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "Resume continues the loops");
+            yield return Wait(0.3f);
+            Assert.That(layers.Storm, Is.GreaterThan(storm), "Resume continues the return");
+            yield return WaitFor(() => typhoon.Calm.Phase == StormCalmPhase.Storm, "the full storm", 5f);
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
