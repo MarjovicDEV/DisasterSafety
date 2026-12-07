@@ -56,6 +56,7 @@ namespace DisasterSafety.EditorTools
                 BuildSchoolyardV2(world), BuildBeachV2(world),
                 BuildMallAV2(world), BuildMallBV2(world), BuildHomeAfterV2(world), BuildEvacuationAreaV2(world),
                 BuildYardV2(world), BuildStreetV2(world), BuildStreetAfterV2(world), BuildStreetStormV2(world),
+                BuildCoastV2(world),
             };
             for (var i = 1; i < c.settings.Length; i++)
                 c.settings[i].gameObject.SetActive(false);
@@ -2112,6 +2113,114 @@ namespace DisasterSafety.EditorTools
             for (var i = 0; i < layers.leaves.Length; i++)
                 layers.leaves[i] = ArtImage(root, "Leaf " + i, layers.leafFrames[0], 12, 57).GetComponent<Image>();
             layers.rain = ArtImage(root, "Rain", layers.lightRainFrames[0], 0, 0).GetComponent<Image>();
+            return layers;
+        }
+
+        // Typhoon Hard 2 (design H2): a seaside road in a Storm Surge, with high, rough waves behind the sea wall,
+        // steps down to the sand, Lola's house with the radio on its doorstep and a path up to the Evacuation Center
+        // sign. It is a Setting of its own beside the Earthquake beach, and nothing shakes. A "before" Level: light
+        // Rain, Wind and Dark Sky from the first frame. The light Rain and the overcast sky are painted into bg_coast,
+        // so the coast draws no Rain or Dark Sky layer over them; the Wind moves the waves, the palm and the leaves.
+        // The radio plays, and the Caption tells what it says, with no bubble. Lola is named only, and Dad is drawn.
+        // Placements are in ArtSource/README-rollout.md (Typhoon Batch 8, Coast).
+        static LevelSetting BuildCoastV2(RectTransform world)
+        {
+            var group = Stretch(Rect("Coast V2", world));
+            var setting = group.gameObject.AddComponent<LevelSetting>();
+            setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.Coast);
+            // Bottom-anchored: a wide screen keeps rows 54 to 269 and crops only sky.
+            setting.artAnchorY = 0f;
+
+            ArtImage(group, "Coast", S("Level/v2/bg_coast"), 0, 0);
+            var cast = Stretch(Rect("Typhoon Hard 2 Cast", group));
+            var typhoon = cast.gameObject.AddComponent<TyphoonEffect>();
+            typhoon.layers = BuildCoastTyphoonLayers(cast);
+
+            // The shells lie on the sand at the foot of the steps; nobody reaches them.
+            var shells = BuildProp(cast, "coast_shells", "Level/v2/coast_shells", 125, 137, Vector2.zero);
+            // The radio plays on Lola's doorstep, with its two-frame sound waves, as at the Evacuation Area.
+            var radio = BuildProp(cast, "coast_radio_on", "Level/v2/evacuation_area_radio_on_0", 209, 150, Vector2.zero);
+            var radioWaves = radio.gameObject.AddComponent<SpriteAnimator>();
+            radioWaves.frames = Frames("Level/v2/evacuation_area_radio_on", 2);
+            radioWaves.framesPerSecond = 1000f / 260f;
+            radioWaves.randomStart = false;
+
+            // Dad stands by the radio, right of the Student, on row 236.
+            var dad = BuildDad(cast, 252f, 230f - 236f, Frames("GrownUp/dad_idle", 2));
+
+            setting.student = BuildStudent(cast, withBubble: true);
+            // The 67 x 26 Reaction of Batch 8.
+            ((RectTransform)setting.student.bubble.transform).sizeDelta = new Vector2(268f, 104f);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Typhoon/Hard/2", cast = cast.gameObject, x = 216f, y = 230f - 238f,
+                    typhoon = typhoon, rain = TyphoonRain.Light, wind = true, darkSky = true,
+                    props = new[] { shells, radio }, grownUps = new[] { dad },
+                },
+            };
+            setting.actOuts = new[]
+            {
+                // Hard 2's Safe Choice (design H2, TY-50, TY-51): the Student turns onto the uphill path and climbs
+                // with Dad, away from the sea, to the Evacuation Center sign (Batch 8). The Reaction is centred at
+                // (320,124), clear of the sign at (365,68) to (442,92) and of the controls.
+                new ActOut
+                {
+                    key = "evac_center", placeReaction = true, reactionPosition = new Vector2(-176f, -48f),
+                    steps = new[]
+                    {
+                        ActOutStep.WalkWith(dad, 262f, 230f - 236f, new Vector2(281f, 230f - 222f)),
+                        ActOutStep.WalkWith(dad, 320f, 230f - 203f, new Vector2(342f, 230f - 190f)),
+                        ActOutStep.WalkWith(dad, 364f, 230f - 175f, new Vector2(390f, 230f - 159f)),
+                        ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // The Unsafe Choices walk toward the sea and stop on the road, well back from the sea wall and above
+                // the steps, while Dad stays by the radio: the watch stop at (91,235), the swim stop at the top of the
+                // steps (157,222) and the shells stop at (123,222), crouched, 34 px apart from it. Nobody goes down
+                // the steps, and every stop keeps the waves at least 50 px from the Student (Batch 8).
+                new ActOut
+                {
+                    key = "watch_waves", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(91f, 230f - 235f) },
+                },
+                new ActOut
+                {
+                    key = "swim", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(157f, 230f - 222f) },
+                },
+                new ActOut
+                {
+                    key = "shells", stopAfter = 1, stopPose = StudentPose.Crouch,
+                    steps = new[] { ActOutStep.Walk(123f, 230f - 222f), ActOutStep.Pose(StudentPose.Crouch, 0.6f) },
+                },
+            };
+            cast.gameObject.SetActive(false);
+            return setting;
+        }
+
+        // The Typhoon layers of the coast, all behind the cast: the waves loop behind the sea wall (180 ms), the palm
+        // sways (200 ms) and the leaves blow in their band (x 12 to 115, y 55 to 57), only in Wind. Waves and palm are
+        // opaque replacement frames over bg_coast. The light Rain and the overcast sky are painted into bg_coast.
+        static TyphoonLayers BuildCoastTyphoonLayers(RectTransform cast)
+        {
+            var root = Stretch(Rect("Typhoon Layers", cast));
+            var layers = root.gameObject.AddComponent<TyphoonLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            var waves = new TyphoonSway { frames = Frames("Level/v2/coast_waves", 4), frameSeconds = 0.18f };
+            waves.image = ArtImage(root, "Waves", waves.frames[0], 0, 85).GetComponent<Image>();
+            var palm = new TyphoonSway { frames = Frames("Level/v2/coast_palm_sway", 4), frameSeconds = 0.2f };
+            palm.image = ArtImage(root, "Palm Sway", palm.frames[0], 119, 36).GetComponent<Image>();
+            layers.sway = new[] { waves, palm };
+            layers.leafFrames = Frames("Level/v2/typhoon_leaf", 4);
+            layers.leafBand = new Rect(12f, 55f, 103f, 3f);
+            layers.leaves = new Image[3];
+            for (var i = 0; i < layers.leaves.Length; i++)
+                layers.leaves[i] = ArtImage(root, "Leaf " + i, layers.leafFrames[0], 12, 55).GetComponent<Image>();
             return layers;
         }
 
