@@ -209,6 +209,21 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("street_storm"), Is.False);
         }
 
+        // Typhoon Hard 2 (design H2): a seaside road in a Storm Surge, with the waves behind a sea wall, steps down to
+        // the sand, Lola's house and a path up to the Evacuation Center sign. It is a Setting of its own beside the
+        // Earthquake beach, with its own keys, and it never shakes.
+        [Test]
+        public void Coast_IsAKnownSettingWithTyphoonHard2SpotsAndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("coast"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("coast"), Is.EqualTo("coast_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("coast"),
+                Is.EqualTo(new[] { "evac_center", "watch_waves", "swim", "shells" }));
+            Assert.That(ScenarioSettings.CanShake("coast"), Is.False);
+            Assert.That(ScenarioSettings.ActionSpots("beach"), Is.EqualTo(new[] { "watch", "high_ground", "wait" }),
+                "the Earthquake beach keeps its own keys");
+        }
+
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
         [TestCase("Easy/1", "home", "before", "tell_mom light_it", "tell_mom")]
         [TestCase("Easy/2", "home_night", "before", "tell_mom play_candle", "tell_mom")]
@@ -304,10 +319,10 @@ namespace DisasterSafety.Tests
             {
                 "Typhoon/Easy/1", "Typhoon/Easy/2", "Typhoon/Easy/3",
                 "Typhoon/Normal/1", "Typhoon/Normal/2", "Typhoon/Normal/3", "Typhoon/Normal/4", "Typhoon/Normal/5",
-                "Typhoon/Hard/1",
+                "Typhoon/Hard/1", "Typhoon/Hard/2",
             }));
             foreach (var level in new[]
-                { "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/3", "Normal/4", "Normal/5", "Hard/1" })
+                { "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/3", "Normal/4", "Normal/5", "Hard/1", "Hard/2" })
                 Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")), Is.True, level);
         }
 
@@ -354,6 +369,8 @@ namespace DisasterSafety.Tests
         [TestCase("Normal/5", "home", "during", "tell_tanod keep_playing see_tanod", "tell_tanod")]
         // Hard 1: design H1, with the Hard wording approved on 2026-12-07.
         [TestCase("Hard/1", "street_storm", "before", "back_for_toy evac_route creek_shortcut stay_home", "evac_route")]
+        // Hard 2: design H2, with the Hard wording approved on 2026-12-07.
+        [TestCase("Hard/2", "coast", "before", "watch_waves swim shells evac_center", "evac_center")]
         public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json"));
@@ -414,6 +431,14 @@ namespace DisasterSafety.Tests
             "Shortcuts can be blocked. Stay away from the creek in a storm.", "TY-52 TY-47")]
         [TestCase("Hard/1", "stay_home", "Stay home, our house is strong", "icon_typhoon_stay_home", "stay_home",
             "The barangay moves families before the storm comes. Go when they say.", "TY-21 TY-53")]
+        [TestCase("Hard/2", "watch_waves", "Watch the big waves", "icon_watch_waves", "watch_waves",
+            "The sea can rise fast in a Storm Surge. Stay away from the shore.", "TY-10 TY-34")]
+        [TestCase("Hard/2", "swim", "Swim before the storm", "icon_typhoon_swim", "swim",
+            "Do not swim or play at the sea before a storm. Go with Dad to high ground.", "TY-34 TY-50")]
+        [TestCase("Hard/2", "shells", "Pick up shells on the sand", "icon_typhoon_shells", "shells",
+            "Stay off the sand when a Storm Surge is coming. Go with Dad.", "TY-34 TY-50")]
+        [TestCase("Hard/2", "evac_center", "Go up to the Evacuation Center with Dad", "icon_high_ground", "evac_center",
+            "You moved away from the coast to high ground with Dad.", "TY-50 TY-51")]
         public void TyphoonChoices_KeepTheirApprovedWordingIconActionAndSources(
             string level, string id, string label, string icon, string action, string feedback, string sources)
         {
@@ -542,6 +567,29 @@ namespace DisasterSafety.Tests
             Assert.That(s.lesson.text, Is.EqualTo(
                 "When the barangay says go, leave at once with your family. Follow the evacuation route, and never take shortcuts."));
             Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-51", "TY-52", "TY-53" }));
+        }
+
+        // Hard 2 is a "before" Level (design H2): it starts still with light Rain, Wind and Dark Sky, and the Caption
+        // tells what the radio says, with no warning bubble. Lola is named only. Every Hard Level offers four Choices.
+        [Test]
+        public void TyphoonHard2_KeepsItsApprovedCaptionHintAndLesson_AndFourChoices()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon/Hard/2.json"));
+            Assert.That(s.phase, Is.EqualTo("before"));
+            Assert.That(s.setting, Is.EqualTo("coast"));
+            Assert.That(s.StartsTyphoonEffect, Is.False, "a \"before\" Level starts still");
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.choices.Length, Is.EqualTo(4));
+            Assert.That(s.choices[3].safe, Is.True, "the Safe Choice is in slot 4");
+            Assert.That(s.goal.text, Is.EqualTo("Move away from the sea when a Storm Surge is coming."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "TY-10", "TY-50" }));
+            Assert.That(s.intro.text, Is.EqualTo("You are visiting Lola by the sea. The radio warns of a Storm Surge!"));
+            Assert.That(s.intro.sources, Is.EqualTo(new[] { "TY-10", "TY-35" }));
+            Assert.That(s.hint.text, Is.EqualTo("In a Storm Surge, the sea rises over low coasts."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "TY-10" }));
+            Assert.That(s.lesson.text, Is.EqualTo(
+                "A Storm Surge floods low coasts. Go to high ground with your family, away from the sea."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-10", "TY-50", "TY-51" }));
         }
 
         // Every Typhoon Hard Level offers four Choices (ADR 0002), with one Safe Choice.
