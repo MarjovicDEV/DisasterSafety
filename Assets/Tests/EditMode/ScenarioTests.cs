@@ -42,6 +42,7 @@ namespace DisasterSafety.Tests
         [TestCase(ScenarioSettings.ClassroomAfter, false)]
         [TestCase(ScenarioSettings.Bedroom, false)]
         [TestCase(ScenarioSettings.Beach, false)]
+        [TestCase("street_storm", false)]
         public void CanShake_OnlyForSettingsWithAShaker(string setting, bool shakes)
         {
             Assert.That(ScenarioSettings.CanShake(setting), Is.EqualTo(shakes));

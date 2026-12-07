@@ -197,6 +197,18 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("street_after"), Is.False);
         }
 
+        // Typhoon Hard 1 (design H1): the Fire street redrawn for the storm, with the shutters closed, no food vendor,
+        // an evacuation route sign and a path toward the creek. It has its own keys and never shakes.
+        [Test]
+        public void StreetStorm_IsAKnownSettingWithTyphoonHard1SpotsAndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("street_storm"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("street_storm"), Is.EqualTo("street_storm_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("street_storm"),
+                Is.EqualTo(new[] { "evac_route", "back_for_toy", "creek_shortcut", "stay_home" }));
+            Assert.That(ScenarioSettings.CanShake("street_storm"), Is.False);
+        }
+
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
         [TestCase("Easy/1", "home", "before", "tell_mom light_it", "tell_mom")]
         [TestCase("Easy/2", "home_night", "before", "tell_mom play_candle", "tell_mom")]
@@ -292,8 +304,10 @@ namespace DisasterSafety.Tests
             {
                 "Typhoon/Easy/1", "Typhoon/Easy/2", "Typhoon/Easy/3",
                 "Typhoon/Normal/1", "Typhoon/Normal/2", "Typhoon/Normal/3", "Typhoon/Normal/4", "Typhoon/Normal/5",
+                "Typhoon/Hard/1",
             }));
-            foreach (var level in new[] { "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/3", "Normal/4", "Normal/5" })
+            foreach (var level in new[]
+                { "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/3", "Normal/4", "Normal/5", "Hard/1" })
                 Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")), Is.True, level);
         }
 
@@ -338,6 +352,8 @@ namespace DisasterSafety.Tests
         [TestCase("Normal/3", "bedroom", "during", "living_room watch_window open_window", "living_room")]
         [TestCase("Normal/4", "home", "during", "pick_mangoes bring_clothes stay_inside", "stay_inside")]
         [TestCase("Normal/5", "home", "during", "tell_tanod keep_playing see_tanod", "tell_tanod")]
+        // Hard 1: design H1, with the Hard wording approved on 2026-12-07.
+        [TestCase("Hard/1", "street_storm", "before", "back_for_toy evac_route creek_shortcut stay_home", "evac_route")]
         public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json"));
@@ -390,6 +406,14 @@ namespace DisasterSafety.Tests
             "Strong wind can throw things at you. The clothes can wait.", "TY-03 TY-46")]
         [TestCase("Normal/4", "stay_inside", "Stay inside with Mom", "icon_typhoon_stay_inside", "stay_inside",
             "Inside, you are safe from flying things. Wait with Mom.", "TY-32 TY-46")]
+        [TestCase("Hard/1", "back_for_toy", "Run back for your toy", "icon_typhoon_back_for_toy", "back_for_toy",
+            "Go right away with your family. Do not go back for things.", "TY-51")]
+        [TestCase("Hard/1", "evac_route", "Walk with Mom on the evacuation route", "icon_typhoon_evac_route", "evac_route",
+            "You left right away with your family, on the set route.", "TY-51 TY-52")]
+        [TestCase("Hard/1", "creek_shortcut", "Take the shortcut by the creek", "icon_typhoon_creek_shortcut", "creek_shortcut",
+            "Shortcuts can be blocked. Stay away from the creek in a storm.", "TY-52 TY-47")]
+        [TestCase("Hard/1", "stay_home", "Stay home, our house is strong", "icon_typhoon_stay_home", "stay_home",
+            "The barangay moves families before the storm comes. Go when they say.", "TY-21 TY-53")]
         public void TyphoonChoices_KeepTheirApprovedWordingIconActionAndSources(
             string level, string id, string label, string icon, string action, string feedback, string sources)
         {
@@ -497,6 +521,40 @@ namespace DisasterSafety.Tests
             Assert.That(s.hint.sources, Is.EqualTo(hintSources.Split(' ')));
             Assert.That(s.lesson.text, Is.EqualTo(lesson));
             Assert.That(s.lesson.sources, Is.EqualTo(lessonSources.Split(' ')));
+        }
+
+        // Hard 1 is a "before" Level (design H1): it starts still with light Rain and Dark Sky, and the Caption tells
+        // what the Tanod says, with no warning bubble. Every Hard Level offers four Choices (ADR 0002).
+        [Test]
+        public void TyphoonHard1_KeepsItsApprovedCaptionHintAndLesson_AndFourChoices()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon/Hard/1.json"));
+            Assert.That(s.phase, Is.EqualTo("before"));
+            Assert.That(s.StartsTyphoonEffect, Is.False, "a \"before\" Level starts still");
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.choices.Length, Is.EqualTo(4));
+            Assert.That(s.goal.text, Is.EqualTo("Go right away when the barangay says to evacuate."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "TY-51", "TY-53" }));
+            Assert.That(s.intro.text, Is.EqualTo("The Tanod says families near the creek must evacuate now."));
+            Assert.That(s.intro.sources, Is.EqualTo(new[] { "TY-19", "TY-21", "TY-53" }));
+            Assert.That(s.hint.text, Is.EqualTo("Leave right away with your family, the safe way."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "TY-51", "TY-52" }));
+            Assert.That(s.lesson.text, Is.EqualTo(
+                "When the barangay says go, leave at once with your family. Follow the evacuation route, and never take shortcuts."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-51", "TY-52", "TY-53" }));
+        }
+
+        // Every Typhoon Hard Level offers four Choices (ADR 0002), with one Safe Choice.
+        [Test]
+        public void TyphoonHardLevels_OfferFourChoices()
+        {
+            var hard = Files().Select(Load).Where(s => s.level.StartsWith("Typhoon/Hard/")).ToList();
+            Assert.That(hard, Is.Not.Empty);
+            foreach (var s in hard)
+            {
+                Assert.That(s.choices.Length, Is.EqualTo(4), s.level);
+                Assert.That(s.choices.Count(choice => choice.safe), Is.EqualTo(1), s.level);
+            }
         }
 
         // The warning bubble of Typhoon Normal 1 and Normal 2: the Teacher, and in Normal 2 the TV, says it with the
