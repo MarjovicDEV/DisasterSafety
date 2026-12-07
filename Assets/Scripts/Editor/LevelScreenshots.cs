@@ -124,6 +124,13 @@ namespace DisasterSafety.EditorTools
             CaptureTyphoonNormalTwo(c, scenarios, Shot);
             CaptureTyphoonNormalFour(c, scenarios, Shot);
             CaptureTyphoonNormalThree(c, scenarios, Shot);
+
+            // Typhoon Hard 1 on the storm street (typhoon-h1-*): the still start with light Rain and Dark Sky, the Tanod
+            // in his megaphone pose and Mom with the Go Bag, the walk with Mom behind the Tanod, the Safe ending at the
+            // route sign and the three stops, for the boy and the girl.
+            var hardOne = new LevelId(Episode.Typhoon, Difficulty.Hard, 1);
+            CaptureSharedSettingLevel(c, scenarios, Shot, hardOne, "typhoon-h1", "back_for_toy", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, hardOne, "typhoon-h1-girl", "back_for_toy", StudentKind.Girl);
         }
 
         // Typhoon Normal 3 in the bedroom (typhoon-n3-*): the storm fading in at the closed window with no warning, both
@@ -618,6 +625,19 @@ namespace DisasterSafety.EditorTools
                         meets.Play(GrownUpPose.Walk);
                         shot(prefix + "-carry", Array.Empty<ScreenPanel>());
                     }
+                    // Typhoon Hard 1: on the way to the route sign, the Student walking with Mom behind the Tanod, at
+                    // Batch 7's mid-walk places (the Student at x 302 and Mom at 331).
+                    if (act.key == "evac_route" && step.kind == ActOutStepKind.Walk && step.grownUp != null)
+                    {
+                        student.PlaceAt(302f, step.y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Walk, 1);
+                        var withMom = step.grownUp;
+                        withMom.PlaceAt(331f, step.grownUpDestination.y);
+                        withMom.Face(false);
+                        withMom.Play(GrownUpPose.Walk);
+                        shot(prefix + "-walk", Array.Empty<ScreenPanel>());
+                    }
                     if (step.Moves)
                     {
                         var carrying = step.kind == ActOutStepKind.Carry || step.kind == ActOutStepKind.CarryTo;
@@ -911,6 +931,11 @@ namespace DisasterSafety.EditorTools
                 Outcome("-clothes-stop", setting.ActOutFor("bring_clothes"), false);
             if (s.SafeChoice.action == "living_room")
                 Outcome("-latch-stop", setting.ActOutFor("open_window"), false);
+            if (s.SafeChoice.action == "evac_route")
+            {
+                Outcome("-creek-stop", setting.ActOutFor("creek_shortcut"), false);
+                Outcome("-stay-stop", setting.ActOutFor("stay_home"), false);
+            }
             if (s.SafeChoice.action == "feel_door")
             {
                 Outcome("-closet-stop", setting.ActOutFor("hide_closet"), false);
