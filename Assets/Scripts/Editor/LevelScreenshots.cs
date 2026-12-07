@@ -138,6 +138,47 @@ namespace DisasterSafety.EditorTools
             var hardTwo = new LevelId(Episode.Typhoon, Difficulty.Hard, 2);
             CaptureSharedSettingLevel(c, scenarios, Shot, hardTwo, "typhoon-h2", "watch_waves", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, hardTwo, "typhoon-h2-girl", "watch_waves", StudentKind.Girl);
+
+            CaptureTyphoonHardThree(c, scenarios, Shot);
+            CaptureTyphoonHardFour(c, scenarios, Shot);
+        }
+
+        // Typhoon Hard 3 at night (typhoon-h3-*): the storm fading in at the night window with the shelf and Mom
+        // sitting, then the Action Bar, the reach up to the shelf, the flashlight turned on, the carry to Mom on the
+        // walk grip, the Safe ending beside Mom and the three stops, for the boy and the girl.
+        static void CaptureTyphoonHardThree(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Hard, 3);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            c.ActiveSetting.ActiveTyphoon.layers.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("typhoon-h3-fade", Array.Empty<ScreenPanel>());
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h3", "light_candle", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h3-girl", "light_candle", StudentKind.Girl);
+        }
+
+        // Typhoon Hard 4 in the home (typhoon-h4-*): the storm fading in at the window with the radio playing and Mom
+        // on the sofa, the full storm, then the Action Bar in the calm with the bike in the yard, the radio's line, the
+        // storm coming back, the Safe ending by the radio in the storm and the three stops in the calm, for the boy and
+        // the girl.
+        static void CaptureTyphoonHardFour(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Hard, 4);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var layers = c.ActiveSetting.ActiveTyphoon.layers;
+            layers.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("typhoon-h4-fade", Array.Empty<ScreenPanel>());
+            layers.ShowAt(2f);
+            c.ActiveSetting.student.ShowFrame(StudentPose.Surprised, 0);
+            shot("typhoon-h4-storm", Array.Empty<ScreenPanel>());
+            c.ActiveSetting.student.ShowFrame(StudentPose.Idle, 0);
+            layers.SetStorm(0.5f);
+            shot("typhoon-h4-calming", Array.Empty<ScreenPanel>());
+
+            // The Safe ending shows the storm back; the stops show the calm.
+            void StormAtEnding(bool safe) => c.ActiveSetting.ActiveTyphoon.layers.SetStorm(safe ? 1f : 0f);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h4", "go_play", StudentKind.Boy, StormAtEnding);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h4-girl", "go_play", StudentKind.Girl, StormAtEnding);
         }
 
         // Typhoon Normal 3 in the bedroom (typhoon-n3-*): the storm fading in at the closed window with no warning, both
@@ -531,6 +572,9 @@ namespace DisasterSafety.EditorTools
 
             setting.ActiveFire?.layers?.ShowAt(2f);
             setting.ActiveTyphoon?.layers?.ShowAt(2f);
+            // Typhoon Hard 4: the Action Bar shows in the calm of the eye of the storm.
+            if (setting.ActiveTyphoon != null && setting.ActiveTyphoon.calmAfterActionBar)
+                setting.ActiveTyphoon.layers.SetStorm(0f);
             if (arrival != null)
             {
                 arrival.PlaceAt((setting.ArrivalFromX + arrival.startX) * 0.5f, arrival.startY);
@@ -657,6 +701,42 @@ namespace DisasterSafety.EditorTools
                         climbing.Face(false);
                         climbing.Play(GrownUpPose.Walk);
                         shot(prefix + "-walk", Array.Empty<ScreenPanel>());
+                    }
+                    // Typhoon Hard 3: reaching up to the shelf, the flashlight turned on, and halfway to Mom carrying it
+                    // on the walk grip.
+                    if (act.key == "flashlight_on" && step.kind == ActOutStepKind.Pose &&
+                        (step.pose == StudentPose.ReachUp || step.pose == StudentPose.Flashlight))
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(false);
+                        student.ShowFrame(step.pose, 0);
+                        shot(prefix + (step.pose == StudentPose.ReachUp ? "-reachup" : "-flashlight-on"), Array.Empty<ScreenPanel>());
+                    }
+                    if (act.key == "flashlight_on" && step.kind == ActOutStepKind.Walk && x == 267f && step.x < x)
+                    {
+                        student.PlaceAt((x + step.x) * 0.5f, step.y);
+                        student.Face(true);
+                        student.ShowFrame(StudentPose.Walk, 1);
+                        shot(prefix + "-carry", Array.Empty<ScreenPanel>());
+                    }
+                    // Typhoon Hard 4: the radio says its line in the calm, then the storm comes back over the window.
+                    var thing = step.kind == ActOutStepKind.Say && step.grownUp == null && step.target != null
+                        ? step.target.GetComponent<SpeechBubble>() : null;
+                    if (thing != null)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Idle, 0);
+                        thing.Say(step.line);
+                        shot(prefix + "-radio", Array.Empty<ScreenPanel>());
+                        thing.Hide();
+                    }
+                    if (step.kind == ActOutStepKind.StormReturns)
+                    {
+                        setting.ActiveTyphoon.layers.SetStorm(0.5f);
+                        student.PlaceAt(x, y);
+                        student.ShowFrame(StudentPose.Idle, 0);
+                        shot(prefix + "-storm-returns", Array.Empty<ScreenPanel>());
                     }
                     if (step.Moves)
                     {
@@ -933,7 +1013,9 @@ namespace DisasterSafety.EditorTools
 
             Outcome("-safe", setting.ActOutFor(s.SafeChoice.action), true);
             Outcome(sparks != null ? "-water-stop" : sleeve != null ? "-run-stop"
-                : s.SafeChoice.action == "evac_center" ? "-watch-stop" : "-stop", setting.ActOutFor(stopKey), false);
+                : s.SafeChoice.action == "evac_center" ? "-watch-stop"
+                : s.SafeChoice.action == "flashlight_on" ? "-candle-stop"
+                : s.SafeChoice.action == "listen_radio" ? "-play-stop" : "-stop", setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
             if (s.SafeChoice.action == "call_adult")
@@ -956,6 +1038,16 @@ namespace DisasterSafety.EditorTools
             {
                 Outcome("-creek-stop", setting.ActOutFor("creek_shortcut"), false);
                 Outcome("-stay-stop", setting.ActOutFor("stay_home"), false);
+            }
+            if (s.SafeChoice.action == "flashlight_on")
+            {
+                Outcome("-lights-stop", setting.ActOutFor("check_lights"), false);
+                Outcome("-phone-stop", setting.ActOutFor("phone_games"), false);
+            }
+            if (s.SafeChoice.action == "listen_radio")
+            {
+                Outcome("-bike-stop", setting.ActOutFor("get_bike"), false);
+                Outcome("-friend-stop", setting.ActOutFor("visit_friend"), false);
             }
             if (s.SafeChoice.action == "evac_center")
             {
