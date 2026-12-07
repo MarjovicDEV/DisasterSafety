@@ -55,7 +55,7 @@ namespace DisasterSafety.EditorTools
                 BuildBedroomV2(world), BuildHomeV2(world), BuildHomeNightV2(world), BuildKitchenV2(world),
                 BuildSchoolyardV2(world), BuildBeachV2(world),
                 BuildMallAV2(world), BuildMallBV2(world), BuildHomeAfterV2(world), BuildEvacuationAreaV2(world),
-                BuildYardV2(world), BuildStreetV2(world), BuildStreetAfterV2(world),
+                BuildYardV2(world), BuildStreetV2(world), BuildStreetAfterV2(world), BuildStreetStormV2(world),
             };
             for (var i = 1; i < c.settings.Length; i++)
                 c.settings[i].gameObject.SetActive(false);
@@ -2008,6 +2008,111 @@ namespace DisasterSafety.EditorTools
             };
             cast.gameObject.SetActive(false);
             return setting;
+        }
+
+        // Typhoon Hard 1 (design H1): the Fire barangay street redrawn for the storm, with the shutters closed, no food
+        // vendor, the evacuation route sign (379,93) pointing right and the path toward the creek (near 124,198). A
+        // "before" Level: light Rain and Dark Sky show from the first frame and nothing shakes. The Barangay Tanod stands
+        // in his megaphone pose with no bubble (the Caption tells what he says), and Mom holds the Go Bag. Placements
+        // are in ArtSource/README-rollout.md (Typhoon Batch 7, Hard 1; Batch 3, the Tanod and mom_walk_gobag).
+        static LevelSetting BuildStreetStormV2(RectTransform world)
+        {
+            var group = Stretch(Rect("Street Storm V2", world));
+            var setting = group.gameObject.AddComponent<LevelSetting>();
+            setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.StreetStorm);
+            // Bottom-anchored: a wide screen keeps rows 54 to 269 and crops only sky.
+            setting.artAnchorY = 0f;
+
+            ArtImage(group, "Street Storm", S("Level/v2/bg_street_storm"), 0, 0);
+            var cast = Stretch(Rect("Typhoon Hard 1 Cast", group));
+            var typhoon = cast.gameObject.AddComponent<TyphoonEffect>();
+            typhoon.layers = BuildStreetStormTyphoonLayers(cast);
+
+            // Mom faces the Student with the Go Bag on her back; her still frame is the second frame of her walk, with her feet together.
+            var mom = BuildMom(cast, 246f);
+            mom.frames.walk = Frames("GrownUp/mom_walk_gobag", 4);
+            mom.frames.idle = new[] { mom.frames.walk[1] };
+            mom.startY = 230f - 226f;
+            mom.startFacingLeft = true;
+            mom.PlaceAtStart();
+            var tanod = BuildTanod(cast, 407f, 230f - 218f);
+            tanod.startPose = GrownUpPose.Megaphone;
+            tanod.PlaceAtStart();
+
+            setting.student = BuildStudent(cast, withBubble: true);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    level = "Typhoon/Hard/1", cast = cast.gameObject, x = 210f, y = StreetStormY,
+                    typhoon = typhoon, rain = TyphoonRain.Light, wind = false, darkSky = true,
+                    grownUps = new[] { mom, tanod },
+                },
+            };
+            setting.actOuts = new[]
+            {
+                // Hard 1's Safe Choice (design H1, TY-51, TY-52): the Tanod leads on toward the route sign, and the
+                // Student walks with Mom behind him. They finish at x 380, 404 and 442 on their own rows (Batch 7).
+                new ActOut
+                {
+                    key = "evac_route",
+                    steps = new[]
+                    {
+                        ActOutStep.GrownUpWalk(tanod, 442f, 230f - 218f),
+                        ActOutStep.WalkWith(mom, 380f, StreetStormY, new Vector2(404f, 230f - 226f)),
+                        ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // The Unsafe Choices turn back, away from the route, and stop on clear pavement on the Student's row:
+                // the toy stop at x 87 and the stay-home stop at x 57, short of the house door, and the shortcut at
+                // the start of the creek path (x 124), which the Student never walks onto.
+                new ActOut
+                {
+                    key = "back_for_toy", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(87f, StreetStormY) },
+                },
+                new ActOut
+                {
+                    key = "creek_shortcut", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(124f, StreetStormY) },
+                },
+                new ActOut
+                {
+                    key = "stay_home", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(57f, StreetStormY) },
+                },
+            };
+            cast.gameObject.SetActive(false);
+            return setting;
+        }
+
+        // The Student's row on the storm street is 232, 2 art pixels below the floor line at row 230.
+        const float StreetStormY = -2f;
+
+        // The Typhoon layers of the storm street: the Dark Sky tint, the swaying tree drawn over it, and the Rain over
+        // the whole street, all behind the cast so the Rain never hides a person. The tree sways and the leaves blow
+        // only in Wind, which Hard 1 does not have. Leaves stay in the band Batch 7 allows (x 12 to 115, y 57 to 66).
+        static TyphoonLayers BuildStreetStormTyphoonLayers(RectTransform cast)
+        {
+            var root = Stretch(Rect("Typhoon Layers", cast));
+            var layers = root.gameObject.AddComponent<TyphoonLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.lightRainFrames = Frames("Level/v2/typhoon_rain_light", 3);
+            layers.heavyRainFrames = Frames("Level/v2/typhoon_rain_heavy", 3);
+            layers.darkSky = ArtImage(root, "Dark Sky", S("Level/v2/typhoon_dark_sky_street_storm"), 0, 0).GetComponent<Image>();
+            var tree = new TyphoonSway { frames = Frames("Level/v2/street_storm_tree_sway", 4) };
+            tree.image = ArtImage(root, "Tree Sway", tree.frames[0], 234, 94).GetComponent<Image>();
+            layers.sway = new[] { tree };
+            layers.leafFrames = Frames("Level/v2/typhoon_leaf", 4);
+            layers.leafBand = new Rect(12f, 57f, 103f, 9f);
+            layers.leaves = new Image[3];
+            for (var i = 0; i < layers.leaves.Length; i++)
+                layers.leaves[i] = ArtImage(root, "Leaf " + i, layers.leafFrames[0], 12, 57).GetComponent<Image>();
+            layers.rain = ArtImage(root, "Rain", layers.lightRainFrames[0], 0, 0).GetComponent<Image>();
+            return layers;
         }
 
         // Rows on the street: the Student starts on row 233, 3 art pixels below the floor line at row 230.
