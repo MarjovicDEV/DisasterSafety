@@ -23,12 +23,13 @@ namespace DisasterSafety.Core
         public const string EvacuationArea = "evacuation_area";
         public const string Street = "street";
         public const string StreetAfter = "street_after";
+        public const string StreetStorm = "street_storm";
 
         public static IReadOnlyList<string> All { get; } =
             Array.AsReadOnly(new[]
             {
                 Classroom, Corridor, ClassroomAfter, Bedroom, Home, HomeNight, Kitchen, Schoolyard, Beach,
-                MallA, MallB, HomeAfter, EvacuationArea, Yard, Street, StreetAfter,
+                MallA, MallB, HomeAfter, EvacuationArea, Yard, Street, StreetAfter, StreetStorm,
             });
 
         public static bool IsKnown(string key) => All.Contains(key);
@@ -57,6 +58,7 @@ namespace DisasterSafety.Core
                 case EvacuationArea: return EvacuationAreaSpots;
                 case Street: return StreetSpots;
                 case StreetAfter: return StreetAfterSpots;
+                case StreetStorm: return StreetStormSpots;
                 default: return System.Array.Empty<string>();
             }
         }
@@ -137,6 +139,8 @@ namespace DisasterSafety.Core
         static readonly string[] StreetSpots = { "call_911", "go_watch", "film_it", "run_inside" };
         // Fire Hard 7: the Student's own street after the fire.
         static readonly string[] StreetAfterSpots = { "go_firefighter", "hide_firefighter", "back_cat", "run_home" };
+        // Typhoon Hard 1: the Fire street redrawn for the storm, with the evacuation route sign and the creek path.
+        static readonly string[] StreetStormSpots = { "evac_route", "back_for_toy", "creek_shortcut", "stay_home" };
 
         public static bool CanShake(string key) =>
             key == Classroom || key == Corridor || key == Home || key == Schoolyard || key == MallA;
