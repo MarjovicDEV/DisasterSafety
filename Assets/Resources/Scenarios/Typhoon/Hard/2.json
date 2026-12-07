@@ -1,0 +1,50 @@
+{
+    "level": "Typhoon/Hard/2",
+    "phase": "before",
+    "setting": "coast",
+    "goal": { "text": "Move away from the sea when a Storm Surge is coming.", "sources": ["TY-10", "TY-50"] },
+    "intro": { "text": "You are visiting Lola by the sea. The radio warns of a Storm Surge!", "sources": ["TY-10", "TY-35"] },
+    "hint": { "text": "In a Storm Surge, the sea rises over low coasts.", "sources": ["TY-10"] },
+    "lesson": {
+        "text": "A Storm Surge floods low coasts. Go to high ground with your family, away from the sea.",
+        "sources": ["TY-10", "TY-50", "TY-51"]
+    },
+    "choices": [
+        {
+            "id": "watch_waves",
+            "label": "Watch the big waves",
+            "icon": "icon_watch_waves",
+            "action": "watch_waves",
+            "safe": false,
+            "feedback": "The sea can rise fast in a Storm Surge. Stay away from the shore.",
+            "sources": ["TY-10", "TY-34"]
+        },
+        {
+            "id": "swim",
+            "label": "Swim before the storm",
+            "icon": "icon_typhoon_swim",
+            "action": "swim",
+            "safe": false,
+            "feedback": "Do not swim or play at the sea before a storm. Go with Dad to high ground.",
+            "sources": ["TY-34", "TY-50"]
+        },
+        {
+            "id": "shells",
+            "label": "Pick up shells on the sand",
+            "icon": "icon_typhoon_shells",
+            "action": "shells",
+            "safe": false,
+            "feedback": "Stay off the sand when a Storm Surge is coming. Go with Dad.",
+            "sources": ["TY-34", "TY-50"]
+        },
+        {
+            "id": "evac_center",
+            "label": "Go up to the Evacuation Center with Dad",
+            "icon": "icon_high_ground",
+            "action": "evac_center",
+            "safe": true,
+            "feedback": "You moved away from the coast to high ground with Dad.",
+            "sources": ["TY-50", "TY-51"]
+        }
+    ]
+}
