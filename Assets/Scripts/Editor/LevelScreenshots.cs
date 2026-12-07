@@ -131,6 +131,13 @@ namespace DisasterSafety.EditorTools
             var hardOne = new LevelId(Episode.Typhoon, Difficulty.Hard, 1);
             CaptureSharedSettingLevel(c, scenarios, Shot, hardOne, "typhoon-h1", "back_for_toy", StudentKind.Boy);
             CaptureSharedSettingLevel(c, scenarios, Shot, hardOne, "typhoon-h1-girl", "back_for_toy", StudentKind.Girl);
+
+            // Typhoon Hard 2 on the coast (typhoon-h2-*): the still start with the waves, the swaying palm and the radio
+            // at Lola's house, the climb with Dad up the path, the Safe ending at the Evacuation Center sign and the
+            // three stops on the road, for the boy and the girl.
+            var hardTwo = new LevelId(Episode.Typhoon, Difficulty.Hard, 2);
+            CaptureSharedSettingLevel(c, scenarios, Shot, hardTwo, "typhoon-h2", "watch_waves", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, Shot, hardTwo, "typhoon-h2-girl", "watch_waves", StudentKind.Girl);
         }
 
         // Typhoon Normal 3 in the bedroom (typhoon-n3-*): the storm fading in at the closed window with no warning, both
@@ -638,6 +645,19 @@ namespace DisasterSafety.EditorTools
                         withMom.Play(GrownUpPose.Walk);
                         shot(prefix + "-walk", Array.Empty<ScreenPanel>());
                     }
+                    // Typhoon Hard 2: climbing the path with Dad, at Batch 8's climb point (the Student at (320,203)
+                    // and Dad at (342,190)).
+                    if (act.key == "evac_center" && step.kind == ActOutStepKind.Walk && step.grownUp != null && i == 1)
+                    {
+                        student.PlaceAt(step.x, step.y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Walk, 1);
+                        var climbing = step.grownUp;
+                        climbing.PlaceAt(step.grownUpDestination.x, step.grownUpDestination.y);
+                        climbing.Face(false);
+                        climbing.Play(GrownUpPose.Walk);
+                        shot(prefix + "-walk", Array.Empty<ScreenPanel>());
+                    }
                     if (step.Moves)
                     {
                         var carrying = step.kind == ActOutStepKind.Carry || step.kind == ActOutStepKind.CarryTo;
@@ -912,7 +932,8 @@ namespace DisasterSafety.EditorTools
             }
 
             Outcome("-safe", setting.ActOutFor(s.SafeChoice.action), true);
-            Outcome(sparks != null ? "-water-stop" : sleeve != null ? "-run-stop" : "-stop", setting.ActOutFor(stopKey), false);
+            Outcome(sparks != null ? "-water-stop" : sleeve != null ? "-run-stop"
+                : s.SafeChoice.action == "evac_center" ? "-watch-stop" : "-stop", setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
             if (s.SafeChoice.action == "call_adult")
@@ -935,6 +956,11 @@ namespace DisasterSafety.EditorTools
             {
                 Outcome("-creek-stop", setting.ActOutFor("creek_shortcut"), false);
                 Outcome("-stay-stop", setting.ActOutFor("stay_home"), false);
+            }
+            if (s.SafeChoice.action == "evac_center")
+            {
+                Outcome("-swim-stop", setting.ActOutFor("swim"), false);
+                Outcome("-shells-stop", setting.ActOutFor("shells"), false);
             }
             if (s.SafeChoice.action == "feel_door")
             {
