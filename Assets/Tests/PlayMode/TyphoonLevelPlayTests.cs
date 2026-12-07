@@ -1633,6 +1633,276 @@ namespace DisasterSafety.Tests
                 Is.False, "no Tanod on the Fire street");
         }
 
+        static readonly LevelId HardTwo = new LevelId(Episode.Typhoon, Difficulty.Hard, 2);
+
+        // Hard 2's places on the coast, in art pixels (ArtSource/README-rollout.md, Typhoon Batch 8, Act-outs). Feet
+        // stand on their own rows: the Student starts on row 238 by the radio at Lola's house and Dad on row 236.
+        const float HardTwoStudentX = 216f, HardTwoDadX = 252f;
+        const float HardTwoStudentY = 230f - 238f, HardTwoDadY = 230f - 236f;
+        // The Safe ending at the Evacuation Center sign: the Student at (364,175) and Dad at (390,159).
+        const float HardTwoSignX = 364f, HardTwoSignY = 230f - 175f, HardTwoDadSignX = 390f, HardTwoDadSignY = 230f - 159f;
+        // The ticket's limit: no wave comes within 40 art pixels of a person.
+        const float WaveClearance = 40f;
+
+        static GrownUpActor Dad(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveGrownUps, who => who != null && who.kind == GrownUpKind.Dad);
+
+        // The art rectangle, in art pixels from the upper left, of an image placed in the 1920 x 1080 cast.
+        static Rect ArtRectOf(RectTransform r) =>
+            new Rect(r.anchoredPosition.x / 4f, 270f - r.anchoredPosition.y / 4f - r.sizeDelta.y / 4f,
+                r.sizeDelta.x / 4f, r.sizeDelta.y / 4f);
+
+        static TyphoonSway CoastWaves(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveTyphoon.layers.sway, s => s.frames[0].name == "coast_waves_0");
+
+        // The whole wave rectangle stays at least 40 art pixels from the Student's 32 x 50 frame and Dad's 36 x 62.
+        static void AssertClearOfTheWaves(LevelController c, string when)
+        {
+            var waves = ArtRectOf(CoastWaves(c).image.rectTransform);
+            Assert.That(Gap(waves, StudentFrame(c)), Is.GreaterThanOrEqualTo(WaveClearance), when + ": the Student");
+            Assert.That(Gap(waves, GrownUpFrame(Dad(c))), Is.GreaterThanOrEqualTo(WaveClearance), when + ": Dad");
+        }
+
+        // Plays one frame at a time until the condition holds, checking the wave clearance on every frame.
+        static IEnumerator WaitClearOfTheWaves(LevelController c, Func<bool> condition, string what, float timeout)
+        {
+            for (var t = 0f; t < timeout && !condition(); t += Time.unscaledDeltaTime)
+            {
+                AssertClearOfTheWaves(c, what);
+                yield return null;
+            }
+            Assert.That(condition(), Is.True, "timed out waiting for " + what);
+            AssertClearOfTheWaves(c, what);
+        }
+
+        static void AssertHardTwoAtStart(LevelController c, GrownUpActor dad, string when)
+        {
+            Assert.That(c.Student.X, Is.EqualTo(HardTwoStudentX), when + ": the Student's start by the radio");
+            Assert.That(c.Student.Y, Is.EqualTo(HardTwoStudentY), when);
+            Assert.That(dad.X, Is.EqualTo(HardTwoDadX), when + ": Dad at his start");
+            Assert.That(dad.Y, Is.EqualTo(HardTwoDadY), when);
+            Assert.That(dad.Pose, Is.EqualTo(GrownUpPose.Idle), when + ": Dad stands still");
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_idle_"), when + ": Dad's still frame, feet together");
+            AssertClearOfTheWaves(c, when);
+        }
+
+        [Test]
+        public void TyphoonHard2_IsPlayable_OnTheCoast()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(HardTwo), Is.True);
+            Assert.That(library.TryGet(HardTwo, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("coast"));
+            Assert.That(scenario.StartsTyphoonEffect, Is.False, "Hard 2 is a \"before\" Level");
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design H2 and T3: light Rain, Wind and Dark Sky from the first frame. The light Rain and the overcast sky are
+        // painted into bg_coast (Typhoon Batch 8), so the coast draws no Rain or Dark Sky layer over them; the Wind
+        // moves the waves (180 ms), the palm (200 ms) and the leaves in their band. Hard 2 starts still: no fade-in, no
+        // warning bubble (the Caption tells what the radio says) and no surprised pose, and the Action Bar shows after
+        // 1 second. The radio plays on Lola's doorstep, the shells lie at the foot of the steps, and nothing shakes.
+        [UnityTest]
+        public IEnumerator TyphoonHard2_StartsStill_WithRainWindAndDarkSky_ThenTheActionBarAfterOneSecond()
+        {
+            yield return StartLevel(HardTwo);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("coast_v2"));
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null, "no Fire on the coast");
+            Assert.That(c.ActiveSetting.shaker, Is.Null, "the coast never shakes");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(true),
+                i => i.sprite != null && i.sprite.name == "bg_coast"), Is.True, "the Storm Surge coast, not the beach");
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Hard 2 shows the Typhoon layers");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.Light), "light Rain");
+            Assert.That(typhoon.Wind, Is.True, "Wind");
+            var layers = typhoon.layers;
+            Assert.That(layers.opacity.alpha, Is.EqualTo(1f), "the layers show from the first frame, with no fade-in");
+            Assert.That(layers.rain, Is.Null, "the light Rain is painted into bg_coast");
+            Assert.That(layers.darkSky, Is.Null, "the overcast sky is painted into bg_coast");
+            var waves = CoastWaves(c);
+            Assert.That(waves, Is.Not.Null, "the waves loop behind the sea wall");
+            Assert.That(waves.image.gameObject.activeInHierarchy, Is.True);
+            Assert.That(waves.frames.Length, Is.EqualTo(4));
+            Assert.That(waves.frameSeconds, Is.EqualTo(0.18f), "the waves change every 180 ms");
+            Assert.That(ArtRectOf(waves.image.rectTransform), Is.EqualTo(new Rect(0f, 85f, 205f, 39f)), "the waves at (0,85)");
+            var palm = Array.Find(layers.sway, s => s.frames[0].name == "coast_palm_sway_0");
+            Assert.That(palm, Is.Not.Null, "the palm sways in the Wind");
+            Assert.That(palm.image.gameObject.activeInHierarchy, Is.True);
+            Assert.That(palm.frameSeconds, Is.EqualTo(0.2f), "the palm changes every 200 ms");
+            Assert.That(ArtRectOf(palm.image.rectTransform), Is.EqualTo(new Rect(119f, 36f, 77f, 49f)), "the palm at (119,36)");
+            Assert.That(PropVisible(c, "coast_radio_on"), Is.True, "the radio plays on Lola's doorstep");
+            Assert.That(ArtRectOf(Prop(c, "coast_radio_on").image.rectTransform), Is.EqualTo(new Rect(209f, 150f, 28f, 30f)));
+            Assert.That(PropVisible(c, "coast_shells"), Is.True, "the shells lie on the sand at the foot of the steps");
+            Assert.That(ArtRectOf(Prop(c, "coast_shells").image.rectTransform), Is.EqualTo(new Rect(125f, 137f, 19f, 7f)));
+            var dad = Dad(c);
+            Assert.That(dad, Is.Not.Null, "Dad is in the Hard 2 cast");
+            AssertHardTwoAtStart(c, dad, "start");
+
+            var surprised = false;
+            var leaves = 0;
+            while (!c.actionBar.IsVisible && Time.unscaledTime - started < 6f)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning before the Action Bar");
+                foreach (var leaf in layers.LeafArtRects())
+                {
+                    leaves++;
+                    Assert.That(leaf.xMin >= 12f && leaf.xMax <= 116f && leaf.yMin >= 55f && leaf.yMax <= 58f, Is.True,
+                        "a leaf stays within x 12 to 115 and y 55 to 57: " + leaf);
+                }
+                yield return null;
+            }
+            Assert.That(leaves, Is.GreaterThan(0), "leaves blow in the Wind");
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
+            // One second of game time, which is shorter in real time when the run passes -playSpeed.
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f / TestPlaySpeed.Value), "the Action Bar waits 1 second");
+            Assert.That(surprised, Is.False, "a \"before\" Level starts still");
+            Assert.That(AudioManager.RainLoopPlaying, Is.True, "the light rain loop plays");
+            Assert.That(AudioManager.HeavyRainPlaying, Is.False, "light, not heavy, Rain");
+            Assert.That(AudioManager.WindLoopPlaying, Is.True, "the wind loop plays");
+            Assert.That(AudioManager.WeatherQuiet, Is.True, "quietly, in a \"before\" Level");
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4), "a Hard Level shows four Choices");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard2_SafeChoice_WalksWithDadUpThePathToTheEvacuationCenterSign_Boy() =>
+            PlayHardTwoSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard2_SafeChoice_WalksWithDadUpThePathToTheEvacuationCenterSign_Girl() =>
+            PlayHardTwoSafe(StudentKind.Girl);
+
+        // Design H2: the Student turns onto the uphill path and climbs with Dad, away from the sea, to the Evacuation
+        // Center sign: (262,236), (320,203) and (364,175), with Dad at (281,222), (342,190) and (390,159) (Typhoon
+        // Batch 8). There the Student faces right and says "All ready!", the Reaction centred at (320,124).
+        IEnumerator PlayHardTwoSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var dad = Dad(c);
+
+            Tap(c, "evac_center");
+            yield return WaitClearOfTheWaves(c, () => c.Student.IsWalking && dad.X > HardTwoDadX, "the Student walks with Dad", 8f);
+            Assert.That(c.Student.FacingLeft, Is.False, "toward the path, away from the sea");
+            yield return WaitClearOfTheWaves(c, () => c.Student.Y > HardTwoStudentY + 20f, "the climb up the path", 15f);
+            Assert.That(dad.X, Is.GreaterThan(c.Student.X), "Dad walks beside the Student");
+            yield return WaitClearOfTheWaves(c, () => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!", 25f);
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(c.Student.FacingLeft, Is.False);
+            Assert.That(c.Student.X, Is.EqualTo(HardTwoSignX), "the Student reaches the Evacuation Center sign");
+            Assert.That(c.Student.Y, Is.EqualTo(HardTwoSignY));
+            Assert.That(dad.X, Is.EqualTo(HardTwoDadSignX), "Dad beside the Student");
+            Assert.That(dad.Y, Is.EqualTo(HardTwoDadSignY));
+            // The 67 x 26 Reaction centred at (320,124) clears the sign at (365,68) to (442,92).
+            var reaction = (RectTransform)c.Student.bubble.transform;
+            var centre = new Vector2(c.Student.X + reaction.anchoredPosition.x / 4f,
+                230f - c.Student.Y - 50f - reaction.anchoredPosition.y / 4f - reaction.sizeDelta.y / 8f);
+            Assert.That(reaction.sizeDelta, Is.EqualTo(new Vector2(268f, 104f)), "the 67 x 26 Reaction");
+            Assert.That(centre, Is.EqualTo(new Vector2(320f, 124f)), "the Reaction centred at (320,124)");
+            Assert.That(Gap(new Rect(centre.x - 33.5f, centre.y - 13f, 67f, 26f), new Rect(365f, 68f, 77f, 24f)),
+                Is.GreaterThan(0f), "the Reaction clears the sign");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        // Each Unsafe Choice walks toward the sea and stops on the road, well back from the sea wall and above the
+        // steps: the watch stop at (91,235), the swim stop at the top of the steps (157,222) and the shells stop at
+        // (123,222), crouched, 34 px apart from it. Dad stays by the radio, and Try Again puts everyone back.
+        [UnityTest]
+        public IEnumerator TyphoonHard2_UnsafeChoices_StopOnTheRoad_AndTryAgainResetsTheCast_Boy() =>
+            PlayHardTwoUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard2_UnsafeChoices_StopOnTheRoad_AndTryAgainResetsTheCast_Girl() =>
+            PlayHardTwoUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardTwoUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var dad = Dad(c);
+            var stops = new System.Collections.Generic.List<Vector2>();
+
+            foreach (var (action, stopX, stopRow, pose) in new[]
+            {
+                ("watch_waves", 91f, 235f, StudentPose.Wait),
+                ("swim", 157f, 222f, StudentPose.Wait),
+                ("shells", 123f, 222f, StudentPose.Crouch),
+            })
+            {
+                Tap(c, action);
+                yield return WaitClearOfTheWaves(c, () => c.Student.IsWalking, action + ": the Student walks", 5f);
+                Assert.That(c.Student.FacingLeft, Is.True, action + ": toward the sea");
+                yield return WaitClearOfTheWaves(c,
+                    () => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
+                    "Hmm, wait...", 12f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on the road");
+                Assert.That(c.Student.Y, Is.EqualTo(230f - stopRow), action + " stays on the road side, above the steps");
+                Assert.That(c.Student.Pose, Is.EqualTo(pose), action);
+                Assert.That(dad.X, Is.EqualTo(HardTwoDadX), action + ": Dad stays by the radio");
+                Assert.That(dad.Y, Is.EqualTo(HardTwoDadY), action);
+                // The Reaction shows above the Student on the road.
+                Assert.That(((RectTransform)c.Student.bubble.transform).anchoredPosition, Is.EqualTo(new Vector2(0f, 8f)), action);
+                stops.Add(new Vector2(c.Student.X, c.Student.Y));
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                AssertHardTwoAtStart(c, dad, action);
+                Assert.That(AudioManager.RainLoopPlaying && AudioManager.WindLoopPlaying, Is.True, "the storm goes on");
+            }
+            Assert.That(stops, Is.Unique, "each Unsafe Choice stops at its own place");
+            Assert.That(Vector2.Distance(stops[1], stops[2]), Is.EqualTo(34f), "the swim and shells stops stay 34 px apart");
+        }
+
+        // Try Again after a stop puts everyone back, so the Safe Choice still reaches the sign.
+        [UnityTest]
+        public IEnumerator TyphoonHard2_TryAgainAfterTheStop_ThenTheSafeChoice_StillCompletes()
+        {
+            yield return StartLevel(HardTwo);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "swim");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            AssertHardTwoAtStart(c, Dad(c), "after Try Again");
+            Tap(c, "evac_center");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!", 25f);
+            Assert.That(c.Student.X, Is.EqualTo(HardTwoSignX));
+            Assert.That(Dad(c).X, Is.EqualTo(HardTwoDadSignX));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Earthquake Normal 5 still plays on the beach, with its water line and none of the storm.
+        [UnityTest]
+        public IEnumerator EarthquakeNormal5_StaysOnTheBeach_WithNoTyphoonCast()
+        {
+            var level = new LevelId(Episode.Earthquake, Difficulty.Normal, 5);
+            yield return StartLevel(level);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("beach_v2"), level.Key);
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null, level.Key);
+            Assert.That(c.Student.X, Is.EqualTo(260f), "the beach start");
+            Assert.That(c.ActiveSetting.ActOutFor("watch"), Is.Not.Null);
+            Assert.That(c.ActiveSetting.ActOutFor("evac_center"), Is.Null, "no coast Act-outs on the beach");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(true), l => l != null), Is.False,
+                "the beach has no Typhoon layers");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<GrownUpActor>(true), g => g != null), Is.False,
+                "no Dad on the beach");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(true),
+                i => i.sprite != null && i.sprite.name.StartsWith("coast_")), Is.False, "no coast art on the beach");
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
