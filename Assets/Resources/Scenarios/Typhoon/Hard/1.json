@@ -1,0 +1,50 @@
+{
+    "level": "Typhoon/Hard/1",
+    "phase": "before",
+    "setting": "street_storm",
+    "goal": { "text": "Go right away when the barangay says to evacuate.", "sources": ["TY-51", "TY-53"] },
+    "intro": { "text": "The Tanod says families near the creek must evacuate now.", "sources": ["TY-19", "TY-21", "TY-53"] },
+    "hint": { "text": "Leave right away with your family, the safe way.", "sources": ["TY-51", "TY-52"] },
+    "lesson": {
+        "text": "When the barangay says go, leave at once with your family. Follow the evacuation route, and never take shortcuts.",
+        "sources": ["TY-51", "TY-52", "TY-53"]
+    },
+    "choices": [
+        {
+            "id": "back_for_toy",
+            "label": "Run back for your toy",
+            "icon": "icon_typhoon_back_for_toy",
+            "action": "back_for_toy",
+            "safe": false,
+            "feedback": "Go right away with your family. Do not go back for things.",
+            "sources": ["TY-51"]
+        },
+        {
+            "id": "evac_route",
+            "label": "Walk with Mom on the evacuation route",
+            "icon": "icon_typhoon_evac_route",
+            "action": "evac_route",
+            "safe": true,
+            "feedback": "You left right away with your family, on the set route.",
+            "sources": ["TY-51", "TY-52"]
+        },
+        {
+            "id": "creek_shortcut",
+            "label": "Take the shortcut by the creek",
+            "icon": "icon_typhoon_creek_shortcut",
+            "action": "creek_shortcut",
+            "safe": false,
+            "feedback": "Shortcuts can be blocked. Stay away from the creek in a storm.",
+            "sources": ["TY-52", "TY-47"]
+        },
+        {
+            "id": "stay_home",
+            "label": "Stay home, our house is strong",
+            "icon": "icon_typhoon_stay_home",
+            "action": "stay_home",
+            "safe": false,
+            "feedback": "The barangay moves families before the storm comes. Go when they say.",
+            "sources": ["TY-21", "TY-53"]
+        }
+    ]
+}
