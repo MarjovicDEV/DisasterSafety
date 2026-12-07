@@ -1439,6 +1439,200 @@ namespace DisasterSafety.Tests
             }
         }
 
+        static readonly LevelId HardOne = new LevelId(Episode.Typhoon, Difficulty.Hard, 1);
+
+        // Hard 1's places on the storm street, in art pixels (ArtSource/README-rollout.md, Typhoon Batch 7, Hard 1).
+        // Actors stand on their own rows: the Student on row 232, Mom on 226 and the Tanod on 218.
+        const float HardOneStudentX = 210f, HardOneMomX = 246f, HardOneTanodX = 407f;
+        const float HardOneStudentY = 230f - 232f, HardOneMomY = 230f - 226f, HardOneTanodY = 230f - 218f;
+
+        static void AssertHardOneAtStart(LevelController c, GrownUpActor mom, GrownUpActor tanod, string when)
+        {
+            Assert.That(c.Student.X, Is.EqualTo(HardOneStudentX), when + ": the Student's start");
+            Assert.That(c.Student.Y, Is.EqualTo(HardOneStudentY), when);
+            Assert.That(mom.X, Is.EqualTo(HardOneMomX), when + ": Mom at her start");
+            Assert.That(mom.Y, Is.EqualTo(HardOneMomY), when);
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_walk_gobag_"), when + ": Mom has the Go Bag");
+            Assert.That(tanod.X, Is.EqualTo(HardOneTanodX), when + ": the Tanod at his start");
+            Assert.That(tanod.Y, Is.EqualTo(HardOneTanodY), when);
+            Assert.That(tanod.Pose, Is.EqualTo(GrownUpPose.Megaphone), when + ": the Tanod holds the megaphone");
+        }
+
+        [Test]
+        public void TyphoonHard1_IsPlayable_OnTheStormStreet_AndStartsStill()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(HardOne), Is.True);
+            Assert.That(library.TryGet(HardOne, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("street_storm"));
+            Assert.That(scenario.StartsTyphoonEffect, Is.False, "Hard 1 is a \"before\" Level");
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design H1 and T3: light Rain and Dark Sky from the first frame. Hard 1 starts still: no fade-in, no warning
+        // bubble and no surprised pose, and the Action Bar shows after 1 second. The Caption tells what the Tanod says;
+        // he stands in the megaphone pose with no bubble. Mom holds the Go Bag. Nothing shakes.
+        [UnityTest]
+        public IEnumerator TyphoonHard1_StartsStill_WithLightRainAndDarkSky_ThenTheActionBarAfterOneSecond()
+        {
+            yield return StartLevel(HardOne);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("street_storm_v2"));
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null, "no Fire on the storm street");
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Hard 1 shows the Typhoon layers");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.Light), "light Rain");
+            var layers = typhoon.layers;
+            Assert.That(layers.opacity.alpha, Is.EqualTo(1f), "the layers show from the first frame, with no fade-in");
+            Assert.That(layers.rain.gameObject.activeInHierarchy, Is.True, "the light Rain covers the street");
+            Assert.That(layers.darkSky.gameObject.activeInHierarchy, Is.True, "Dark Sky over the street");
+            Assert.That(layers.darkSky.sprite.name, Is.EqualTo("typhoon_dark_sky_street_storm"));
+            Assert.That(layers.LeafArtRects(), Is.Empty, "nothing blows through the air");
+            var mom = Mom(c);
+            var tanod = Tanod(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the Hard 1 cast");
+            Assert.That(tanod, Is.Not.Null, "the Tanod is in the Hard 1 cast");
+            AssertHardOneAtStart(c, mom, tanod, "start");
+
+            var surprised = false;
+            while (!c.actionBar.IsVisible && Time.unscaledTime - started < 6f)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning before the Action Bar");
+                Assert.That(tanod.bubble == null || !tanod.bubble.gameObject.activeSelf, Is.True, "the Tanod has no bubble");
+                yield return null;
+            }
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
+            // One second of game time, which is shorter in real time when the run passes -playSpeed.
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f / TestPlaySpeed.Value), "the Action Bar waits 1 second");
+            Assert.That(surprised, Is.False, "a \"before\" Level starts still");
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True, "nothing shakes");
+            Assert.That(AudioManager.RainLoopPlaying, Is.True, "the light rain loop plays");
+            Assert.That(AudioManager.HeavyRainPlaying, Is.False, "light, not heavy, Rain");
+            Assert.That(AudioManager.WeatherQuiet, Is.True, "quietly, in a \"before\" Level");
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4), "a Hard Level shows four Choices");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard1_SafeChoice_WalksWithMomBehindTheTanodToTheRouteSign_Boy() =>
+            PlayHardOneSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard1_SafeChoice_WalksWithMomBehindTheTanodToTheRouteSign_Girl() =>
+            PlayHardOneSafe(StudentKind.Girl);
+
+        // Design H1: the Tanod leads on toward the evacuation route sign (at x 379, pointing right), and the Student
+        // walks with Mom behind him. They finish at x 380, 404 and 442 (Typhoon Batch 7) and the Student says "All ready!".
+        IEnumerator PlayHardOneSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardOne, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = Mom(c);
+            var tanod = Tanod(c);
+
+            Tap(c, "evac_route");
+            yield return WaitFor(() => tanod.X > HardOneTanodX, "the Tanod leads the way", 5f);
+            Assert.That(tanod.FacingLeft, Is.False, "toward the route sign");
+            yield return WaitFor(() => c.Student.IsWalking && mom.X > HardOneMomX, "the Student walks with Mom", 8f);
+            Assert.That(c.Student.FacingLeft, Is.False, "toward the route sign");
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_walk_gobag_"), "Mom carries the Go Bag");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!", 20f);
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Happy));
+            Assert.That(c.Student.X, Is.EqualTo(380f), "the Student reaches the route sign");
+            Assert.That(c.Student.Y, Is.EqualTo(HardOneStudentY));
+            Assert.That(mom.X, Is.EqualTo(404f), "Mom walks beside the Student");
+            Assert.That(tanod.X, Is.EqualTo(442f), "the Tanod leads ahead");
+            Assert.That(c.Student.X, Is.LessThan(mom.X), "behind Mom and the Tanod");
+            Assert.That(mom.X, Is.LessThan(tanod.X));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        // Each Unsafe Choice turns back, away from the route, and stops on clear pavement: the toy stop and the stay
+        // stop toward the house at x 87 and 57, and the shortcut at the start of the creek path (x 124), which the
+        // Student never walks onto. Mom and the Tanod stay put, and Try Again puts everyone back.
+        [UnityTest]
+        public IEnumerator TyphoonHard1_UnsafeChoices_StopOnClearGround_AndTryAgainResetsTheCast_Boy() =>
+            PlayHardOneUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard1_UnsafeChoices_StopOnClearGround_AndTryAgainResetsTheCast_Girl() =>
+            PlayHardOneUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardOneUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardOne, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = Mom(c);
+            var tanod = Tanod(c);
+            var stops = new System.Collections.Generic.List<float>();
+
+            foreach (var (action, stopX) in new[] { ("back_for_toy", 87f), ("creek_shortcut", 124f), ("stay_home", 57f) })
+            {
+                Tap(c, action);
+                yield return WaitFor(() => c.Student.IsWalking, action + ": the Student walks", 5f);
+                Assert.That(c.Student.FacingLeft, Is.True, action + ": back, away from the route sign");
+                yield return WaitFor(() => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
+                    "Hmm, wait...", 10f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on clear ground");
+                Assert.That(c.Student.Y, Is.EqualTo(HardOneStudentY), action + " stays on the pavement");
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Wait), action);
+                Assert.That(mom.X, Is.EqualTo(HardOneMomX), action + ": Mom stays");
+                Assert.That(tanod.X, Is.EqualTo(HardOneTanodX), action + ": the Tanod stays");
+                stops.Add(c.Student.X);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                AssertHardOneAtStart(c, mom, tanod, action);
+                Assert.That(AudioManager.RainLoopPlaying, Is.True, "the rain goes on");
+            }
+            Assert.That(stops, Is.Unique, "each Unsafe Choice stops at its own place");
+        }
+
+        // Try Again after a stop puts everyone back, so the Safe Choice still reaches the route sign.
+        [UnityTest]
+        public IEnumerator TyphoonHard1_TryAgainAfterTheStop_ThenTheSafeChoice_StillCompletes()
+        {
+            yield return StartLevel(HardOne);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "creek_shortcut");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            Tap(c, "evac_route");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!", 25f);
+            Assert.That(c.Student.X, Is.EqualTo(380f));
+            Assert.That(Mom(c).X, Is.EqualTo(404f));
+            Assert.That(Tanod(c).X, Is.EqualTo(442f));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Fire Hard 6 still plays on the Fire street, which keeps its vendor and shows none of the storm.
+        [UnityTest]
+        public IEnumerator FireHard6_StaysOnTheFireStreet_WithNoTyphoonCast()
+        {
+            var level = new LevelId(Episode.Fire, Difficulty.Hard, 6);
+            yield return StartLevel(level);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("street_v2"), level.Key);
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null, level.Key);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Not.Null, "Fire Hard 6 still starts the Fire effect");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(true), l => l != null), Is.False,
+                "the Fire street has no Typhoon layers");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<GrownUpActor>(true), g => g.kind == GrownUpKind.Tanod),
+                Is.False, "no Tanod on the Fire street");
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
