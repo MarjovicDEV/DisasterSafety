@@ -62,8 +62,18 @@ namespace DisasterSafety.Game.UI
         [Tooltip("Where the leaves blow, in art pixels from the upper left. The whole leaf stays inside it.")]
         public Rect leafBand;
 
+        [Tooltip("Typhoon Hard 4's calm glass, under the storm window, with the bike in the yard. Empty elsewhere.")]
+        public Image calmWindow;
+
         Sprite[] rainFrames;
         float elapsed;
+        float storm = 1f;
+
+        /// <summary>
+        /// How much of the storm glass shows over the calm glass, from 1 (the storm) to 0 (the calm of the eye of
+        /// the storm). It is 1 in every Level without the calm step.
+        /// </summary>
+        public float Storm => storm;
 
         /// <summary>The layer clock in seconds since the Level started. It stands still while the Level is paused.</summary>
         public float Elapsed => elapsed;
@@ -91,7 +101,18 @@ namespace DisasterSafety.Game.UI
                 Show(thing.image, wind && thing.frames != null && thing.frames.Length > 0);
             foreach (var leaf in leaves ?? new Image[0])
                 Show(leaf, wind && leafFrames != null && leafFrames.Length > 0);
+            SetStorm(1f);
             ShowAt(0f);
+        }
+
+        /// <summary>Blends the storm window over the calm glass: 1 shows the storm, 0 the calm (design H4).</summary>
+        public void SetStorm(float value)
+        {
+            storm = Mathf.Clamp01(value);
+            if (window == null) return;
+            var color = window.color;
+            color.a = storm;
+            window.color = color;
         }
 
         /// <summary>"Before" and "after" Levels show their layers from the first frame, with no fade-in.</summary>

@@ -179,6 +179,8 @@ namespace DisasterSafety.Game.UI
             }
             attempt.StartChoosing();
             actionBar.Show();
+            // Typhoon Hard 4: the eye of the storm. The Rain, the Wind and their loops fade out as the Choices show.
+            ActiveSetting.ActiveTyphoon?.BeginCalm();
         }
 
         public void SetLevelLabels(LevelId id)
@@ -312,6 +314,9 @@ namespace DisasterSafety.Game.UI
                 case ActOutStepKind.StageActor:
                     step.Stage(student);
                     return true;
+                case ActOutStepKind.StormReturns:
+                    setting.ActiveTyphoon?.BeginReturn();
+                    return true;
                 case ActOutStepKind.Overlay:
                     if (step.target == null) { Debug.LogError("An Overlay step in '" + setting.key + "' has no target."); return true; }
                     step.target.SetActive(true);
@@ -400,14 +405,23 @@ namespace DisasterSafety.Game.UI
                     break;
                 case ActOutStepKind.Say:
                     var seconds = Mathf.Max(1f, step.seconds);
+                    var thing = step.grownUp == null && step.target != null ? step.target.GetComponent<SpeechBubble>() : null;
                     if (step.grownUp != null)
                     {
                         // One speaker at a time: the Grown-up's bubble shows only while the step lasts.
                         student.bubble.Hide();
                         step.grownUp.Say(step.line, seconds);
                     }
+                    else if (thing != null)
+                    {
+                        // A thing such as the radio speaks in its own bubble, with the same voice blip as the TV.
+                        student.bubble.Hide();
+                        thing.Say(step.line, seconds);
+                        AudioManager.PlayBlip(1f);
+                    }
                     else student.Say(step.line, seconds + 0.5f);
                     yield return new WaitForSeconds(seconds);
+                    if (thing != null) thing.Hide();
                     break;
                 case ActOutStepKind.GrownUp:
                     if (step.grownUpAction == GrownUpAction.Carry) yield return step.grownUp.CarryTo(step.x, step.y);
@@ -485,6 +499,8 @@ namespace DisasterSafety.Game.UI
 
             foreach (var reset in resets) yield return reset;
             if (setting.StartPose != StudentPose.Idle) student.Play(setting.StartPose);
+            // The Action Bar shows again in the calm of Typhoon Hard 4, not in the storm.
+            setting.ActiveTyphoon?.ResetToCalm();
             actionBar.Show();
         }
 

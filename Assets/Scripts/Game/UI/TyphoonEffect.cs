@@ -1,4 +1,5 @@
 using System.Collections;
+using DisasterSafety.Core;
 using UnityEngine;
 
 namespace DisasterSafety.Game.UI
@@ -26,6 +27,12 @@ namespace DisasterSafety.Game.UI
         [Tooltip("Where the warner starts its walk: the centre x in art pixels, at its start height.")]
         public float warnerFromX;
 
+        [Tooltip("Typhoon Hard 4, the eye of the storm: once the Action Bar shows, the Rain, the Wind and their loops fade out.")]
+        public bool calmAfterActionBar;
+
+        /// <summary>The calm step of a Level with calmAfterActionBar (design H4). It stays in the full storm elsewhere.</summary>
+        public StormCalm Calm { get; private set; } = new StormCalm();
+
         TyphoonRain rain;
         bool wind;
 
@@ -46,6 +53,8 @@ namespace DisasterSafety.Game.UI
         /// <summary>The layers and the loops fade in, then the warning bubble shows. It is still showing when this returns.</summary>
         public IEnumerator Begin()
         {
+            Calm = new StormCalm();
+            ApplyCalm();
             var walksIn = warner != null && warnerWalksIn;
             // The Barangay Tanod waits out of sight, behind the wall beside the window, while the storm fades in.
             if (walksIn) warner.PlaceAt(warnerFromX, warner.startY);
@@ -75,6 +84,41 @@ namespace DisasterSafety.Game.UI
         {
             layers?.ShowWithoutFade();
             AudioManager.StartWeather(rain, wind, 0f, quiet: true);
+        }
+
+        /// <summary>The Action Bar shows in Hard 4: the storm starts to fade out into the calm.</summary>
+        public void BeginCalm()
+        {
+            if (calmAfterActionBar) Calm.BeginCalm();
+        }
+
+        /// <summary>In the Safe Act-out after the radio's line, the storm fades back in from where it is.</summary>
+        public void BeginReturn()
+        {
+            if (calmAfterActionBar) Calm.BeginReturn();
+        }
+
+        /// <summary>Try Again shows the Action Bar again, so the scene goes back to the calm, not to the storm.</summary>
+        public void ResetToCalm()
+        {
+            if (!calmAfterActionBar) return;
+            Calm.ResetToCalm();
+            ApplyCalm();
+        }
+
+        // The calm follows the scaled Level clock, so Pause stops the fade and Resume continues it.
+        void Update()
+        {
+            if (!calmAfterActionBar) return;
+            Calm.Advance(Time.deltaTime);
+            ApplyCalm();
+        }
+
+        void ApplyCalm()
+        {
+            if (!calmAfterActionBar) return;
+            layers?.SetStorm(Calm.Storm);
+            AudioManager.SetWeatherLevel(Calm.Storm);
         }
 
         // Leaving the Level never leaves the rain and wind playing.

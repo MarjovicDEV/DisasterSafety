@@ -48,6 +48,8 @@ namespace DisasterSafety.Game.UI
         StageActor,
         /// <summary>Stop, drop, cover the face and roll to x, with the sleeve flame removed on the drop.</summary>
         StopDropRoll,
+        /// <summary>The storm comes back after the calm of the eye of the storm (Typhoon Hard 4), fading back in.</summary>
+        StormReturns,
     }
 
     /// <summary>What a GrownUp step makes the Grown-up do.</summary>
@@ -74,7 +76,7 @@ namespace DisasterSafety.Game.UI
         public StudentPose pose;
         [Tooltip("Crouch, Pose, Say, Wait, PropSlide: seconds.")]
         public float seconds;
-        [Tooltip("Say: the line, from UIStrings. Said by the Grown-up when one is set, else by the Student.")]
+        [Tooltip("Say: the line, from UIStrings. Said by the Grown-up when one is set, by the target's speech bubble when it has one (a thing such as the radio), else by the Student.")]
         public string line;
         [Tooltip("Overlay: the object shown. Prop steps: the object with the LevelProp.")]
         public GameObject target;
@@ -130,6 +132,11 @@ namespace DisasterSafety.Game.UI
         /// <summary>A Grown-up says the line in its own bubble. The Student's bubble hides first, so one speaks at a time.</summary>
         public static ActOutStep GrownUpSay(GrownUpActor who, string line, float seconds = 1f) =>
             new ActOutStep { kind = ActOutStepKind.Say, grownUp = who, line = line, seconds = seconds };
+        /// <summary>A thing such as the radio says the line in its own bubble, the target. The Student's bubble hides first.</summary>
+        public static ActOutStep ThingSay(SpeechBubble bubble, string line, float seconds = 1f) =>
+            new ActOutStep { kind = ActOutStepKind.Say, target = bubble.gameObject, line = line, seconds = seconds };
+        /// <summary>The storm fades back in after the calm (Typhoon Hard 4).</summary>
+        public static ActOutStep StormReturns() => new ActOutStep { kind = ActOutStepKind.StormReturns };
         public static ActOutStep Wait(float seconds) => new ActOutStep { kind = ActOutStepKind.Wait, seconds = seconds };
         public static ActOutStep Calm() => new ActOutStep { kind = ActOutStepKind.Calm };
         public static ActOutStep Overlay(GameObject target) => new ActOutStep { kind = ActOutStepKind.Overlay, target = target };

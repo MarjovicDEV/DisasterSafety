@@ -168,6 +168,20 @@ namespace DisasterSafety.Game.UI
             Apply();
         }
 
+        // A held prop with walk grips (Typhoon Hard 3's flashlight) sits on the hand of each walk frame. The parent Body
+        // mirrors it with the walk.
+        protected override void OnFrameShown(int index)
+        {
+            if (pose != StudentPose.Walk || body == null) return;
+            var hands = body.transform;
+            for (var i = 0; i < hands.childCount; i++)
+            {
+                var prop = hands.GetChild(i).GetComponent<LevelProp>();
+                if (prop != null && prop.HasWalkGrips && prop.gameObject.activeSelf)
+                    prop.FollowWalkHand(kind, index, body.rectTransform.rect.height / unitsPerPixel, unitsPerPixel);
+            }
+        }
+
         // Anchor to the same sleeve as the arm moves. The parent Body mirrors the overlay.
         void PositionSleeveFlame()
         {

@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using DisasterSafety.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +17,12 @@ namespace DisasterSafety.Game.UI
         public Image image;
         [Tooltip("Where the prop sits while the Student holds it: its anchored position in the Student, UI units.")]
         public Vector2 holdOffset = new Vector2(40f, 72f);
+        [Tooltip("While the Student walks holding the prop: the boy's hand in each walk frame, in art pixels from the frame's upper left. Empty: the prop stays at holdOffset.")]
+        public Vector2[] boyWalkHands = Array.Empty<Vector2>();
+        [Tooltip("The girl's hand in each walk frame, as boyWalkHands.")]
+        public Vector2[] girlWalkHands = Array.Empty<Vector2>();
+        [Tooltip("The point of the prop that sits on the hand, in art pixels from its upper left.")]
+        public Vector2 grip;
 
         Transform startParent;
         Vector2 startPosition;
@@ -60,6 +68,22 @@ namespace DisasterSafety.Game.UI
             Rect.anchorMin = Rect.anchorMax = Vector2.zero;
             Rect.anchoredPosition = holdOffset;
             gameObject.SetActive(true);
+        }
+
+        /// <summary>True when the prop follows the Student's hand through the walk frames (the walk grips).</summary>
+        public bool HasWalkGrips => boyWalkHands != null && boyWalkHands.Length > 0;
+
+        /// <summary>
+        /// Puts the prop's grip on the Student's hand in the walk frame, in a body bodyHeight art pixels tall. The body
+        /// mirrors when the Student turns, so the prop turns with it.
+        /// </summary>
+        public void FollowWalkHand(StudentKind kind, int frame, float bodyHeight, float unitsPerPixel)
+        {
+            var hands = kind == StudentKind.Girl && girlWalkHands != null && girlWalkHands.Length > 0 ? girlWalkHands : boyWalkHands;
+            if (hands == null || hands.Length == 0) return;
+            var hand = hands[frame % hands.Length];
+            var height = Rect.sizeDelta.y / unitsPerPixel;
+            Rect.anchoredPosition = new Vector2(hand.x - grip.x, bodyHeight - hand.y - (height - grip.y)) * unitsPerPixel;
         }
 
         /// <summary>Puts the prop down in its start parent at the anchored position (UI units) and shows it.</summary>

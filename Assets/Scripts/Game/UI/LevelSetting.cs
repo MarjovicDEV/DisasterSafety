@@ -15,6 +15,8 @@ namespace DisasterSafety.Game.UI
         public float y;
         public StudentPose pose = StudentPose.Idle;
         public Vector2 reactionPosition = new Vector2(0f, 8f);
+        [Tooltip("The Reaction's size in this Level, UI units, such as the 67 x 26 art-pixel frame of the Typhoon Hard home Levels. Zero keeps the built size.")]
+        public Vector2 reactionSize;
         [Tooltip("Place the Reaction on the other side of the Student if it would pass the right edge.")]
         public bool mirrorReactionAtRightEdge;
         public LevelProp[] props = Array.Empty<LevelProp>();
@@ -70,6 +72,7 @@ namespace DisasterSafety.Game.UI
         public LevelStart[] levelStarts = Array.Empty<LevelStart>();
 
         LevelStart selectedStart;
+        Vector2 builtReactionSize = -Vector2.one;
 
         public float StartX => selectedStart?.x ?? startX;
         public float StartY => selectedStart != null && selectedStart.y != 0f ? selectedStart.y : startY;
@@ -137,6 +140,8 @@ namespace DisasterSafety.Game.UI
         {
             if (selectedStart == null) return;
             var bubble = (RectTransform)student.bubble.transform;
+            if (builtReactionSize.x < 0f) builtReactionSize = bubble.sizeDelta;
+            bubble.sizeDelta = selectedStart.reactionSize != Vector2.zero ? selectedStart.reactionSize : builtReactionSize;
             var position = actOut != null && actOut.placeReaction ? actOut.reactionPosition : selectedStart.reactionPosition;
             var right = student.X * student.unitsPerPixel + position.x + bubble.rect.width * 0.5f;
             if (selectedStart.mirrorReactionAtRightEdge && right > ((RectTransform)transform).rect.width)

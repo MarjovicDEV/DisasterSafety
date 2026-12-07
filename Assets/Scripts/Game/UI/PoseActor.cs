@@ -127,6 +127,10 @@ namespace DisasterSafety.Game.UI
             if (frames == null || frames.Length == 0) return;
             var index = Mathf.FloorToInt(poseTime * frameRate / CurrentFrameSeconds) % frames.Length;
             if (body.sprite != frames[index]) body.sprite = frames[index];
+            OnFrameShown(index);
         }
+
+        /// <summary>Called after each frame is applied, with its index in the current pose.</summary>
+        protected virtual void OnFrameShown(int index) { }
     }
 }

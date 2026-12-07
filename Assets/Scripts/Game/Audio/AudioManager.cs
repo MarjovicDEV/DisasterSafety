@@ -63,6 +63,7 @@ namespace DisasterSafety.Game
         bool heavyRain;
         float weatherStartedAt;
         float weatherFadeSeconds;
+        float weatherLevel = 1f;
 
         // The Typhoon loops' share of the sound volume, and the share left in a "before" or "after" Level.
         const float HeavyRainShare = 0.8f;
@@ -88,13 +89,21 @@ namespace DisasterSafety.Game
         public static bool FireBellRinging => instance != null && instance.bellOn && !instance.bellPaused;
 
         /// <summary>True while a rain loop plays: started, not paused, and not stopped. For tests.</summary>
-        public static bool RainLoopPlaying => instance != null && instance.weatherOn && !instance.weatherPaused && instance.rain.clip != null;
+        public static bool RainLoopPlaying => instance != null && instance.WeatherAudible && instance.rain.clip != null;
 
         /// <summary>True while the wind loop plays: started, not paused, and not stopped. For tests.</summary>
-        public static bool WindLoopPlaying => instance != null && instance.weatherOn && !instance.weatherPaused && instance.wind.clip != null;
+        public static bool WindLoopPlaying => instance != null && instance.WeatherAudible && instance.wind.clip != null;
 
         /// <summary>True while the rain or wind loop plays quietly, as in a "before" or "after" Level. For tests.</summary>
         public static bool WeatherQuiet => instance != null && instance.weatherOn && instance.weatherQuiet;
+
+        /// <summary>
+        /// How loud the rain and wind loops are, from 1 (the full storm) to 0 (silent), as the calm of Typhoon Hard 4
+        /// fades them out and back in. Their volume follows it, and at 0 they stop until it rises again.
+        /// </summary>
+        public static float WeatherLevel => instance != null ? instance.weatherLevel : 1f;
+
+        bool WeatherAudible => weatherOn && !weatherPaused && weatherLevel > 0f;
 
         /// <summary>True while the heavy rain on a tin roof plays; the music is ducked under it.</summary>
         public static bool HeavyRainPlaying => RainLoopPlaying && instance.heavyRain;
@@ -115,6 +124,7 @@ namespace DisasterSafety.Game
             m.weatherQuiet = quiet;
             m.weatherStartedAt = Time.unscaledTime;
             m.weatherFadeSeconds = fadeSeconds;
+            m.weatherLevel = 1f;
             m.heavyRain = rainKind == TyphoonRain.Heavy && m.rain.clip != null;
             m.ApplyWeatherVolume();
             foreach (var source in new[] { m.rain, m.wind })
@@ -129,6 +139,7 @@ namespace DisasterSafety.Game
         {
             if (instance == null || !instance.weatherOn) return;
             instance.weatherOn = false;
+            instance.weatherLevel = 1f;
             instance.weatherPaused = false;
             instance.heavyRain = false;
             instance.rain.Stop();
@@ -142,7 +153,34 @@ namespace DisasterSafety.Game
         {
             if (instance == null || !instance.weatherOn) return;
             instance.weatherPaused = paused;
-            foreach (var source in new[] { instance.rain, instance.wind })
+            // In the full calm the loops stay silent on Resume, until the storm comes back.
+            if (paused) instance.PauseWeatherSources(true);
+            else if (instance.weatherLevel > 0f) instance.PauseWeatherSources(false);
+        }
+
+        /// <summary>
+        /// Sets how loud the rain and wind loops are (see WeatherLevel). At 0 they stop; above 0 they play again,
+        /// unless the Level is paused. The music is ducked under the heavy rain only while the rain is heard.
+        /// </summary>
+        public static void SetWeatherLevel(float level)
+        {
+            if (instance == null) return;
+            var m = instance;
+            level = Mathf.Clamp01(level);
+            if (level == m.weatherLevel) return;
+            var wasSilent = m.weatherLevel <= 0f;
+            m.weatherLevel = level;
+            if (!m.weatherOn) return;
+            m.ApplyWeatherVolume();
+            var silent = level <= 0f;
+            if (silent == wasSilent) return;
+            if (!m.weatherPaused) m.PauseWeatherSources(silent);
+            m.ApplyPreferences();
+        }
+
+        void PauseWeatherSources(bool paused)
+        {
+            foreach (var source in new[] { rain, wind })
             {
                 if (paused) source.Pause();
                 else source.UnPause();
@@ -152,7 +190,8 @@ namespace DisasterSafety.Game
         void ApplyWeatherVolume()
         {
             var fade = weatherFadeSeconds <= 0f ? 1f : Mathf.Clamp01((Time.unscaledTime - weatherStartedAt) / weatherFadeSeconds);
-            var share = GameServices.Audio?.SoundOn != true ? 0f : SfxVolume * fade * (weatherQuiet ? WeatherQuietShare : 1f);
+            var share = GameServices.Audio?.SoundOn != true ? 0f
+                : SfxVolume * fade * weatherLevel * (weatherQuiet ? WeatherQuietShare : 1f);
             rain.volume = share * (heavyRain ? HeavyRainShare : LightRainShare);
             wind.volume = share * WindShare;
         }
@@ -339,7 +378,7 @@ namespace DisasterSafety.Game
             : Time.unscaledTime < duckUntil || HeavyRainUnderMusic ? MusicVolume * DuckedShare : MusicVolume;
 
         // The music ducks under the heavy rain as it does under the rumble, while the rain is heard.
-        bool HeavyRainUnderMusic => weatherOn && heavyRain && !weatherQuiet;
+        bool HeavyRainUnderMusic => weatherOn && heavyRain && !weatherQuiet && weatherLevel > 0f;
 
         void ApplyPreferences()
         {
