@@ -3110,33 +3110,85 @@ namespace DisasterSafety.EditorTools
             setting.artAnchorY = 0f;
             ArtImage(group, "Evacuation Area", S("Level/v2/bg_evacuation_area"), 0, 0);
             const float floorY = 230f;
-            BuildLevelAnimation(group, "Neighbours", Frames("Level/v2/evacuation_area_neighbours", 2),
+
+            // Earthquake Hard 7: the chatting neighbours, the radio and Mom sitting on the mat. They keep their order, in
+            // a cast of their own, so Typhoon Hard 5 shows none of them.
+            var quakeCast = Stretch(Rect("Earthquake Hard 7 Cast", group));
+            BuildLevelAnimation(quakeCast, "Neighbours", Frames("Level/v2/evacuation_area_neighbours", 2),
                 272, 164, 1000f / 600f, onlyWhileShaking: false);
 
             // The radio is two props: off, and on with its two-frame sound waves. The Act-out swaps them.
-            var radio = BuildProp(group, "radio", "Level/v2/evacuation_area_radio", 136, 208, Vector2.zero);
-            var radioOn = BuildProp(group, "radio_on", "Level/v2/evacuation_area_radio_on_0", 136, 208,
+            var radio = BuildProp(quakeCast, "radio", "Level/v2/evacuation_area_radio", 136, 208, Vector2.zero);
+            var radioOn = BuildProp(quakeCast, "radio_on", "Level/v2/evacuation_area_radio_on_0", 136, 208,
                 Vector2.zero, visible: false);
             var waves = radioOn.gameObject.AddComponent<SpriteAnimator>();
             waves.frames = Frames("Level/v2/evacuation_area_radio_on", 2);
             waves.framesPerSecond = 1000f / 260f;
             waves.randomStart = false;
 
-            var mom = BuildMom(group, 118f);
+            var mom = BuildMom(quakeCast, 118f);
             mom.startY = floorY - 236f;
             mom.startPose = GrownUpPose.Sit;
             mom.PlaceAtStart();
+            quakeCast.gameObject.SetActive(false);
+
+            // Typhoon Hard 5 ("after", design H5): the rain has stopped. The Dark Sky mask covers only the sky, from the
+            // first frame, with no Rain, no Wind and no leaves; the covered floor stays dry. Mom sits on the mat at
+            // (132,236). The leaving family walks from (279,148) to (370,148) across the back of the court, 22 x 31
+            // frames at 140 ms facing right, 2 art pixels a frame as in Batch 10's motion.gif. The Tanod waits out of
+            // sight at (442,218) and walks in only in the Safe Act-out. Placements are in ArtSource/README-rollout.md
+            // (Typhoon Batch 10).
+            var afterCast = Stretch(Rect("Typhoon Hard 5 Cast", group));
+            var afterTyphoon = afterCast.gameObject.AddComponent<TyphoonEffect>();
+            afterTyphoon.layers = BuildEvacuationAreaTyphoonLayers(afterCast);
+            var family = BuildProp(afterCast, "typhoon_leaving_family", "Level/v2/evacuation_area_leaving_0", 279, 148,
+                Vector2.zero);
+            var familyWalk = family.gameObject.AddComponent<PropWalk>();
+            familyWalk.frames = Frames("Level/v2/evacuation_area_leaving", 4);
+            familyWalk.framesPerSecond = 1f / 0.14f;
+            familyWalk.unitsPerPixel = Px;
+            familyWalk.distance = (370f - 279f) * Px;
+            familyWalk.speed = 2f / 0.14f * Px;
+            var matMom = BuildMom(afterCast, 132f);
+            matMom.startY = floorY - 236f;
+            matMom.startPose = GrownUpPose.Sit;
+            matMom.PlaceAtStart();
+            const float tanodY = floorY - 218f;
+            var tanod = BuildTanod(afterCast, 442f, tanodY);
+            tanod.SetVisible(false);
+            // His bubble sits left of him at the all-clear, top centre (148,163), 130 x 26 art pixels: below the Hint
+            // (x 212 to 268, down to row 139 at 2400 x 1080) and the Caption, under the tents' feet and above the heads
+            // of Mom and the sitting Student. The Student's bubble is hidden while he speaks.
+            var tanodBubble = BuildSpeechBubble(afterCast, 520f, 104f);
+            var tb = (RectTransform)tanodBubble.transform;
+            tb.anchorMin = tb.anchorMax = new Vector2(0f, 1f);
+            tb.pivot = new Vector2(0.5f, 1f);
+            tb.anchoredPosition = new Vector2(148f * Px, -163f * Px);
+            tanodBubble.name = "Tanod Bubble";
+            tanodBubble.Hide();
+            tanod.bubble = tanodBubble;
+            afterCast.gameObject.SetActive(false);
 
             setting.startX = 228f;
             setting.student = BuildStudent(group, withBubble: true);
             ((RectTransform)setting.student.bubble.transform).sizeDelta = new Vector2(268f, 104f);
+            const float afterY = floorY - 236f;
             setting.levelStarts = new[]
             {
                 new LevelStart
                 {
-                    level = "Earthquake/Hard/7", x = 228f,
+                    level = "Earthquake/Hard/7", x = 228f, cast = quakeCast.gameObject,
                     props = new[] { radio, radioOn },
                     grownUps = new[] { mom },
+                },
+                new LevelStart
+                {
+                    // The usual 67 x 26 Reaction; each Hard 5 Act-out places it (placeReaction).
+                    level = "Typhoon/Hard/5", x = 185f, y = afterY, cast = afterCast.gameObject,
+                    reactionPosition = new Vector2(0f, 64f), reactionSize = new Vector2(67f, 26f) * Px,
+                    typhoon = afterTyphoon, rain = TyphoonRain.None, wind = false, darkSky = true,
+                    props = new[] { family },
+                    grownUps = new[] { matMom },
                 },
             };
             setting.actOuts = new[]
@@ -3182,8 +3234,71 @@ namespace DisasterSafety.EditorTools
                     key = "phone_all_day", stopAfter = 0, stopPose = StudentPose.Phone,
                     steps = new[] { ActOutStep.Pose(StudentPose.Phone, 0.8f) },
                 },
+                // Typhoon Hard 5's Unsafe Choices stop on clear court paint, short of every edge (the side lines at x 24
+                // and 417). Following the neighbors stops at (388,229), with the Reaction left of the Student at
+                // (337,194), clear of the orange tent, the family and the hoop pole.
+                new ActOut
+                {
+                    key = "follow_neighbors", stopAfter = 0,
+                    placeReaction = true, reactionPosition = new Vector2(-51f * Px, -112f),
+                    steps = new[] { ActOutStep.Walk(388f, floorY - 229f) },
+                },
+                // Typhoon Hard 5's Safe Choice (design H5, TY-55, TY-18): the Student sits beside Mom at (164,236). Only
+                // then does the Tanod walk in from (442,218) through (366,218) to (231,218) by the mat. He holds the megaphone
+                // pose and gives the all-clear in his own bubble. The Reaction then shows at (164,177).
+                new ActOut
+                {
+                    key = "wait_tanod",
+                    placeReaction = true, reactionPosition = new Vector2(0f, -16f),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(164f, afterY),
+                        ActOutStep.Pose(StudentPose.Sit, 0.6f),
+                        // One straight walk on his row passes (366,218), so he never stops there to face the front.
+                        // The megaphone frames already point left, toward the family, so he does not turn.
+                        ActOutStep.StageActor(tanod, 442f, tanodY),
+                        ActOutStep.GrownUpWalk(tanod, 231f, tanodY),
+                        ActOutStep.GrownUpPoseStep(tanod, GrownUpPose.Megaphone, 0.3f),
+                        ActOutStep.GrownUpSay(tanod, UIStrings.WarningTanodAllClear, 2f),
+                        ActOutStep.Wait(0.3f),
+                    },
+                },
+                // Run out to play run-starts toward the open left side and stops at (75,226), inside the left line. The
+                // Reaction sits at (83,147), right of the hoop.
+                new ActOut
+                {
+                    key = "run_play", stopAfter = 1,
+                    placeReaction = true, reactionPosition = new Vector2(8f * Px, 64f),
+                    steps = new[] { ActOutStep.Run(75f, floorY - 226f), ActOutStep.Face(left: true) },
+                },
+                // Look for your friend walks off toward the gap between the tents and stops at (190,175) on the court,
+                // inside the top line (row 164). Batch 10 placed it at (241,175) with the Reaction at (193,120), but at
+                // 2400 x 1080 the Hint (x 212 to 268, rows 119 to 139) covered the Student's head there and the Caption
+                // (down to row 115) covered the Reaction. The Reaction sits right of the Student at (241,156), below the Hint.
+                new ActOut
+                {
+                    key = "find_friend", stopAfter = 0,
+                    placeReaction = true, reactionPosition = new Vector2(51f * Px, -176f),
+                    steps = new[] { ActOutStep.Walk(190f, floorY - 175f) },
+                },
             };
             return setting;
+        }
+
+        // The Typhoon layers of the evacuation area: only the Dark Sky mask at (0,0), over the sky above the roof. Hard 5
+        // is "after", in still air, so there is no Rain, no swaying and no leaf.
+        static TyphoonLayers BuildEvacuationAreaTyphoonLayers(RectTransform cast)
+        {
+            var root = Stretch(Rect("Typhoon Layers", cast));
+            var layers = root.gameObject.AddComponent<TyphoonLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.lightRainFrames = Frames("Level/v2/typhoon_rain_light", 3);
+            layers.heavyRainFrames = Frames("Level/v2/typhoon_rain_heavy", 3);
+            layers.darkSky = ArtImage(root, "Dark Sky", S("Level/v2/typhoon_dark_sky_evacuation_area"), 0, 0).GetComponent<Image>();
+            layers.leaves = new Image[0];
+            return layers;
         }
 
         static GrownUpActor BuildDad(RectTransform parent, float startX, float startY, Sprite[] idle = null)
