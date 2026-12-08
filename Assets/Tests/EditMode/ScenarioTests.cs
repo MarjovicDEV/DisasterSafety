@@ -122,6 +122,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.Shakes, Is.EqualTo(shakes));
             Assert.That(s.StartsFireEffect, Is.False, "an Earthquake Scenario never starts the Fire effect");
             Assert.That(s.StartsTyphoonEffect, Is.False, "an Earthquake Scenario never starts the Typhoon effect");
+            Assert.That(s.StartsFloodEffect, Is.False, "an Earthquake Scenario never starts the Flood effect");
         }
 
         [TestCase("before", false)]
@@ -134,6 +135,20 @@ namespace DisasterSafety.Tests
             Assert.That(s.Shakes, Is.False);
             Assert.That(s.StartsFireEffect, Is.False);
             Assert.That(s.StartsTyphoonEffect, Is.EqualTo(typhoon));
+            Assert.That(s.StartsFloodEffect, Is.False);
+        }
+
+        [TestCase("before", false)]
+        [TestCase("during", true)]
+        [TestCase("after", false)]
+        public void FloodDuringScenario_StartsTheFloodEffect_AndNeverShakes(string phase, bool flood)
+        {
+            var s = TestScenarios.Classroom("Flood/Normal/2");
+            s.phase = phase;
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFireEffect, Is.False);
+            Assert.That(s.StartsTyphoonEffect, Is.False);
+            Assert.That(s.StartsFloodEffect, Is.EqualTo(flood));
         }
 
         [Test]
@@ -142,6 +157,7 @@ namespace DisasterSafety.Tests
             var s = TestScenarios.Classroom("Fire/Normal/1");
             Assert.That(s.StartsFireEffect, Is.True);
             Assert.That(s.StartsTyphoonEffect, Is.False);
+            Assert.That(s.StartsFloodEffect, Is.False);
         }
 
         [TestCase("before", false)]
@@ -229,6 +245,85 @@ namespace DisasterSafety.Tests
             var earthquake = TestScenarios.Classroom();
             earthquake.choices[TestScenarios.Safe].label = "Open the window";
             Assert.That(ScenarioRules.Problems(earthquake), Is.Empty);
+        }
+
+        const string FloodSafeProblem = "Choice 'desk': a Flood Safe Choice never wades, swims, crosses water, splashes, " +
+                                        "unplugs or plugs in anything, flips a switch or turns on the TV.";
+        const string FloodTextProblem = "Flood text never names the Barangay Tanod, a radio warning, a Wind Signal or Storm Surge.";
+
+        [TestCase("label", "Wade to the gate")]
+        [TestCase("label", "Try wading home")]
+        [TestCase("label", "Swim to the ball")]
+        [TestCase("label", "Cross the water")]
+        [TestCase("label", "Splash in the water")]
+        [TestCase("label", "Walk through the water")]
+        [TestCase("label", "Run across the floodwater")]
+        [TestCase("label", "Go into the brown water")]
+        [TestCase("label", "Play in the flood water")]
+        [TestCase("action", "walk_through_water")]
+        [TestCase("label", "Unplug the fan")]
+        [TestCase("label", "Plug in the fan")]
+        [TestCase("label", "Flip the switch")]
+        [TestCase("label", "Turn off the main switch")]
+        [TestCase("label", "Turn on the TV")]
+        [TestCase("label", "Turn the TV on")]
+        [TestCase("icon", "icon_flood_unplug")]
+        [TestCase("icon", "icon_flood_cross_water")]
+        [TestCase("action", "wade_ball")]
+        [TestCase("action", "turn_on_tv")]
+        public void FloodSafeChoice_InTheWaterOrAtThePower_IsAProblem(string field, string value)
+        {
+            var s = TestScenarios.Classroom("Flood/Easy/1");
+            var safe = s.choices[TestScenarios.Safe];
+            if (field == "label") safe.label = value;
+            else if (field == "icon") safe.icon = value;
+            else safe.action = value;
+            Assert.That(ScenarioRules.Problems(s), Does.Contain(FloodSafeProblem));
+        }
+
+        [Test]
+        public void FloodUnsafeChoice_MayUnplug_AndSafeFeedbackMayNameTheSwitch()
+        {
+            var s = TestScenarios.Classroom("Flood/Easy/1");
+            s.choices[0].label = "Unplug the fan";
+            s.choices[0].icon = "icon_flood_unplug";
+            s.choices[TestScenarios.Safe].label = "Step back and tell Dad";
+            s.choices[TestScenarios.Safe].feedback = "You told Dad. He turned off the main switch.";
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+
+            var fire = TestScenarios.Classroom("Fire/Easy/1");
+            fire.choices[TestScenarios.Safe].label = "Cross the road";
+            Assert.That(ScenarioRules.Problems(fire), Is.Empty, "other Episodes are not checked");
+        }
+
+        [TestCase("Step back from the water")]
+        [TestCase("Drink from the boiled-water jug")]
+        [TestCase("Stay inside, away from the water")]
+        public void FloodSafeChoice_AwayFromTheWater_IsNotAProblem(string label)
+        {
+            var s = TestScenarios.Classroom("Flood/Easy/1");
+            s.choices[TestScenarios.Safe].label = label;
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+        }
+
+        [TestCase("goal", "Listen to the Barangay Tanod.")]
+        [TestCase("intro", "The radio says a flood is coming.")]
+        [TestCase("hint", "Wind Signal No. 1 is up.")]
+        [TestCase("lesson", "A Storm Surge is dangerous.")]
+        [TestCase("label", "Wait for the tanod")]
+        [TestCase("heading", "Signal No. 2")]
+        [TestCase("feedback", "The radio warning was right.")]
+        public void FloodText_NamingATyphoonWarning_IsAProblem(string field, string text)
+        {
+            var s = TestScenarios.Classroom("Flood/Easy/1");
+            if (field == "goal") s.goal.text = text;
+            else if (field == "intro") s.intro.text = text;
+            else if (field == "hint") s.hint.text = text;
+            else if (field == "lesson") s.lesson.text = text;
+            else if (field == "label") s.choices[0].label = text;
+            else if (field == "heading") s.choices[0].heading = text;
+            else s.choices[0].feedback = text;
+            Assert.That(ScenarioRules.Problems(s), Does.Contain(FloodTextProblem));
         }
 
         [Test]

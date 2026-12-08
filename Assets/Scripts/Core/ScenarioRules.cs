@@ -35,6 +35,18 @@ namespace DisasterSafety.Core
         /// <summary>True when the text names Wind Signal No. 4 or No. 5, which never appear in the game (ADR 0005).</summary>
         public static bool NamesForbiddenTyphoonSignal(string text) => text != null && TyphoonForbiddenSignal.IsMatch(text);
 
+        // A Flood Safe Choice never goes into the water, and never touches the power: wading, swimming, crossing water,
+        // walking through, across, into or in it, splashing, unplugging, plugging in, flipping a switch or turning on the TV.
+        static readonly Regex FloodNeverSafe = new Regex(
+            @"(?i)\b(wad(e|es|ed|ing)|sw[ia]m\w*|cross(es|ed|ing)?|splash\w*|unplug\w*|plug\w*|flip\w*|switch\w*)\b" +
+            @"|\b(through|across|into|in)( the)?( \w+)? (flood)?water\b|\bturn(s|ed|ing)?\b.*\btv\b");
+
+        // The Barangay Tanod, the radio, Wind Signals and Storm Surge never appear in Flood text.
+        static readonly Regex FloodForbiddenText = new Regex(@"(?i)\btanods?\b|\bradios?\b|\bsignal\s+no\b|\bwind signals?\b|\bstorm surges?\b");
+
+        /// <summary>True when the text names the Barangay Tanod, a radio, a Wind Signal or Storm Surge, which no Flood text may name.</summary>
+        public static bool NamesForbiddenInFlood(string text) => text != null && FloodForbiddenText.IsMatch(text);
+
         public static List<string> Problems(Scenario s)
         {
             var problems = new List<string>();
@@ -86,8 +98,13 @@ namespace DisasterSafety.Core
                 if (c.safe && validLevel && level.Episode == Episode.Typhoon && UsesTyphoonNeverSafe(c))
                     problems.Add(name + ": a Typhoon Safe Choice never uses a candle or matches, tapes, covers or opens a window, " +
                                  "or goes outside before an all-clear (ADR 0005).");
+                if (c.safe && validLevel && level.Episode == Episode.Flood && UsesFloodNeverSafe(c))
+                    problems.Add(name + ": a Flood Safe Choice never wades, swims, crosses water, splashes, " +
+                                 "unplugs or plugs in anything, flips a switch or turns on the TV.");
             }
-            if (validLevel && level.Episode == Episode.Typhoon && NamesForbiddenSignal(s))
+            if (validLevel && level.Episode == Episode.Flood && AnyText(s, NamesForbiddenInFlood))
+                problems.Add("Flood text never names the Barangay Tanod, a radio warning, a Wind Signal or Storm Surge.");
+            if (validLevel && level.Episode == Episode.Typhoon && AnyText(s, NamesForbiddenTyphoonSignal))
                 problems.Add("Typhoon text never names Signal No. 4 or Signal No. 5 (ADR 0005).");
             if (safe != 1) problems.Add("A Scenario needs exactly one Safe Choice, not " + safe + ".");
             return problems;
@@ -109,13 +126,21 @@ namespace DisasterSafety.Core
             return false;
         }
 
-        static bool NamesForbiddenSignal(Scenario s)
+        // The label, the icon and the action name what the Student does. Feedback may still say "He turned off the main switch".
+        static bool UsesFloodNeverSafe(ScenarioChoice c)
+        {
+            foreach (var text in new[] { c.label, c.icon, c.action })
+                if (text != null && FloodNeverSafe.IsMatch(text.Replace('_', ' '))) return true;
+            return false;
+        }
+
+        // Whether the check is true of any text a Learner reads in the Scenario.
+        static bool AnyText(Scenario s, System.Func<string, bool> check)
         {
             foreach (var line in new[] { s.goal, s.intro, s.hint, s.lesson })
-                if (NamesForbiddenTyphoonSignal(line?.text)) return true;
+                if (check(line?.text)) return true;
             foreach (var c in s.choices ?? new ScenarioChoice[0])
-                if (c != null && (NamesForbiddenTyphoonSignal(c.label) || NamesForbiddenTyphoonSignal(c.heading)
-                                  || NamesForbiddenTyphoonSignal(c.feedback))) return true;
+                if (c != null && (check(c.label) || check(c.heading) || check(c.feedback))) return true;
             return false;
         }
 
