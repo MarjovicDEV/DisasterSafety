@@ -143,7 +143,13 @@ namespace DisasterSafety.Core
             "no_go_bag", "toys", "push_past_mom", "go_bag",
         };
 
-        static readonly string[] EvacuationAreaSpots = { "go_home", "radio", "rumor", "phone_all_day" };
+        // Earthquake Hard 7 uses the first four. Typhoon Hard 5 (design H5, waiting for the all-clear) adds its own four
+        // after them: one key names one Act-out, so Earthquake's go_home is not reused.
+        static readonly string[] EvacuationAreaSpots =
+        {
+            "go_home", "radio", "rumor", "phone_all_day",
+            "follow_neighbors", "wait_tanod", "run_play", "find_friend",
+        };
 
         // Fire Hard 6: the neighbor's house burns across the road.
         static readonly string[] StreetSpots = { "call_911", "go_watch", "film_it", "run_inside" };

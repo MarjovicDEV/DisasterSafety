@@ -1,0 +1,50 @@
+{
+    "level": "Typhoon/Hard/5",
+    "phase": "after",
+    "setting": "evacuation_area",
+    "goal": { "text": "Wait at the Evacuation Center until it is safe to go home.", "sources": ["TY-55"] },
+    "intro": { "text": "The rain has stopped. Some neighbors start to leave." },
+    "hint": { "text": "Only the officials know when it is safe to go home.", "sources": ["TY-55", "TY-18"] },
+    "lesson": {
+        "text": "Go home only when officials say it is safe. Stay with your family until then.",
+        "sources": ["TY-55", "TY-54"]
+    },
+    "choices": [
+        {
+            "id": "follow_neighbors",
+            "label": "Go home with the neighbors",
+            "icon": "icon_go_home",
+            "action": "follow_neighbors",
+            "safe": false,
+            "feedback": "Wait for the officials to say it is safe. Then go home.",
+            "sources": ["TY-55"]
+        },
+        {
+            "id": "wait_tanod",
+            "label": "Wait for the Tanod to say it is safe",
+            "icon": "icon_typhoon_wait_tanod",
+            "action": "wait_tanod",
+            "safe": true,
+            "feedback": "The officials checked that it is safe. Now your family can go home.",
+            "sources": ["TY-55", "TY-18"]
+        },
+        {
+            "id": "run_play",
+            "label": "Run out to play",
+            "icon": "icon_typhoon_run_play",
+            "action": "run_play",
+            "safe": false,
+            "feedback": "The storm can leave fallen wires outside. Wait for the all-clear.",
+            "sources": ["TY-55", "TY-56"]
+        },
+        {
+            "id": "find_friend",
+            "label": "Look for your friend alone",
+            "icon": "icon_typhoon_find_friend",
+            "action": "find_friend",
+            "safe": false,
+            "feedback": "Stay with your family at the Evacuation Center. Ask a Grown-up to help.",
+            "sources": ["TY-54"]
+        }
+    ]
+}
