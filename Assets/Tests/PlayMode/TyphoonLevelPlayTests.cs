@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using DisasterSafety.Core;
 using DisasterSafety.Game;
 using DisasterSafety.Game.UI;
@@ -2857,6 +2859,582 @@ namespace DisasterSafety.Tests
                 Assert.That(c.ActiveSetting.ActOutFor(key), Is.Not.Null, key);
             yield return ActionBarShown(c);
             Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4));
+        }
+
+        // ------------------------------------------------------------------------------------------------------------
+        // Hard 6 and Hard 7, the storm damage after the typhoon ("after" Levels in still air).
+
+        static readonly LevelId HardSix = new LevelId(Episode.Typhoon, Difficulty.Hard, 6);
+        static readonly LevelId HardSeven = new LevelId(Episode.Typhoon, Difficulty.Hard, 7);
+
+        // The Caption, the Hint and Pause at 2400 x 1080 on these bottom-anchored Settings, in art pixels from the upper left
+        // (measured on the Typhoon Hard 1 shot at the start commit): the Caption covers rows down to 115, the Hint x 212 to
+        // 268 on rows 119 to 139, and Pause x 445 to 472 on rows 61 to 88. At 1920 x 1080 they sit higher in the art.
+        const float CaptionBottom = 115f;
+        static readonly Rect HintArea = new Rect(212f, 119f, 56f, 20f);
+        static readonly Rect PauseArea = new Rect(445f, 61f, 27f, 27f);
+
+        // The Student's 67 x 26 Reaction in art pixels.
+        static Rect ReactionRect(LevelController c)
+        {
+            var centre = ReactionCentre(c);
+            return new Rect(centre.x - 33.5f, centre.y - 13f, 67f, 26f);
+        }
+
+        // A bubble or Reaction stays clear of the Caption, the Hint and Pause at 2400 x 1080, of the people and of the
+        // things the Level is about.
+        static void AssertBubbleClear(Rect bubble, string when, IEnumerable<(string name, Rect rect)> clearOf)
+        {
+            Assert.That(bubble.yMin, Is.GreaterThan(CaptionBottom), when + ": below the Caption");
+            Assert.That(bubble.Overlaps(HintArea), Is.False, when + ": clear of the Hint");
+            Assert.That(bubble.Overlaps(PauseArea), Is.False, when + ": clear of Pause");
+            Assert.That(bubble.xMin, Is.GreaterThanOrEqualTo(0f), when + ": on screen");
+            Assert.That(bubble.xMax, Is.LessThanOrEqualTo(480f), when + ": on screen");
+            foreach (var (name, rect) in clearOf)
+                Assert.That(Gap(bubble, rect), Is.GreaterThan(0f), when + ": clear of " + name);
+        }
+
+        // Still air: no Rain, no Wind, no Dark Sky, no leaves, no loop, and nothing shakes.
+        static void AssertStillAir(LevelController c, string when)
+        {
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, when + ": an \"after\" Typhoon Level");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.None), when + ": no Rain");
+            Assert.That(typhoon.Wind, Is.False, when + ": no Wind");
+            Assert.That(typhoon.layers == null || !typhoon.layers.HasLayers, Is.True, when + ": no Dark Sky, Rain or leaves");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(),
+                i => i.sprite != null && (i.sprite.name.StartsWith("typhoon_dark_sky") || i.sprite.name.StartsWith("typhoon_rain")
+                                          || i.sprite.name.StartsWith("typhoon_leaf"))), Is.False, when + ": no storm layer shows");
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying || AudioManager.WeatherQuiet, Is.False,
+                when + ": no rain or wind loop");
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True, when + ": nothing shakes");
+        }
+
+        static void AssertPropsStill(LevelController c, string when)
+        {
+            foreach (var prop in c.ActiveSetting.ActiveProps)
+            {
+                Assert.That(prop.AtStart, Is.True, when + ": " + prop.key + " stays where it lies");
+                Assert.That(prop.gameObject.activeInHierarchy, Is.True, when + ": " + prop.key + " shows");
+            }
+        }
+
+        static IEnumerator WaitEachFrame(Action<string> check, Func<bool> condition, string what, float timeout)
+        {
+            for (var t = 0f; t < timeout && !condition(); t += Time.unscaledDeltaTime)
+            {
+                check(what);
+                yield return null;
+            }
+            Assert.That(condition(), Is.True, "timed out waiting for " + what);
+            check(what);
+        }
+
+        static Transform CastNamed(LevelController c, string name)
+        {
+            var cast = Array.Find(c.ActiveSetting.GetComponentsInChildren<Transform>(true), t => t.name == name);
+            Assert.That(cast, Is.Not.Null, c.ActiveSetting.key + " has the " + name);
+            return cast;
+        }
+
+        // ---- Hard 6, the fallen wire on the storm street (Typhoon Batch 7). ----
+
+        // The Student walks on row 232. Dad stands at (72,224) and the Tanod at (435,219). The props by their top-left.
+        const float HardSixStartX = 147f, HardSixY = 230f - 232f, HardSixCallX = 99f;
+        const float HardSixDadX = 72f, HardSixDadY = 230f - 224f;
+        static readonly Rect Wire = new Rect(289f, 63f, 85f, 163f);
+        static readonly Rect Branch = new Rect(300f, 202f, 42f, 19f);
+        static readonly Rect Puddle = new Rect(214f, 222f, 32f, 8f);
+        static readonly Rect Stick = new Rect(142f, 225f, 20f, 8f);
+        // The ticket's limit: nothing hazardous within 40 art pixels of a person.
+        const float HazardClearance = 40f;
+
+        static GrownUpActor HardSixTanod(LevelController c) =>
+            Array.Find(c.ActiveSetting.ActiveGrownUps, who => who != null && who.kind == GrownUpKind.Tanod);
+
+        static (string, Rect)[] HardSixHazards => new[] { ("the wire", Wire), ("the branch", Branch), ("the puddle", Puddle) };
+
+        // Every frame of Hard 6: still air, the props where they lie, the Student at least 40 art pixels from the wire,
+        // the branch and the puddle, Dad on his spot and the Tanod standing still.
+        static void AssertHardSixFrame(LevelController c, string when)
+        {
+            AssertStillAir(c, when);
+            AssertPropsStill(c, when);
+            foreach (var (name, rect) in HardSixHazards)
+                Assert.That(Gap(StudentFrame(c), rect), Is.GreaterThanOrEqualTo(HazardClearance), when + ": the Student and " + name);
+            var dad = LevelDad(c);
+            Assert.That(dad.X + " " + dad.Y, Is.EqualTo(HardSixDadX + " " + HardSixDadY), when + ": Dad stays on his spot");
+            Assert.That(dad.IsWalking, Is.False, when + ": Dad does not walk");
+            Assert.That(HardSixTanod(c).AtStart, Is.True, when + ": the Tanod stands still");
+            Assert.That(c.Student.Y, Is.EqualTo(HardSixY), when + ": the Student keeps to row 232");
+        }
+
+        static IEnumerator WaitInHardSix(LevelController c, Func<bool> condition, string what, float timeout) =>
+            WaitEachFrame(w => AssertHardSixFrame(c, w), condition, what, timeout);
+
+        static void AssertHardSixAtStart(LevelController c, string when)
+        {
+            Assert.That(c.Student.X + " " + c.Student.Y, Is.EqualTo(HardSixStartX + " " + HardSixY), when + ": the Student's start");
+            var dad = LevelDad(c);
+            Assert.That(dad.AtStart, Is.True, when + ": Dad at his start");
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_idle_"), when);
+            Assert.That(HardSixTanod(c).AtStart, Is.True, when + ": the Tanod at his start");
+            Assert.That(PropArtFrame(Prop(c, "typhoon_street_wire")), Is.EqualTo(Wire), when + ": the wire");
+            Assert.That(PropArtFrame(Prop(c, "typhoon_street_branch")), Is.EqualTo(Branch), when + ": the branch");
+            Assert.That(PropArtFrame(Prop(c, "typhoon_street_puddle")), Is.EqualTo(Puddle), when + ": the puddle");
+            Assert.That(PropArtFrame(Prop(c, "typhoon_street_stick")), Is.EqualTo(Stick), when + ": the stick");
+            AssertPropsStill(c, when);
+        }
+
+        [Test]
+        public void TyphoonHard6_IsPlayable_AsAnAfterLevelOnTheStormStreet()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(HardSix), Is.True);
+            Assert.That(library.TryGet(HardSix, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("street_storm"));
+            Assert.That(scenario.phase, Is.EqualTo(ScenarioPhases.After));
+            Assert.That(scenario.StartsTyphoonEffect, Is.False, "an \"after\" Level starts still");
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design H6 and T3: an "after" Level. Still air from the first frame (no Rain, no Wind, no Dark Sky, no leaves, no
+        // loop), nothing shakes, and the Action Bar shows after 1 second. The wire lies on the road with the branch on it,
+        // the puddle ripples in place, and Dad and the Tanod stand on their spots. None of Hard 1's cast shows.
+        [UnityTest]
+        public IEnumerator TyphoonHard6_StartsStill_WithNoLoops_ThenTheActionBarAfterOneSecond()
+        {
+            yield return StartLevel(HardSix);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("street_storm_v2"));
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            AssertStillAir(c, "start");
+            AssertHardSixAtStart(c, "start");
+            Assert.That(CastNamed(c, "Typhoon Hard 6 Cast").gameObject.activeInHierarchy, Is.True);
+            Assert.That(CastNamed(c, "Typhoon Hard 1 Cast").gameObject.activeInHierarchy, Is.False, "no Hard 1 cast");
+            Assert.That(LevelMom(c), Is.Null, "no Mom with the Go Bag");
+            Assert.That(Prop(c, "typhoon_street_puddle").GetComponent<SpriteAnimator>().frames.Select(f => f.name),
+                Is.EqualTo(new[] { "street_storm_puddle_0", "street_storm_puddle_1" }), "the puddle ripples in place");
+            Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False);
+
+            var surprised = false;
+            while (!c.actionBar.IsVisible && Time.unscaledTime - started < 6f)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no line before the Action Bar");
+                AssertHardSixFrame(c, "the start");
+                yield return null;
+            }
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f / TestPlaySpeed.Value), "the Action Bar waits 1 second");
+            Assert.That(surprised, Is.False, "an \"after\" Level starts still");
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4), "a Hard Level shows four Choices");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard6_SafeChoice_StepsBack_TellsDad_AndDadCalls911_Boy() => PlayHardSixSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard6_SafeChoice_StepsBack_TellsDad_AndDadCalls911_Girl() => PlayHardSixSafe(StudentKind.Girl);
+
+        // The Reaction and the Student's bubble in Hard 6: 67 x 26 art pixels centred at (Student x,147), above the head and
+        // clear of Dad's head (row 162) when the Student stands by him at x 99.
+        const float HardSixReactionY = 147f;
+
+        // Design H6 (TY-44, TY-65): the Student steps back from the wire to (123,232), walks to Dad at (99,232) and calls
+        // "Dad, a wire!". Only then does Dad play his phone pose, the 911 call, long enough to read as a call for help. He
+        // says nothing. Then "I'm safe!".
+        IEnumerator PlayHardSixSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardSix, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var dad = LevelDad(c);
+            var prefix = kind == StudentKind.Boy ? "boy_" : "girl_";
+            Tap(c, "tell_dad_wire");
+
+            var lastX = c.Student.X;
+            yield return WaitInHardSix(c, () =>
+            {
+                Assert.That(c.Student.X, Is.LessThanOrEqualTo(lastX), "the Student moves only away from the wire");
+                lastX = c.Student.X;
+                return c.Student.bubble.gameObject.activeSelf;
+            }, "Dad, a wire!", 10f);
+            Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ActOutDadWire));
+            Assert.That(c.Student.X, Is.EqualTo(HardSixCallX), "by Dad");
+            Assert.That(c.Student.FacingLeft, Is.True, "facing Dad");
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "call_"));
+            Assert.That(dad.Pose, Is.Not.EqualTo(GrownUpPose.Phone), "Dad calls only after the Student tells him");
+            AssertBubbleClear(ReactionRect(c), "Dad, a wire!", new[] { ("Dad", GrownUpFrame(dad)), ("the wire", Wire) });
+
+            yield return WaitInHardSix(c, () => dad.Pose == GrownUpPose.Phone, "Dad's phone", 5f);
+            var calling = Time.unscaledTime;
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_phone_"), "the 911 call");
+            Assert.That(dad.bubble == null || !dad.bubble.gameObject.activeSelf, Is.True, "Dad says nothing");
+            yield return WaitInHardSix(c, () => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionSafe,
+                "I'm safe!", 10f);
+            Assert.That(Time.unscaledTime - calling, Is.GreaterThanOrEqualTo(1.4f / TestPlaySpeed.Value), "the call reads as a call");
+            Assert.That(dad.Pose, Is.EqualTo(GrownUpPose.Phone), "Dad is still on the phone");
+            Assert.That(c.Student.X, Is.EqualTo(HardSixCallX));
+            AssertHardReaction(c, new Vector2(HardSixCallX, HardSixReactionY), "by Dad");
+            AssertBubbleClear(ReactionRect(c), "I'm safe!", new[] { ("Dad", GrownUpFrame(dad)), ("the wire", Wire) });
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard6_UnsafeChoices_StopShortOfTheWireBranchAndPuddle_AndTryAgainResetsEveryone_Boy() =>
+            PlayHardSixUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard6_UnsafeChoices_StopShortOfTheWireBranchAndPuddle_AndTryAgainResetsEveryone_Girl() =>
+            PlayHardSixUnsafe(StudentKind.Girl);
+
+        static readonly (string action, float x, StudentPose pose)[] HardSixStops =
+        {
+            ("poke_stick", 139f, StudentPose.Crouch),
+            ("move_branch", 158f, StudentPose.Wait),
+            ("puddle", 154f, StudentPose.Wait),
+        };
+
+        // Poke it with a stick walks toward the stick and crouches at (139,232), never picking it up. Move the branch stops
+        // at (158,232), far from the branch. Walk through the puddle stops at (154,232), before its edge. Every frame keeps
+        // the Student 40 art pixels from the wire, the branch and the puddle, nothing moves the props, and Try Again puts the
+        // Student, Dad, the Tanod and every prop back.
+        IEnumerator PlayHardSixUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardSix, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var prefix = kind == StudentKind.Boy ? "boy_" : "girl_";
+
+            foreach (var (action, stopX, pose) in HardSixStops)
+            {
+                Tap(c, action);
+                yield return WaitInHardSix(c, () => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
+                    action + ": Hmm, wait...", 15f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops short");
+                Assert.That(c.Student.Pose, Is.EqualTo(pose), action);
+                if (pose == StudentPose.Crouch)
+                    Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "crouch_"), action + ": crouches by the stick");
+                AssertHardReaction(c, new Vector2(stopX, HardSixReactionY), action);
+                AssertBubbleClear(ReactionRect(c), action, new[]
+                {
+                    ("Dad", GrownUpFrame(LevelDad(c))), ("the Tanod", GrownUpFrame(HardSixTanod(c))), ("the wire", Wire), ("the branch", Branch),
+                });
+                Assert.That(Gap(StudentFrame(c), Puddle), Is.GreaterThanOrEqualTo(HazardClearance), action + ": before the puddle's edge");
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return WaitInHardSix(c, () => c.actionBar.IsVisible && !c.Student.IsWalking, action + ": Try Again", 15f);
+                AssertHardSixAtStart(c, action + ", after Try Again");
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Idle), action + ": the Student stands again");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard6_TryAgainAfterTheStop_ThenTheSafeChoice_StillCalls911()
+        {
+            yield return StartLevel(HardSix);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "poke_stick");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            AssertHardSixAtStart(c, "after Try Again");
+            var dad = LevelDad(c);
+            var told = false;
+            var called = false;
+            Tap(c, "tell_dad_wire");
+            yield return WaitInHardSix(c, () =>
+            {
+                told |= c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ActOutDadWire;
+                called |= told && dad.Pose == GrownUpPose.Phone;
+                return c.Student.bubble.Line == UIStrings.ReactionSafe;
+            }, "I'm safe!", 25f);
+            Assert.That(told && called, Is.True, "the Student tells Dad, then Dad calls");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Typhoon Hard 1 still plays on the storm street as before, with none of Hard 6's wire, puddle, stick or Dad.
+        [UnityTest]
+        public IEnumerator TyphoonHard1_StaysOnTheStormStreet_WithNoHard6Cast()
+        {
+            yield return StartLevel(HardOne);
+            var c = Level();
+            Assert.That(CastNamed(c, "Typhoon Hard 6 Cast").gameObject.activeInHierarchy, Is.False);
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<LevelProp>(), p => p.key.StartsWith("typhoon_street_")),
+                Is.False, "no Hard 6 prop shows");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<GrownUpActor>(), who => who.kind == GrownUpKind.Dad),
+                Is.False, "Dad is not in Hard 1");
+            AssertHardOneAtStart(c, Mom(c), Tanod(c), "start");
+            Assert.That(c.ActiveSetting.ActiveTyphoon.layers.rain.gameObject.activeInHierarchy, Is.True, "Hard 1 keeps its Rain");
+            yield return ActionBarShown(c);
+            Assert.That(c.Attempt.Scenario.choices.Select(ch => ch.action),
+                Is.EquivalentTo(new[] { "evac_route", "back_for_toy", "creek_shortcut", "stay_home" }));
+        }
+
+        // ---- Hard 7, the broken shed in the yard (Typhoon Batch 10). ----
+
+        // The Student walks on row 230. Mom stands at (94,225); Dad starts at (191,208), walks through (249,208) to
+        // (309,208) and kneels by the shed. The props by their top-left.
+        const float HardSevenStartX = 154f, HardSevenMomX = 94f, HardSevenMomY = 230f - 225f, HardSevenWithMomX = 123f;
+        const float HardSevenDadX = 191f, HardSevenDadViaX = 249f, HardSevenDadCheckX = 309f, HardSevenDadY = 230f - 208f;
+        static readonly Rect Shed = new Rect(321f, 125f, 76f, 65f);
+        static readonly Rect RoofSheet = new Rect(281f, 213f, 43f, 15f);
+        static readonly Rect Glass = new Rect(303f, 231f, 23f, 8f);
+        static readonly Rect Broom = new Rect(0f, 170f, 17f, 37f);
+
+        static (string, Rect)[] HardSevenHazards => new[] { ("the shed", Shed), ("the roof sheet", RoofSheet), ("the glass", Glass) };
+
+        // Every frame of Hard 7: still air, the props where they lie, the Student at least 40 art pixels from the shed, the
+        // roof sheet and the glass, Mom on her spot, and Dad on his row above the sheet and the glass.
+        static void AssertHardSevenFrame(LevelController c, string when)
+        {
+            AssertStillAir(c, when);
+            AssertPropsStill(c, when);
+            foreach (var (name, rect) in HardSevenHazards)
+                Assert.That(Gap(StudentFrame(c), rect), Is.GreaterThanOrEqualTo(HazardClearance), when + ": the Student and " + name);
+            Assert.That(c.Student.Y, Is.EqualTo(0f), when + ": the Student keeps to row 230");
+            Assert.That(LevelMom(c).AtStart, Is.True, when + ": Mom stays by the house");
+            var dad = LevelDad(c);
+            Assert.That(dad.Y, Is.EqualTo(HardSevenDadY), when + ": Dad keeps to row 208");
+            Assert.That(dad.X, Is.InRange(HardSevenDadX, HardSevenDadCheckX), when + ": Dad between his start and the shed");
+            Assert.That(Gap(GrownUpFrame(dad), RoofSheet), Is.GreaterThan(0f), when + ": Dad passes above the roof sheet");
+            Assert.That(Gap(GrownUpFrame(dad), Glass), Is.GreaterThan(0f), when + ": and above the glass");
+        }
+
+        static IEnumerator WaitInHardSeven(LevelController c, Func<bool> condition, string what, float timeout) =>
+            WaitEachFrame(w => AssertHardSevenFrame(c, w), condition, what, timeout);
+
+        static void AssertHardSevenAtStart(LevelController c, string when)
+        {
+            Assert.That(c.Student.X + " " + c.Student.Y, Is.EqualTo(HardSevenStartX + " 0"), when + ": the Student's start");
+            var mom = LevelMom(c);
+            Assert.That(mom.AtStart, Is.True, when + ": Mom at her start");
+            Assert.That(mom.X + " " + mom.Y, Is.EqualTo(HardSevenMomX + " " + HardSevenMomY), when);
+            var dad = LevelDad(c);
+            Assert.That(dad.AtStart, Is.True, when + ": Dad at his start");
+            Assert.That(dad.X + " " + dad.Y, Is.EqualTo(HardSevenDadX + " " + HardSevenDadY), when);
+            Assert.That(PropArtFrame(Prop(c, "typhoon_yard_shed")), Is.EqualTo(Shed), when + ": the shed");
+            Assert.That(PropArtFrame(Prop(c, "typhoon_yard_roof_sheet")), Is.EqualTo(RoofSheet), when + ": the roof sheet");
+            Assert.That(PropArtFrame(Prop(c, "typhoon_yard_glass")), Is.EqualTo(Glass), when + ": the glass");
+            Assert.That(PropArtFrame(Prop(c, "typhoon_yard_broom")), Is.EqualTo(Broom), when + ": the broom");
+            AssertPropsStill(c, when);
+        }
+
+        [Test]
+        public void TyphoonHard7_IsPlayable_AsAnAfterLevelInTheYard()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(HardSeven), Is.True);
+            Assert.That(library.TryGet(HardSeven, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("yard"));
+            Assert.That(scenario.phase, Is.EqualTo(ScenarioPhases.After));
+            Assert.That(scenario.StartsTyphoonEffect, Is.False, "an \"after\" Level starts still");
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design H7 and T3: still air from the first frame, nothing shakes, and the Action Bar shows after 1 second. None of
+        // Fire Hard 4's siga or sleeve flame and none of Easy 2's cast shows.
+        [UnityTest]
+        public IEnumerator TyphoonHard7_StartsStill_WithNoLoops_ThenTheActionBarAfterOneSecond()
+        {
+            yield return StartLevel(HardSeven);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("yard_v2"));
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null, "no Fire in Hard 7");
+            AssertStillAir(c, "start");
+            AssertHardSevenAtStart(c, "start");
+            Assert.That(CastNamed(c, "Typhoon Hard 7 Cast").gameObject.activeInHierarchy, Is.True);
+            Assert.That(CastNamed(c, "Typhoon Easy 2 Cast").gameObject.activeInHierarchy, Is.False, "no Easy 2 cast");
+            Assert.That(CastNamed(c, "Fire Hard 4 Cast").gameObject.activeInHierarchy, Is.False, "no Fire Hard 4 cast");
+            Assert.That(c.Student.sleeveFlame.gameObject.activeInHierarchy, Is.False, "no sleeve flame");
+            Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False);
+
+            var surprised = false;
+            while (!c.actionBar.IsVisible && Time.unscaledTime - started < 6f)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no line before the Action Bar");
+                AssertHardSevenFrame(c, "the start");
+                yield return null;
+            }
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f / TestPlaySpeed.Value), "the Action Bar waits 1 second");
+            Assert.That(surprised, Is.False, "an \"after\" Level starts still");
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4), "a Hard Level shows four Choices");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard7_SafeChoice_StaysWithMom_WhileDadChecksTheShed_Boy() => PlayHardSevenSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard7_SafeChoice_StaysWithMom_WhileDadChecksTheShed_Girl() => PlayHardSevenSafe(StudentKind.Girl);
+
+        // The Reaction by Mom: centred at (123,147), above Mom's head (row 163) and below the Caption.
+        static readonly Vector2 HardSevenSafeReaction = new Vector2(123f, 147f);
+
+        // Design H7 (TY-57, TY-59): the Student walks to Mom at (123,230) and stands with her. Then Dad walks from (191,208)
+        // through (249,208) to (309,208) and kneels to check the shed, his path above the roof sheet and the glass. Then
+        // "I'm safe!".
+        IEnumerator PlayHardSevenSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardSeven, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var dad = LevelDad(c);
+            var mom = LevelMom(c);
+            Tap(c, "stay_mom");
+
+            // Each frame while the Student still walks to Mom, Dad stays where he started.
+            var dadLeftEarly = false;
+            yield return WaitInHardSeven(c, () =>
+            {
+                var withMom = c.Student.X == HardSevenWithMomX && !c.Student.IsWalking;
+                if (!withMom && (dad.X != HardSevenDadX || dad.Y != HardSevenDadY)) dadLeftEarly = true;
+                return withMom;
+            }, "the Student reaches Mom", 10f);
+            Assert.That(dadLeftEarly, Is.False, "Dad goes only once the Student is with Mom");
+            Assert.That(Gap(StudentFrame(c), GrownUpFrame(mom)), Is.LessThanOrEqualTo(4f), "with Mom");
+
+            var lastX = dad.X;
+            var passedVia = false;
+            yield return WaitInHardSeven(c, () =>
+            {
+                Assert.That(dad.X, Is.GreaterThanOrEqualTo(lastX), "Dad walks toward the shed");
+                passedVia |= Mathf.Approximately(dad.X, HardSevenDadViaX);
+                lastX = dad.X;
+                Assert.That(c.Student.X, Is.EqualTo(HardSevenWithMomX), "the Student stays with Mom");
+                return dad.Pose == GrownUpPose.Kneel;
+            }, "Dad kneels by the shed", 15f);
+            Assert.That(passedVia || lastX > HardSevenDadViaX, Is.True, "Dad passes (249,208)");
+            Assert.That(dad.X + " " + dad.Y, Is.EqualTo(HardSevenDadCheckX + " " + HardSevenDadY), "Dad checks the shed");
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_kneel_"));
+
+            yield return WaitInHardSeven(c, () => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionSafe,
+                "I'm safe!", 10f);
+            Assert.That(c.Student.X, Is.EqualTo(HardSevenWithMomX));
+            AssertHardReaction(c, HardSevenSafeReaction, "with Mom");
+            AssertBubbleClear(ReactionRect(c), "with Mom", new[] { ("Mom", GrownUpFrame(mom)), ("Dad", GrownUpFrame(dad)), ("the shed", Shed) });
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard7_UnsafeChoices_StopShortOfTheShedSheetAndGlass_AndTryAgainResetsEveryone_Boy() =>
+            PlayHardSevenUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard7_UnsafeChoices_StopShortOfTheShedSheetAndGlass_AndTryAgainResetsEveryone_Girl() =>
+            PlayHardSevenUnsafe(StudentKind.Girl);
+
+        // Pick up the roof sheet stops at (184,230) and Go into the broken shed at (225,230); their Reaction sits right of
+        // Dad at (245,156), below the Hint. Sweep up the glass walks toward the broom and stops at (62,230), with the
+        // Reaction above Mom's head at (62,147).
+        static readonly (string action, float x, Vector2 reaction)[] HardSevenStops =
+        {
+            ("roof_sheet", 184f, new Vector2(245f, 156f)),
+            ("enter_shed", 225f, new Vector2(245f, 156f)),
+            ("sweep_glass", 62f, new Vector2(62f, 147f)),
+        };
+
+        IEnumerator PlayHardSevenUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardSeven, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+
+            foreach (var (action, stopX, reaction) in HardSevenStops)
+            {
+                Tap(c, action);
+                yield return WaitInHardSeven(c, () =>
+                {
+                    Assert.That(LevelDad(c).AtStart, Is.True, action + ": Dad stays");
+                    return c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait;
+                }, action + ": Hmm, wait...", 15f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops short");
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Wait), action);
+                AssertHardReaction(c, reaction, action);
+                AssertBubbleClear(ReactionRect(c), action, new[]
+                {
+                    ("Mom", GrownUpFrame(LevelMom(c))), ("Dad", GrownUpFrame(LevelDad(c))), ("the Student", StudentFrame(c)),
+                    ("the shed", Shed), ("the roof sheet", RoofSheet), ("the glass", Glass), ("the broom", Broom),
+                });
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                yield return WaitInHardSeven(c, () => c.actionBar.IsVisible && !c.Student.IsWalking, action + ": Try Again", 15f);
+                AssertHardSevenAtStart(c, action + ", after Try Again");
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Idle), action + ": the Student stands again");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard7_TryAgainAfterTheStop_ThenTheSafeChoice_StillLetsDadCheck()
+        {
+            yield return StartLevel(HardSeven);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "enter_shed");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            AssertHardSevenAtStart(c, "after Try Again");
+            var dad = LevelDad(c);
+            var knelt = false;
+            Tap(c, "stay_mom");
+            yield return WaitInHardSeven(c, () =>
+            {
+                knelt |= dad.Pose == GrownUpPose.Kneel && dad.X == HardSevenDadCheckX;
+                return c.Student.bubble.Line == UIStrings.ReactionSafe;
+            }, "I'm safe!", 25f);
+            Assert.That(knelt, Is.True, "Dad checks the shed");
+            Assert.That(c.Student.X, Is.EqualTo(HardSevenWithMomX));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Typhoon Easy 2 and Fire Hard 4 still play in the yard as before, with none of Hard 7's shed, sheet, glass or broom.
+        [UnityTest]
+        public IEnumerator TyphoonEasy2_StaysInTheYard_WithNoHard7Cast()
+        {
+            yield return StartLevel(EasyTwo);
+            var c = Level();
+            Assert.That(CastNamed(c, "Typhoon Hard 7 Cast").gameObject.activeInHierarchy, Is.False);
+            var easyTwoProps = new[] { "typhoon_yard_rope", "typhoon_yard_ball", "typhoon_yard_chair", "typhoon_yard_pail" };
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<LevelProp>(),
+                p => p.key.StartsWith("typhoon_yard_") && !easyTwoProps.Contains(p.key)), Is.False, "no Hard 7 prop shows");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<GrownUpActor>(), who => who.kind == GrownUpKind.Mom),
+                Is.False, "Mom is not in Easy 2");
+            Assert.That(c.Student.X, Is.EqualTo(180f));
+            Assert.That(LevelDad(c).X + " " + LevelDad(c).Pose, Is.EqualTo("403 Kneel"), "Dad kneels by the drum");
+            Assert.That(c.ActiveSetting.ActiveTyphoon.layers.darkSky.gameObject.activeInHierarchy, Is.True, "Easy 2 keeps its Dark Sky");
+            yield return ActionBarShown(c);
+        }
+
+        [UnityTest]
+        public IEnumerator FireHard4_InTheYard_ShowsNoHard7Cast()
+        {
+            yield return StartLevel(FireYard);
+            var c = Level();
+            Assert.That(CastNamed(c, "Typhoon Hard 7 Cast").gameObject.activeInHierarchy, Is.False);
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(),
+                i => i.sprite != null && i.sprite.name.StartsWith("yard_shed")), Is.False, "no broken shed");
+            Assert.That(c.Student.X, Is.EqualTo(181f));
         }
 
         [UnityTest]
