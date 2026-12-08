@@ -218,6 +218,8 @@ namespace DisasterSafety.Game
         public const string WarningTanodAllClear = "It is safe to go home now."; // TY-55, TY-18
         /// <summary>The Student tells Dad about the fallen wire in Typhoon Hard 6 (no judging words, no Stars).</summary>
         public const string ActOutDadWire = "Dad, a wire!"; // TY-44, TY-56
+        /// <summary>The Student tells Dad about the water under the door (Flood Normal 2).</summary>
+        public const string ActOutDadWater = "Dad, water!"; // FL-09, TY-43
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Student feels the closed door with the back of the hand (Fire Hard 2).</summary>

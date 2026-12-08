@@ -48,7 +48,9 @@ namespace DisasterSafety.Game.UI
         /// <summary>Walking sideways with a light thing held in both arms (Dad and the plastic chair, Typhoon Easy 2).</summary>
         Carry,
         /// <summary>Calling a warning through the megaphone, facing the front (the Barangay Tanod, Typhoon Normal 5).</summary>
-        Megaphone
+        Megaphone,
+        /// <summary>A hand on the lever of the switch box, turning off the main switch (Dad, Flood Normal 2).</summary>
+        TurnOffSwitch
     }
 
     /// <summary>The pose frames of one Grown-up. A pose with no frames (Dad has no idle) shows a standing frame of the walk.</summary>
@@ -72,6 +74,7 @@ namespace DisasterSafety.Game.UI
         public Sprite[] useExtinguisher;
         public Sprite[] carry;
         public Sprite[] megaphone;
+        public Sprite[] turnOffSwitch;
 
         Sprite[] standing;
 
@@ -96,6 +99,7 @@ namespace DisasterSafety.Game.UI
                 case GrownUpPose.Count: frames = count; break;
                 case GrownUpPose.Carry: frames = carry; break;
                 case GrownUpPose.Megaphone: frames = megaphone; break;
+                case GrownUpPose.TurnOffSwitch: frames = turnOffSwitch; break;
                 default: frames = idle; break;
             }
             if (frames != null && frames.Length > 0) return frames;
@@ -112,7 +116,7 @@ namespace DisasterSafety.Game.UI
     public sealed class GrownUpActor : PoseActor
     {
         // Frame durations in seconds, in GrownUpPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.16f, 0.35f, 0.18f, 0.14f, 0.35f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.26f, 0.14f, 0.26f, 0.5f, 0.45f, 0.4f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.16f, 0.35f, 0.18f, 0.14f, 0.35f, 0.3f };
 
         public GrownUpKind kind;
         public GrownUpFrames frames;
