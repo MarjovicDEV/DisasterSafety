@@ -31,6 +31,9 @@ namespace DisasterSafety.Game.UI
         public TyphoonRain rain;
         public bool wind;
         public bool darkSky;
+        [Tooltip("The Flood effect a Flood Level starts: its Rain and Dark Sky (the fields above) and its Floodwater. Lives in the cast.")]
+        public FloodEffect flood;
+        public Floodwater floodwater;
         [Tooltip("A Grown-up who walks in from arrivalFromX to its start place and waves before the Choices, or empty.")]
         public GrownUpActor arrival;
         [Tooltip("Where the arriving Grown-up starts its walk: the centre x in art pixels, at its start height.")]
@@ -82,6 +85,7 @@ namespace DisasterSafety.Game.UI
         public FireEffect ActiveFire => selectedStart?.fire;
         public GrownUpActor ActiveArrival => selectedStart?.arrival;
         public TyphoonEffect ActiveTyphoon => selectedStart?.typhoon;
+        public FloodEffect ActiveFlood => selectedStart?.flood;
         public float ArrivalFromX => selectedStart?.arrivalFromX ?? 0f;
 
         /// <summary>The arriving Grown-up walks from arrivalFromX to its start place, faces the Student and waves.</summary>
@@ -114,6 +118,7 @@ namespace DisasterSafety.Game.UI
 
             ActiveFire?.layers?.Select(selectedStart.smoke, selectedStart.flamesAt);
             ActiveTyphoon?.Select(selectedStart.rain, selectedStart.wind, selectedStart.darkSky);
+            ActiveFlood?.Select(selectedStart.rain, selectedStart.darkSky, selectedStart.floodwater);
             student.SetKind(kind);
             if (selectedStart?.classmateBoy != null) selectedStart.classmateBoy.SetActive(student.Kind == StudentKind.Girl);
             if (selectedStart?.classmateGirl != null) selectedStart.classmateGirl.SetActive(student.Kind == StudentKind.Boy);

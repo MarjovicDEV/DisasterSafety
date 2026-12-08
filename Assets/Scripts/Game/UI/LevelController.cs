@@ -17,8 +17,8 @@ namespace DisasterSafety.Game.UI
     {
         public const float OpenedLineDelay = 2.5f;
         const float ReactionSeconds = 1f;
-        // How long the Student stays surprised after the Typhoon warning, before the Choices.
-        const float TyphoonSurprisedSeconds = 1.2f;
+        // How long the Student stays surprised after the Typhoon warning or the Flood effect, before the Choices.
+        const float WeatherSurprisedSeconds = 1.2f;
 
         [Header("Scene")]
         public LevelSetting[] settings;
@@ -161,10 +161,13 @@ namespace DisasterSafety.Game.UI
             {
                 // A Typhoon "during" Level never shakes: the Rain and Wind fade in, a Grown-up says the warning,
                 // and the Student is surprised. The warning is the only line, so the bubbles never overlap.
-                yield return ActiveSetting.ActiveTyphoon.Begin();
-                student.Play(StudentPose.Surprised);
-                yield return new WaitForSeconds(TyphoonSurprisedSeconds);
-                student.Play(ActiveSetting.StartPose);
+                yield return StartWeather(ActiveSetting.ActiveTyphoon.Begin());
+            }
+            else if (scenario.StartsFloodEffect && ActiveSetting.ActiveFlood != null)
+            {
+                // A Flood "during" Level never shakes: the Rain and the Floodwater fade in, and the Student is
+                // surprised. The Caption tells the situation, so no one speaks.
+                yield return StartWeather(ActiveSetting.ActiveFlood.Begin());
             }
             else if (ActiveSetting.ActiveArrival != null)
             {
@@ -173,14 +176,25 @@ namespace DisasterSafety.Game.UI
             }
             else
             {
-                // A Typhoon "before" or "after" Level shows its layers still, with the loops quiet.
+                // A Typhoon or Flood "before" or "after" Level shows its layers still, with the loops quiet.
                 ActiveSetting.ActiveTyphoon?.StartStill();
+                ActiveSetting.ActiveFlood?.StartStill();
                 yield return new WaitForSeconds(1f);
             }
             attempt.StartChoosing();
             actionBar.Show();
             // Typhoon Hard 4: the eye of the storm. The Rain, the Wind and their loops fade out as the Choices show.
             ActiveSetting.ActiveTyphoon?.BeginCalm();
+        }
+
+        // Plays the Typhoon or Flood effect, then the Student is surprised.
+        IEnumerator StartWeather(IEnumerator effect)
+        {
+            yield return effect;
+            var student = ActiveSetting.student;
+            student.Play(StudentPose.Surprised);
+            yield return new WaitForSeconds(WeatherSurprisedSeconds);
+            student.Play(ActiveSetting.StartPose);
         }
 
         public void SetLevelLabels(LevelId id)
