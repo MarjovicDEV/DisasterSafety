@@ -94,11 +94,13 @@ namespace DisasterSafety.Core
         };
         // Fire Easy 3 uses call_mom and move_pot. Fire Normal 4 uses shout_out, water and carry_pan.
         static readonly string[] KitchenSpots = { "call_mom", "move_pot", "shout_out", "water", "carry_pan" };
-        // Fire Hard 4 uses the first four keys. Typhoon Easy 2 adds bring_inside and play_ball.
+        // Fire Hard 4 uses the first four keys. Typhoon Easy 2 adds bring_inside and play_ball. Typhoon Hard 7 (design
+        // H7, the broken shed) adds its own four after them.
         static readonly string[] YardSpots =
         {
             "run_help", "stop_drop_roll", "beat_hands", "wave_arms",
             "bring_inside", "play_ball",
+            "stay_mom", "roof_sheet", "enter_shed", "sweep_glass",
         };
         // Typhoon Easy 1 adds tell_news and cartoons, and Easy 3 adds flashlight_bag and play_flashlight. Fire
         // Easy 1's tell_mom is a different Act-out (around the lighter), so it is not reused. Typhoon Normal 5 adds
@@ -156,7 +158,12 @@ namespace DisasterSafety.Core
         // Fire Hard 7: the Student's own street after the fire.
         static readonly string[] StreetAfterSpots = { "go_firefighter", "hide_firefighter", "back_cat", "run_home" };
         // Typhoon Hard 1: the Fire street redrawn for the storm, with the evacuation route sign and the creek path.
-        static readonly string[] StreetStormSpots = { "evac_route", "back_for_toy", "creek_shortcut", "stay_home" };
+        // Typhoon Hard 6 (design H6, the fallen wire) adds its own four after them.
+        static readonly string[] StreetStormSpots =
+        {
+            "evac_route", "back_for_toy", "creek_shortcut", "stay_home",
+            "poke_stick", "move_branch", "puddle", "tell_dad_wire",
+        };
         // Typhoon Hard 2: a seaside road in a Storm Surge, a Setting of its own beside the Earthquake beach.
         static readonly string[] CoastSpots = { "evac_center", "watch_waves", "swim", "shells" };
 
