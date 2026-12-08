@@ -325,12 +325,12 @@ namespace DisasterSafety.Tests
             {
                 "Typhoon/Easy/1", "Typhoon/Easy/2", "Typhoon/Easy/3",
                 "Typhoon/Normal/1", "Typhoon/Normal/2", "Typhoon/Normal/3", "Typhoon/Normal/4", "Typhoon/Normal/5",
-                "Typhoon/Hard/1", "Typhoon/Hard/2", "Typhoon/Hard/3", "Typhoon/Hard/4",
+                "Typhoon/Hard/1", "Typhoon/Hard/2", "Typhoon/Hard/3", "Typhoon/Hard/4", "Typhoon/Hard/5",
             }));
             foreach (var level in new[]
             {
                 "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/3", "Normal/4", "Normal/5",
-                "Hard/1", "Hard/2", "Hard/3", "Hard/4",
+                "Hard/1", "Hard/2", "Hard/3", "Hard/4", "Hard/5",
             })
                 Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")), Is.True, level);
         }
@@ -384,6 +384,8 @@ namespace DisasterSafety.Tests
         // Hard 3 and Hard 4: design H3 and H4, with the Hard wording approved on 2026-12-07.
         [TestCase("Hard/3", "home_night", "during", "flashlight_on light_candle check_lights phone_games", "flashlight_on")]
         [TestCase("Hard/4", "home", "during", "go_play get_bike listen_radio visit_friend", "listen_radio")]
+        // Hard 5: design H5, with the Hard wording approved on 2026-12-07. The draft's order wins over the ticket's.
+        [TestCase("Hard/5", "evacuation_area", "after", "follow_neighbors wait_tanod run_play find_friend", "wait_tanod")]
         public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json"));
@@ -468,6 +470,14 @@ namespace DisasterSafety.Tests
             "The eye of the storm is not the end. The radio keeps you updated.", "TY-37 TY-35")]
         [TestCase("Hard/4", "visit_friend", "Visit your friend next door", "icon_typhoon_visit_friend", "visit_friend",
             "The storm can come back while you are outside. Stay in.", "TY-37 TY-32")]
+        [TestCase("Hard/5", "follow_neighbors", "Go home with the neighbors", "icon_go_home", "follow_neighbors",
+            "Wait for the officials to say it is safe. Then go home.", "TY-55")]
+        [TestCase("Hard/5", "wait_tanod", "Wait for the Tanod to say it is safe", "icon_typhoon_wait_tanod", "wait_tanod",
+            "The officials checked that it is safe. Now your family can go home.", "TY-55 TY-18")]
+        [TestCase("Hard/5", "run_play", "Run out to play", "icon_typhoon_run_play", "run_play",
+            "The storm can leave fallen wires outside. Wait for the all-clear.", "TY-55 TY-56")]
+        [TestCase("Hard/5", "find_friend", "Look for your friend alone", "icon_typhoon_find_friend", "find_friend",
+            "Stay with your family at the Evacuation Center. Ask a Grown-up to help.", "TY-54")]
         public void TyphoonChoices_KeepTheirApprovedWordingIconActionAndSources(
             string level, string id, string label, string icon, string action, string feedback, string sources)
         {
@@ -668,6 +678,32 @@ namespace DisasterSafety.Tests
             Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-37", "TY-35" }));
         }
 
+        // Hard 5 is an "after" Level (design H5): the rain has stopped, and the Dark Sky shows still from the first frame
+        // with no Rain and no Wind. The Tanod's megaphone bubble says the all-clear only in the Safe Act-out
+        // (UIStrings.WarningTanodAllClear). The Safe Choice is in slot 2, as in the approved draft.
+        [Test]
+        public void TyphoonHard5_KeepsItsApprovedCaptionHintAndLesson_AndFourChoices()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon/Hard/5.json"));
+            Assert.That(s.phase, Is.EqualTo("after"));
+            Assert.That(s.setting, Is.EqualTo("evacuation_area"));
+            Assert.That(s.StartsTyphoonEffect, Is.False, "an \"after\" Level shows its layers still");
+            Assert.That(s.Shakes, Is.False, "the evacuation area never shakes in a Typhoon");
+            Assert.That(s.choices.Length, Is.EqualTo(4));
+            Assert.That(s.choices[1].safe, Is.True, "the Safe Choice is in slot 2");
+            Assert.That(s.goal.text, Is.EqualTo("Wait at the Evacuation Center until it is safe to go home."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "TY-55" }));
+            Assert.That(s.intro.text, Is.EqualTo("The rain has stopped. Some neighbors start to leave."));
+            Assert.That(s.intro.sources ?? System.Array.Empty<string>(), Is.Empty, "a story line, with no finding");
+            Assert.That(s.hint.text, Is.EqualTo("Only the officials know when it is safe to go home."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "TY-55", "TY-18" }));
+            Assert.That(s.lesson.text, Is.EqualTo(
+                "Go home only when officials say it is safe. Stay with your family until then."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-55", "TY-54" }));
+            foreach (var icon in s.choices.Select(c => c.icon))
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+        }
+
         // Every Typhoon Hard Level offers four Choices (ADR 0002), with one Safe Choice.
         [Test]
         public void TyphoonHardLevels_OfferFourChoices()
@@ -691,6 +727,8 @@ namespace DisasterSafety.Tests
         [TestCase("ActOutTellMomTanod", "Mom, the Tanod!")]
         // Hard 4: the radio says it in its own bubble, in the Safe Act-out only (TY-37, TY-35).
         [TestCase("WarningRadioStayInside", "Stay inside.")]
+        // Hard 5: the Tanod's all-clear through the megaphone, in the Safe Act-out only (TY-55, TY-18).
+        [TestCase("WarningTanodAllClear", "It is safe to go home now.")]
         public void TyphoonWarnings_MatchTheApprovedWording(string name, string line)
         {
             var value = Strings()?.GetField(name)?.GetRawConstantValue() as string;
@@ -705,6 +743,7 @@ namespace DisasterSafety.Tests
         [TestCase("WarningClassesSuspended")]
         [TestCase("WarningTanodCreek")]
         [TestCase("WarningRadioStayInside")]
+        [TestCase("WarningTanodAllClear")]
         public void TyphoonWarnings_UseOnlyPixelFontCharacters(string name)
         {
             var value = Strings()?.GetField(name)?.GetRawConstantValue() as string;
@@ -1491,7 +1530,7 @@ namespace DisasterSafety.Tests
             Assert.That(s.phase, Is.EqualTo(ScenarioPhases.After));
             Assert.That(s.Shakes, Is.False);
             var actions = new[] { "go_home", "radio", "rumor", "phone_all_day" };
-            Assert.That(ScenarioSettings.ActionSpots(s.setting), Is.EqualTo(actions));
+            Assert.That(ScenarioSettings.ActionSpots(s.setting).Take(4), Is.EqualTo(actions), "Hard 7's keys come first");
             Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "go_home", "radio", "rumor", "phone" }));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(actions));
             Assert.That(s.SafeChoice.id, Is.EqualTo("radio"));
@@ -1533,6 +1572,21 @@ namespace DisasterSafety.Tests
             Assert.That(s.choices[1].sources, Is.EqualTo(new[] { "EQ-95", "EQ-94" }));
             Assert.That(s.choices[2].sources, Is.EqualTo(new[] { "EQ-95" }));
             Assert.That(s.choices[3].sources, Is.EqualTo(new[] { "EQ-95" }));
+        }
+
+        // Earthquake Hard 7 keeps its four keys first, and Typhoon Hard 5 adds its own four after them: one key names one
+        // Act-out, so Earthquake's go_home is not reused for "Go home with the neighbors".
+        [Test]
+        public void EvacuationArea_KeepsEarthquakeHard7SpotsAndAddsTyphoonHard5_AndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("evacuation_area"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("evacuation_area"), Is.EqualTo("evacuation_area_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("evacuation_area"), Is.EqualTo(new[]
+            {
+                "go_home", "radio", "rumor", "phone_all_day",
+                "follow_neighbors", "wait_tanod", "run_play", "find_friend",
+            }));
+            Assert.That(ScenarioSettings.CanShake("evacuation_area"), Is.False);
         }
 
         [Test]
