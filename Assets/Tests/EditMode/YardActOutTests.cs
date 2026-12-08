@@ -162,7 +162,7 @@ namespace DisasterSafety.Tests
             var at = StreetActOutTests.PropTopLeft(prop);
             var hazard = StreetActOutTests.Opaque("Level/v2/" + art, at.x, at.y);
             var least = float.MaxValue;
-            foreach (var (from, to) in new[] { (154f, 123f), (154f, 184f), (154f, 225f), (154f, 62f) })
+            foreach (var (from, to) in new[] { (154f, 123f), (154f, 222f), (154f, 225f), (154f, 62f) })
             {
                 var gap = StreetActOutTests.SweptClearance(from, to, 230, hazard);
                 Assert.That(gap, Is.GreaterThanOrEqualTo(40f), from + " to " + to);
@@ -177,7 +177,7 @@ namespace DisasterSafety.Tests
 
         // ADR 0005: no Unsafe Act-out reaches the roof sheet, the shed, the glass or the broom. Each walks on the Student's
         // row and stops; nothing is picked up, moved or hidden, and no Grown-up acts.
-        [TestCase("roof_sheet", 184f)]
+        [TestCase("roof_sheet", 222f)]
         [TestCase("enter_shed", 225f)]
         [TestCase("sweep_glass", 62f)]
         public void TyphoonHard7_UnsafeActOuts_StopShort_AndTouchNoProp(string key, float stopX)
@@ -189,6 +189,24 @@ namespace DisasterSafety.Tests
             Assert.That(act.steps[0].x + " " + act.steps[0].y, Is.EqualTo(stopX + " 0"), key + " stops on row 230");
             Assert.That(act.steps[0].target, Is.Null, key + ": no prop is touched");
             Assert.That(act.steps[0].grownUp, Is.Null, key + ": no Grown-up acts");
+        }
+
+        // Ticket 15: in the roof sheet stop, the Student and Dad both read clearly. The Student waits there facing right,
+        // Dad stands in his idle frames, and no pixel of one lies within 4 art pixels of the other.
+        [TestCase("boy")]
+        [TestCase("girl")]
+        public void TyphoonHard7_TheRoofSheetStopIsClearOfDad(string kind)
+        {
+            var dad = yard.levelStarts.Single(s => s.level == "Typhoon/Hard/7").grownUps.Single(g => g.kind == GrownUpKind.Dad);
+            var stop = yard.ActOutFor("roof_sheet").steps[0];
+            int dadLeft = Mathf.RoundToInt(dad.startX) - 18, dadTop = 230 - Mathf.RoundToInt(dad.startY) - 62;
+            int left = Mathf.RoundToInt(stop.x) - 16, top = 230 - Mathf.RoundToInt(stop.y) - 50;
+            foreach (var pose in new[] { "wait_0", "wait_1" })
+                foreach (var dadPose in new[] { "dad_idle_0", "dad_idle_1" })
+                    Assert.That(StreetActOutTests.Distance(
+                            StreetActOutTests.Opaque("Student/" + kind + "_" + pose, left, top),
+                            StreetActOutTests.Opaque("GrownUp/" + dadPose, dadLeft, dadTop)),
+                        Is.GreaterThanOrEqualTo(4f), pose + " and " + dadPose + ": the Student's stop and Dad");
         }
 
         // Fire Hard 4 still starts at x 181, surprised, with the siga and the sleeve flame and the Fire effect.

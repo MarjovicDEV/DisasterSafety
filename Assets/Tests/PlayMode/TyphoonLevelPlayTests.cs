@@ -3340,12 +3340,12 @@ namespace DisasterSafety.Tests
         public IEnumerator TyphoonHard7_UnsafeChoices_StopShortOfTheShedSheetAndGlass_AndTryAgainResetsEveryone_Girl() =>
             PlayHardSevenUnsafe(StudentKind.Girl);
 
-        // Pick up the roof sheet stops at (184,230) and Go into the broken shed at (225,230); their Reaction sits right of
+        // Pick up the roof sheet stops at (222,230) and Go into the broken shed at (225,230); their Reaction sits right of
         // Dad at (245,156), below the Hint. Sweep up the glass walks toward the broom and stops at (62,230), with the
         // Reaction above Mom's head at (62,147).
         static readonly (string action, float x, Vector2 reaction)[] HardSevenStops =
         {
-            ("roof_sheet", 184f, new Vector2(245f, 156f)),
+            ("roof_sheet", 222f, new Vector2(245f, 156f)),
             ("enter_shed", 225f, new Vector2(245f, 156f)),
             ("sweep_glass", 62f, new Vector2(62f, 147f)),
         };

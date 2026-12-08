@@ -2098,13 +2098,13 @@ namespace DisasterSafety.EditorTools
                 // Hard 7's Unsafe Choices (ADR 0005) stop on row 230 and touch nothing: the shed, the roof sheet, the
                 // glass and the broom stay where they lie, and nobody goes into the shed. Batch 10 measures the least
                 // clearance over the swept frame: the shed 87.0, the roof sheet 42.0 and the glass 64.2 art pixels.
-                // Pick up the roof sheet stops at x 184, in front of Dad; its Reaction sits right of Dad at (245,156),
+                // Pick up the roof sheet stops at x 222, right of Dad and clear of him; its Reaction sits right of Dad at (245,156),
                 // below the Hint (rows 119 to 139 at 2400 x 1080), so it covers neither his head nor the Student's.
                 new ActOut
                 {
                     key = "roof_sheet", stopAfter = 0,
-                    placeReaction = true, reactionPosition = new Vector2(61f * Px, 44f),
-                    steps = new[] { ActOutStep.Walk(184f) },
+                    placeReaction = true, reactionPosition = new Vector2(23f * Px, 44f),
+                    steps = new[] { ActOutStep.Walk(222f) },
                 },
                 // Go into the broken shed stops at x 225, short of the shed door; the Reaction sits at (245,156) too.
                 new ActOut
