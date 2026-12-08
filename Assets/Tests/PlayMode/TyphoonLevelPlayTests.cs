@@ -2832,6 +2832,28 @@ namespace DisasterSafety.Tests
             Assert.That(c.Attempt.LastChoiceSafe, Is.True);
         }
 
+        // Ticket 16: after the family has walked off, Try Again puts it straight back at its start, with no glide through
+        // the places between. Its first new place is its start, give or take the first steps of its next walk.
+        [UnityTest]
+        public IEnumerator TyphoonHard5_TryAgain_PutsTheFamilyStraightBackAtItsStart()
+        {
+            yield return StartLevel(HardFive);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return WaitInHardFive(c, () => PropArtFrame(Family(c)).x == FamilyEndX, "the family reaches (370,148)", 15f);
+            Tap(c, "run_play");
+            yield return FeedbackShown(c);
+            Assert.That(PropArtFrame(Family(c)).x, Is.EqualTo(FamilyEndX), "the family waits at the end of its walk");
+
+            c.tryAgainButton.onClick.Invoke();
+            yield return WaitInHardFive(c, () => PropArtFrame(Family(c)).x != FamilyEndX, "the family leaves its end", 5f);
+            Assert.That(PropArtFrame(Family(c)).x, Is.InRange(FamilyStart.x, FamilyStart.x + 8f),
+                "the family is back at its start, with no place between");
+            yield return ActionBarShown(c);
+            AssertHardFiveAtStart(c, "after Try Again");
+            yield return WaitInHardFive(c, () => PropArtFrame(Family(c)).x == FamilyEndX, "the family walks off again", 15f);
+        }
+
         // Earthquake Hard 7 still plays in the evacuation area as before: its start, Mom on the mat with the radio, the
         // chatting neighbours, and none of the Dark Sky, the Tanod or the leaving family.
         [UnityTest]

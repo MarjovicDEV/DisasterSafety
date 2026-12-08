@@ -97,12 +97,14 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
-        public IEnumerator Prop_Slid_SlidesBack()
+        public IEnumerator Prop_Slid_SnapsBack()
         {
             var bed = Prop("bed", new Vector2(200f, 0f), visible: true);
             yield return bed.Slide(24f, 0.2f);
             Assert.That(((RectTransform)bed.transform).anchoredPosition.x, Is.EqualTo(224f));
-            yield return bed.ResetToStart(0.2f);
+            var reset = student.StartCoroutine(bed.ResetToStart(0.2f));
+            Assert.That(((RectTransform)bed.transform).anchoredPosition.x, Is.EqualTo(200f), "back at once, with no glide");
+            yield return reset;
             Assert.That(bed.AtStart, Is.True);
         }
 

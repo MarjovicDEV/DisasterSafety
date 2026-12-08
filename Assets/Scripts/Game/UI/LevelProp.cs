@@ -31,7 +31,7 @@ namespace DisasterSafety.Game.UI
         bool startVisible;
         int startSibling;
         bool captured;
-        // Picked up or put down since the start: Try Again fades it back rather than sliding it across the room.
+        // Picked up or put down since the start: Try Again fades it back rather than jumping it across the room.
         bool carried;
 
         RectTransform Rect => (RectTransform)transform;
@@ -106,15 +106,15 @@ namespace DisasterSafety.Game.UI
         }
 
         /// <summary>
-        /// Puts the prop back as it started: a prop that only slid slides back; a prop that was picked up,
-        /// put down, shown or hidden fades out and fades back in at its start place.
+        /// Puts the prop back as it started: a prop that only slid or walked jumps straight back; a prop that was
+        /// picked up, put down, shown or hidden fades out and fades back in at its start place.
         /// </summary>
         public IEnumerator ResetToStart(float seconds = 0.4f)
         {
             if (!captured || AtStart) yield break;
             if (!carried && transform.parent == startParent && gameObject.activeSelf == startVisible)
             {
-                yield return MoveBetween(Rect.anchoredPosition, startPosition, seconds);
+                Rect.anchoredPosition = startPosition;
                 yield break;
             }
             if (gameObject.activeSelf) yield return Fade(1f, 0f, seconds / 2f);

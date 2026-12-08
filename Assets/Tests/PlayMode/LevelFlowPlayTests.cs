@@ -1056,6 +1056,28 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
+        public IEnumerator HardLevel1_TryAgainAndAReplay_PutTheHouseCardBackInTheSamePlace()
+        {
+            var places = new System.Collections.Generic.List<Vector3>();
+            for (var play = 0; play < 2; play++)
+            {
+                yield return StartRolloutLevel(HardOne);
+                var c = Level();
+                yield return ReadyToChoose(Level);
+                var house = PropIn(c, "house_card");
+                places.Add(house.transform.localPosition);
+                Tap(c, 2);
+                yield return FeedbackShown(c);
+                Assert.That(house.AtStart, Is.False, "play " + play + ": the card is on the board");
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(house.AtStart, Is.True, "play " + play + ": Try Again puts the card back");
+                places.Add(house.transform.localPosition);
+            }
+            Assert.That(places, Is.All.EqualTo(places[0]), "every start and Try Again has the card in the same place");
+        }
+
+        [UnityTest]
         public IEnumerator HardLevel1_UnsafeChoice_StopsAndResets()
         {
             yield return StartRolloutLevel(HardOne);

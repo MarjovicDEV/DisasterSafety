@@ -510,6 +510,27 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
+        public IEnumerator FireNormal1_GetYourBag_TryAgainAndAReplay_PutTheBagBackInTheSamePlace()
+        {
+            var places = new System.Collections.Generic.List<Vector3>();
+            for (var play = 0; play < 2; play++)
+            {
+                yield return StartLevel(NormalOne);
+                var c = Level();
+                yield return ReadyToChoose(c);
+                places.Add(Bag(c).transform.localPosition);
+                Tap(c, "bag");
+                yield return FeedbackShown(c);
+                Assert.That(Bag(c).AtStart, Is.False, "play " + play + ": the Student holds the bag");
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(Bag(c).AtStart, Is.True, "play " + play + ": Try Again puts the bag back");
+                places.Add(Bag(c).transform.localPosition);
+            }
+            Assert.That(places, Is.All.EqualTo(places[0]), "every start and Try Again has the bag in the same place");
+        }
+
+        [UnityTest]
         public IEnumerator FireNormal1_GetYourBag_StopsWithTheBag_AndTryAgainPutsItBack()
         {
             yield return StartLevel(NormalOne);
