@@ -142,6 +142,28 @@ namespace DisasterSafety.EditorTools
             CaptureTyphoonHardThree(c, scenarios, Shot);
             CaptureTyphoonHardFour(c, scenarios, Shot);
             CaptureTyphoonHardFive(c, scenarios, Shot);
+            CaptureTyphoonHardSix(c, scenarios, Shot);
+            CaptureTyphoonHardSeven(c, scenarios, Shot);
+        }
+
+        // Typhoon Hard 6 on the storm street after the typhoon (typhoon-h6-*): the still start with the fallen wire, the
+        // branch, the puddle, the stick, Dad and the Tanod, then the Action Bar, the step back from the wire, the call to
+        // Dad, Dad's 911 call on his phone, the Safe ending and the three stops, for the boy and the girl.
+        static void CaptureTyphoonHardSix(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Hard, 6);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h6", "poke_stick", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h6-girl", "poke_stick", StudentKind.Girl);
+        }
+
+        // Typhoon Hard 7 in the yard after the typhoon (typhoon-h7-*): the still start with the broken shed, the roof
+        // sheet, the glass, the broom, Mom and Dad, then the Action Bar, the Student with Mom, Dad walking to the shed,
+        // Dad kneeling to check it, the Safe ending and the three stops, for the boy and the girl.
+        static void CaptureTyphoonHardSeven(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Hard, 7);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h7", "roof_sheet", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h7-girl", "roof_sheet", StudentKind.Girl);
         }
 
         // Typhoon Hard 5 in the evacuation area (typhoon-h5-*): the still start with the Dark Sky, Mom on the mat and the
@@ -755,6 +777,56 @@ namespace DisasterSafety.EditorTools
                         shot(prefix + "-radio", Array.Empty<ScreenPanel>());
                         thing.Hide();
                     }
+                    // Typhoon Hard 6: halfway through the step back from the wire, before the walk on to Dad.
+                    if (act.key == "tell_dad_wire" && step.kind == ActOutStepKind.Walk && i == 1)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(true);
+                        student.ShowFrame(StudentPose.Walk, 1);
+                        shot(prefix + "-step-back", Array.Empty<ScreenPanel>());
+                    }
+                    // Typhoon Hard 6: "Dad, a wire!" by Dad, then Dad's 911 call on his phone.
+                    if (step.kind == ActOutStepKind.Say && step.line == UIStrings.ActOutDadWire)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(StudentPose.Call, 0);
+                        setting.PositionReaction();
+                        student.bubble.Say(step.line);
+                        shot(prefix + "-call-dad", Array.Empty<ScreenPanel>());
+                        student.bubble.Hide();
+                    }
+                    if (act.key == "tell_dad_wire" && step.kind == ActOutStepKind.GrownUp &&
+                        step.grownUpAction == GrownUpAction.Pose && step.grownUpPose == GrownUpPose.Phone)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(StudentPose.Call, 0);
+                        step.grownUp.Play(GrownUpPose.Phone);
+                        shot(prefix + "-dad-phone", Array.Empty<ScreenPanel>());
+                    }
+                    // Typhoon Hard 7: the Student with Mom, Dad halfway to (249,208), then Dad kneeling by the shed.
+                    if (act.key == "stay_mom" && step.kind == ActOutStepKind.GrownUp && step.grownUpAction == GrownUpAction.Walk
+                        && Mathf.Approximately(step.grownUp.X, step.grownUp.startX))
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(StudentPose.Idle, 0);
+                        shot(prefix + "-with-mom", Array.Empty<ScreenPanel>());
+                        step.grownUp.PlaceAt((step.grownUp.X + step.x) * 0.5f, step.y);
+                        step.grownUp.Face(false);
+                        step.grownUp.Play(GrownUpPose.Walk);
+                        shot(prefix + "-dad-walks", Array.Empty<ScreenPanel>());
+                    }
+                    if (act.key == "stay_mom" && step.kind == ActOutStepKind.GrownUp &&
+                        step.grownUpAction == GrownUpAction.Pose && step.grownUpPose == GrownUpPose.Kneel)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(StudentPose.Idle, 0);
+                        step.grownUp.Play(GrownUpPose.Kneel);
+                        shot(prefix + "-dad-checks", Array.Empty<ScreenPanel>());
+                    }
                     if (step.kind == ActOutStepKind.StormReturns)
                     {
                         setting.ActiveTyphoon.layers.SetStorm(0.5f);
@@ -875,7 +947,7 @@ namespace DisasterSafety.EditorTools
                             break;
                         case ActOutStepKind.GrownUp when step.grownUpAction == GrownUpAction.Pose:
                             step.grownUp.Play(step.grownUpPose);
-                            if (step.grownUpPose == GrownUpPose.Phone)
+                            if (step.grownUpPose == GrownUpPose.Phone && act.key != "tell_dad_wire")
                             {
                                 student.ShowFrame(StudentPose.Idle, 0);
                                 shot(prefix + (step.grownUp.kind == GrownUpKind.Dad ? "-dad-calls" : "-mom-calls"),
@@ -1055,7 +1127,9 @@ namespace DisasterSafety.EditorTools
                 : s.SafeChoice.action == "evac_center" ? "-watch-stop"
                 : s.SafeChoice.action == "flashlight_on" ? "-candle-stop"
                 : s.SafeChoice.action == "listen_radio" ? "-play-stop"
-                : s.SafeChoice.action == "wait_tanod" ? "-neighbors-stop" : "-stop", setting.ActOutFor(stopKey), false);
+                : s.SafeChoice.action == "wait_tanod" ? "-neighbors-stop"
+                : s.SafeChoice.action == "tell_dad_wire" ? "-stick-stop"
+                : s.SafeChoice.action == "stay_mom" ? "-sheet-stop" : "-stop", setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
             if (s.SafeChoice.action == "call_adult")
@@ -1088,6 +1162,16 @@ namespace DisasterSafety.EditorTools
             {
                 Outcome("-bike-stop", setting.ActOutFor("get_bike"), false);
                 Outcome("-friend-stop", setting.ActOutFor("visit_friend"), false);
+            }
+            if (s.SafeChoice.action == "tell_dad_wire")
+            {
+                Outcome("-branch-stop", setting.ActOutFor("move_branch"), false);
+                Outcome("-puddle-stop", setting.ActOutFor("puddle"), false);
+            }
+            if (s.SafeChoice.action == "stay_mom")
+            {
+                Outcome("-shed-stop", setting.ActOutFor("enter_shed"), false);
+                Outcome("-glass-stop", setting.ActOutFor("sweep_glass"), false);
             }
             if (s.SafeChoice.action == "wait_tanod")
             {
