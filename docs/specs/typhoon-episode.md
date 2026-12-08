@@ -91,7 +91,7 @@ Typhoon gets fifteen Playable Levels (Easy 3, Normal 5, Hard 7) that play exactl
   - **Wind:** trees, curtains, clothes on a line and loose things sway on their own frames; small leaves blow across the top band of the scene only, never within 40 art pixels of a person. Nothing heavier than a leaf moves through the air.
   - **Dark Sky:** a grey tint on the sky and on window panes.
 - Storm damage (fallen branch, fallen wire, puddle, roof sheet, broken shed, broken glass) is per-Level props on the start entry, not new Setting art.
-- `street_storm` is the Fire barangay `street` redrawn: the shutters closed, no food vendor, an evacuation route sign and a path toward the creek. `coast` is a seaside road with high, rough waves behind a sea wall, steps down to the sand, a house, and a path up to an Evacuation Center sign. Both meet the v2 bar (480 x 270, bottom-anchored, with nothing the Learner must see in the top 54 rows). Their placements go into `ArtSource/README-rollout.md` beside the reused Settings.
+- `street_storm` is the Fire barangay `street` redrawn: the shutters closed, no food vendor and an evacuation route sign. `coast` is a seaside road with high, rough waves behind a sea wall, steps down to the sand, a house, and a path up to an Evacuation Center sign. Both meet the v2 bar (480 x 270, bottom-anchored, with nothing the Learner must see in the top 54 rows). Their placements go into `ArtSource/README-rollout.md` beside the reused Settings.
 
 ### Characters, poses and props
 

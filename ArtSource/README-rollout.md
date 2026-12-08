@@ -1285,7 +1285,7 @@ aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param onl
 | Level/v2/street_storm_wire.aseprite | Level/v2/street_storm_wire.png | 85×163 | 1 | Still |
 | Level/v2/typhoon_dark_sky_street_storm.aseprite | Level/v2/typhoon_dark_sky_street_storm.png | 480×270 | 1 | Still |
 | UI/icon_typhoon_back_for_toy.aseprite | UI/icon_typhoon_back_for_toy.png | 16×16 | 1 | Still |
-| UI/icon_typhoon_creek_shortcut.aseprite | UI/icon_typhoon_creek_shortcut.png | 16×16 | 1 | Still |
+| UI/icon_typhoon_run_ahead.aseprite | UI/icon_typhoon_run_ahead.png | 16×16 | 1 | Still |
 | UI/icon_typhoon_evac_route.aseprite | UI/icon_typhoon_evac_route.png | 16×16 | 1 | Still |
 | UI/icon_typhoon_move_branch.aseprite | UI/icon_typhoon_move_branch.png | 16×16 | 1 | Still |
 | UI/icon_typhoon_poke_stick.aseprite | UI/icon_typhoon_poke_stick.png | 16×16 | 1 | Still |
@@ -1297,11 +1297,11 @@ All coordinates are art pixels from the upper left. Actors register at the feet.
 
 ### Setting layers
 
-Background and sky mask (0,0), 480Ã—270. Tree sway (234,94), 78Ã—55, four frames at 200 ms above the Dark Sky. Light Rain tiles over the Hard 1 view. Allow the entire leaf only within x=12â€“115, y=57â€“66. The highest foreground Grown-up frame begins at y=157. Hard 6 uses the still background after the Rain. The route sign at (379,93) points right. The reed path begins near (124,198). The water is out of view.
+Background and sky mask (0,0), 480Ã—270. Tree sway (234,106), 78Ã—55, four frames at 200 ms above the Dark Sky. Light Rain tiles over the Hard 1 view. Allow the entire leaf only within x=12â€“115, y=57â€“66. The highest foreground Grown-up frame begins at y=157. Hard 6 uses the still background after the Rain. The route sign at (379,93) points right. There is no creek path. The tree stands on the near pavement, and both utility poles stand on the far grass, off the road.
 
 ### Hard 1
 
-Student starts (210,232), Mom with Go Bag (246,226), Tanod (407,218). During the Safe walk they pass x=302,331,370 respectively, then finish at x=380,404,442 on their respective walking lines. Toy stop (87,232), creek path (124,232), stay-home stop (57,232). Use the existing 67Ã—26 Reaction above the Student, centred at (clamp(Student x,36,444),151).
+Student starts (210,232), Mom with Go Bag (246,226), Tanod (407,218). During the Safe walk they pass x=302,331,370 respectively, then finish at x=380,404,442 on their respective walking lines. Toy stop (87,232), run-ahead stop (320,232), stay-home stop (57,232). Use the existing 67Ã—26 Reaction above the Student, centred at (clamp(Student x,36,444),151).
 
 ### Hard 6
 
