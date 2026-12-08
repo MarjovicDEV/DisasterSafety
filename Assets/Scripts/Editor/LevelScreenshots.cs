@@ -141,6 +141,30 @@ namespace DisasterSafety.EditorTools
 
             CaptureTyphoonHardThree(c, scenarios, Shot);
             CaptureTyphoonHardFour(c, scenarios, Shot);
+            CaptureTyphoonHardFive(c, scenarios, Shot);
+        }
+
+        // Typhoon Hard 5 in the evacuation area (typhoon-h5-*): the still start with the Dark Sky, Mom on the mat and the
+        // leaving family, then the Action Bar, the Student sitting beside Mom, the Tanod halfway in, his all-clear through
+        // the megaphone, the Safe ending and the three stops on the court, for the boy and the girl.
+        static void CaptureTyphoonHardFive(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Typhoon, Difficulty.Hard, 5);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var tanod = Array.Find(c.ActiveSetting.ActiveTyphoon.GetComponentsInChildren<GrownUpActor>(true),
+                g => g.kind == GrownUpKind.Tanod);
+
+            // The Tanod is not one of the Level's Grown-ups, so put him out of sight again before each stop.
+            void HideTanodAtStops(bool safe)
+            {
+                if (safe) return;
+                tanod.PlaceAtStart();
+                tanod.SetVisible(false);
+            }
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h5", "follow_neighbors", StudentKind.Boy, HideTanodAtStops);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "typhoon-h5-girl", "follow_neighbors", StudentKind.Girl,
+                HideTanodAtStops);
+            HideTanodAtStops(false);
         }
 
         // Typhoon Hard 3 at night (typhoon-h3-*): the storm fading in at the night window with the shelf and Mom
@@ -925,10 +949,12 @@ namespace DisasterSafety.EditorTools
                     {
                         student.PlaceAt(x, y);
                         student.Face(facingLeft);
-                        student.ShowFrame(step.grownUp.kind == GrownUpKind.Dad ? StudentPose.Call : StudentPose.Idle, 0);
+                        student.ShowFrame(step.grownUp.kind == GrownUpKind.Dad ? StudentPose.Call
+                            : step.grownUp.kind == GrownUpKind.Tanod ? StudentPose.Sit : StudentPose.Idle, 0);
                         step.grownUp.bubble.Say(step.line);
                         var name = step.line == UIStrings.ActOutDadCallsFire ? "-dad-call-line"
-                            : step.line == UIStrings.ActOutDadStayHere ? "-dad-stay-line" : "-firefighter-line";
+                            : step.line == UIStrings.ActOutDadStayHere ? "-dad-stay-line"
+                            : step.grownUp.kind == GrownUpKind.Tanod ? "-all-clear" : "-firefighter-line";
                         shot(prefix + name, Array.Empty<ScreenPanel>());
                         step.grownUp.bubble.Hide();
                     }
@@ -942,13 +968,26 @@ namespace DisasterSafety.EditorTools
 
                     // Typhoon Normal 1: the Student sits at the desk and waits, then Mom comes in at the door. Typhoon
                     // Normal 2: the Student sits at the table before writing in the module.
-                    if ((act.key == "stay_teacher" || act.key == "do_module") && step.kind == ActOutStepKind.Pose
+                    if ((act.key == "stay_teacher" || act.key == "do_module" || act.key == "wait_tanod")
+                        && step.kind == ActOutStepKind.Pose
                         && step.pose == StudentPose.Sit)
                     {
                         student.PlaceAt(x, y);
                         student.Face(false);
                         student.ShowFrame(StudentPose.Sit, 0);
                         shot(prefix + "-sit", Array.Empty<ScreenPanel>());
+                    }
+                    // Typhoon Hard 5: the Tanod halfway in from the open side, while the Student sits beside Mom.
+                    if (act.key == "wait_tanod" && step.kind == ActOutStepKind.GrownUp &&
+                        step.grownUpAction == GrownUpAction.Walk)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Sit, 0);
+                        step.grownUp.PlaceAt((step.grownUp.X + step.x) * 0.5f, step.y);
+                        step.grownUp.Face(true);
+                        step.grownUp.Play(GrownUpPose.Walk);
+                        shot(prefix + "-tanod-walks", Array.Empty<ScreenPanel>());
                     }
                     if (act.key == "stay_teacher" && step.kind == ActOutStepKind.GrownUp &&
                         step.grownUpAction == GrownUpAction.Walk)
@@ -1015,7 +1054,8 @@ namespace DisasterSafety.EditorTools
             Outcome(sparks != null ? "-water-stop" : sleeve != null ? "-run-stop"
                 : s.SafeChoice.action == "evac_center" ? "-watch-stop"
                 : s.SafeChoice.action == "flashlight_on" ? "-candle-stop"
-                : s.SafeChoice.action == "listen_radio" ? "-play-stop" : "-stop", setting.ActOutFor(stopKey), false);
+                : s.SafeChoice.action == "listen_radio" ? "-play-stop"
+                : s.SafeChoice.action == "wait_tanod" ? "-neighbors-stop" : "-stop", setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
             if (s.SafeChoice.action == "call_adult")
@@ -1048,6 +1088,11 @@ namespace DisasterSafety.EditorTools
             {
                 Outcome("-bike-stop", setting.ActOutFor("get_bike"), false);
                 Outcome("-friend-stop", setting.ActOutFor("visit_friend"), false);
+            }
+            if (s.SafeChoice.action == "wait_tanod")
+            {
+                Outcome("-play-stop", setting.ActOutFor("run_play"), false);
+                Outcome("-friend-stop", setting.ActOutFor("find_friend"), false);
             }
             if (s.SafeChoice.action == "evac_center")
             {
