@@ -1975,6 +1975,24 @@ namespace DisasterSafety.EditorTools
             dad.PlaceAtStart();
             typhoonCast.gameObject.SetActive(false);
 
+            // Typhoon Hard 7 ("after", design H7): the broken shed. The Batch 10 sheet shows the yard's plain sky, so the
+            // Typhoon effect shows no layer: no Dark Sky, no Rain, no Wind and no leaves, and StartStill plays no loop.
+            // The broken shed stands at (321,125), the roof sheet lies at (281,213) and the glass at (303,231) on the
+            // grass, and the broom leans at the house edge at (0,170), away from the glass. Mom stands by the house at
+            // (94,225). Dad starts at (191,208); in the Safe Act-out he walks through (249,208) to (309,208), above the
+            // sheet and the glass, and kneels to check the shed. Placements are in Batch 10's placements.md (Hard 7),
+            // which is later than Batch 2's placement-hard-7.png.
+            var shedCast = Stretch(Rect("Typhoon Hard 7 Cast", group));
+            var stillYard = shedCast.gameObject.AddComponent<TyphoonEffect>();
+            var shed = BuildProp(shedCast, "typhoon_yard_shed", "Level/v2/yard_shed_broken", 321, 125, Vector2.zero);
+            var broom = BuildProp(shedCast, "typhoon_yard_broom", "Level/v2/yard_broom", 0, 170, Vector2.zero);
+            var roofSheet = BuildProp(shedCast, "typhoon_yard_roof_sheet", "Level/v2/yard_roof_sheet", 281, 213, Vector2.zero);
+            var glass = BuildProp(shedCast, "typhoon_yard_glass", "Level/v2/yard_glass", 303, 231, Vector2.zero);
+            var shedMom = BuildStandingMom(shedCast, 94f, 225f);
+            var shedDad = BuildDad(shedCast, 191f, 230f - 208f, Frames("GrownUp/dad_idle", 2));
+            shedDad.PlaceAtStart();
+            shedCast.gameObject.SetActive(false);
+
             var student = setting.student = BuildStudent(group, withBubble: true);
             student.boy.stopDropRoll = Frames("Student/boy_stop_drop_roll", 6);
             student.girl.stopDropRoll = Frames("Student/girl_stop_drop_roll", 6);
@@ -1995,6 +2013,15 @@ namespace DisasterSafety.EditorTools
                     level = "Typhoon/Easy/2", cast = typhoonCast.gameObject, x = 180f, reactionPosition = new Vector2(48f, 8f),
                     typhoon = typhoonEffect, rain = TyphoonRain.None, wind = true, darkSky = true,
                     props = new[] { rope, ball, chair, pail }, grownUps = new[] { dad },
+                },
+                new LevelStart
+                {
+                    // The 67 x 26 Reaction centred at (Student x,147): Batch 10 gives row 152, but by Mom (x 123) and at
+                    // the broom stop (x 62) that would cover the top of Mom's head (row 163). Row 147 keeps it clear.
+                    level = "Typhoon/Hard/7", cast = shedCast.gameObject, x = 154f,
+                    reactionPosition = new Vector2(0f, 80f), reactionSize = new Vector2(67f, 26f) * Px,
+                    typhoon = stillYard, rain = TyphoonRain.None, wind = false, darkSky = false,
+                    props = new[] { shed, broom, roofSheet, glass }, grownUps = new[] { shedMom, shedDad },
                 },
             };
             setting.actOuts = new[]
@@ -2051,6 +2078,46 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "play_ball", stopAfter = 0,
                     steps = new[] { ActOutStep.Walk(260f) },
+                },
+
+                // Typhoon Hard 7's Safe Choice (design H7, TY-57, TY-59): walk to Mom by the house at x 123 and stand
+                // with her, watching. Only then does Dad walk through (249,208) to (309,208) and kneel to check the shed.
+                new ActOut
+                {
+                    key = "stay_mom",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(123f),
+                        ActOutStep.Face(left: false),
+                        ActOutStep.GrownUpWalk(shedDad, 249f, 230f - 208f),
+                        ActOutStep.GrownUpWalk(shedDad, 309f, 230f - 208f),
+                        ActOutStep.GrownUpPoseStep(shedDad, GrownUpPose.Kneel, 1.2f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Hard 7's Unsafe Choices (ADR 0005) stop on row 230 and touch nothing: the shed, the roof sheet, the
+                // glass and the broom stay where they lie, and nobody goes into the shed. Batch 10 measures the least
+                // clearance over the swept frame: the shed 87.0, the roof sheet 42.0 and the glass 64.2 art pixels.
+                // Pick up the roof sheet stops at x 184, in front of Dad; its Reaction sits right of Dad at (245,156),
+                // below the Hint (rows 119 to 139 at 2400 x 1080), so it covers neither his head nor the Student's.
+                new ActOut
+                {
+                    key = "roof_sheet", stopAfter = 0,
+                    placeReaction = true, reactionPosition = new Vector2(61f * Px, 44f),
+                    steps = new[] { ActOutStep.Walk(184f) },
+                },
+                // Go into the broken shed stops at x 225, short of the shed door; the Reaction sits at (245,156) too.
+                new ActOut
+                {
+                    key = "enter_shed", stopAfter = 0,
+                    placeReaction = true, reactionPosition = new Vector2(20f * Px, 44f),
+                    steps = new[] { ActOutStep.Walk(225f) },
+                },
+                // Sweep up the broken glass walks toward the broom, away from the glass, and stops at x 62.
+                new ActOut
+                {
+                    key = "sweep_glass", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(62f) },
                 },
             };
             cast.gameObject.SetActive(false);
@@ -2183,6 +2250,7 @@ namespace DisasterSafety.EditorTools
         // "before" Level: light Rain and Dark Sky show from the first frame and nothing shakes. The Barangay Tanod stands
         // in his megaphone pose with no bubble (the Caption tells what he says), and Mom holds the Go Bag. Placements
         // are in ArtSource/README-rollout.md (Typhoon Batch 7, Hard 1; Batch 3, the Tanod and mom_walk_gobag).
+        // Typhoon Hard 6 (design H6) plays on the same street after the typhoon, with a cast of its own.
         static LevelSetting BuildStreetStormV2(RectTransform world)
         {
             var group = Stretch(Rect("Street Storm V2", world));
@@ -2206,8 +2274,31 @@ namespace DisasterSafety.EditorTools
             var tanod = BuildTanod(cast, 407f, 230f - 218f);
             tanod.startPose = GrownUpPose.Megaphone;
             tanod.PlaceAtStart();
+            cast.gameObject.SetActive(false);
 
-            setting.student = BuildStudent(cast, withBubble: true);
+            // Typhoon Hard 6 ("after", design H6): the fallen wire. Batch 7 says Hard 6 uses the still background after
+            // the Rain, and its sheet shows the plain sky with the tree on its painted frame, so the Typhoon effect shows
+            // no layer: no Dark Sky, no Rain, no Wind and no leaves, and StartStill plays no loop. The wire hangs from the
+            // right-hand pole at (369,63) and lies across the road, with the branch over its grounded end. The puddle
+            // ripples in place (two frames, 400 ms), 46 art pixels from the wire, and the stick lies on the Student's
+            // side. Dad stands at (72,224) with his phone pose for the 911 call, and the Tanod stands still at
+            // (435,219), clear of the Caption, the Hint and Pause at both sizes. Placements are in
+            // ArtSource/README-rollout.md (Typhoon Batch 7, Hard 6).
+            var wireCast = Stretch(Rect("Typhoon Hard 6 Cast", group));
+            var stillStreet = wireCast.gameObject.AddComponent<TyphoonEffect>();
+            var wire = BuildProp(wireCast, "typhoon_street_wire", "Level/v2/street_storm_wire", 289, 63, Vector2.zero);
+            var branch = BuildProp(wireCast, "typhoon_street_branch", "Level/v2/street_storm_branch", 300, 202, Vector2.zero);
+            var puddle = BuildAnimatedProp(wireCast, "street_storm_puddle", 214, 222, 2, 0.4f);
+            puddle.key = "typhoon_street_puddle";
+            var stick = BuildProp(wireCast, "typhoon_street_stick", "Level/v2/street_storm_stick", 142, 225, Vector2.zero);
+            var wireDad = BuildDad(wireCast, 72f, 230f - 224f, Frames("GrownUp/dad_idle", 2));
+            wireDad.frames.phone = Frames("GrownUp/dad_phone", 2);
+            wireDad.PlaceAtStart();
+            var wireTanod = BuildTanod(wireCast, 435f, 230f - 219f);
+            wireCast.gameObject.SetActive(false);
+
+            // The Student is shared by both Levels and drawn over either cast.
+            setting.student = BuildStudent(group, withBubble: true);
             setting.levelStarts = new[]
             {
                 new LevelStart
@@ -2215,6 +2306,16 @@ namespace DisasterSafety.EditorTools
                     level = "Typhoon/Hard/1", cast = cast.gameObject, x = 210f, y = StreetStormY,
                     typhoon = typhoon, rain = TyphoonRain.Light, wind = false, darkSky = true,
                     grownUps = new[] { mom, tanod },
+                },
+                new LevelStart
+                {
+                    // The 67 x 26 Reaction, and the Student's bubble, centred at (Student x,147): Batch 7 gives row 151,
+                    // but there the bubble would cover the top of Dad's head (row 162) when the Student stands by him at
+                    // x 99. Row 147 keeps it 2 rows above him, below the Caption and left of the Hint at 2400 x 1080.
+                    level = "Typhoon/Hard/6", cast = wireCast.gameObject, x = 147f, y = StreetStormY,
+                    reactionPosition = new Vector2(0f, 88f), reactionSize = new Vector2(67f, 26f) * Px,
+                    typhoon = stillStreet, rain = TyphoonRain.None, wind = false, darkSky = false,
+                    props = new[] { wire, branch, puddle, stick }, grownUps = new[] { wireDad, wireTanod },
                 },
             };
             setting.actOuts = new[]
@@ -2250,8 +2351,50 @@ namespace DisasterSafety.EditorTools
                     key = "stay_home", stopAfter = 0,
                     steps = new[] { ActOutStep.Walk(57f, StreetStormY) },
                 },
+
+                // Typhoon Hard 6's Unsafe Choices (ADR 0005) stop on the Student's row and touch nothing: the wire, the
+                // branch, the puddle and the stick stay where they lie. Every frame keeps at least 42 art pixels from the
+                // wire, the branch and the puddle (Batch 7). Poke it with a stick walks toward the stick and crouches at
+                // x 139, facing it, and never picks it up.
+                new ActOut
+                {
+                    key = "poke_stick", stopAfter = 2, stopPose = StudentPose.Crouch,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(139f, StreetStormY), ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.3f),
+                    },
+                },
+                // Move the branch off the wire stops at x 158, far from the branch.
+                new ActOut
+                {
+                    key = "move_branch", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(158f, StreetStormY) },
+                },
+                // Walk through the puddle by it stops at x 154, before the puddle's edge (x 214).
+                new ActOut
+                {
+                    key = "puddle", stopAfter = 0,
+                    steps = new[] { ActOutStep.Walk(154f, StreetStormY) },
+                },
+                // Hard 6's Safe Choice (design H6, TY-44, TY-65): step back from the wire to x 123, walk to Dad at x 99
+                // and call "Dad, a wire!". Then Dad holds his phone pose for the 911 call, long enough to read as a call
+                // for help. He says nothing new.
+                new ActOut
+                {
+                    key = "tell_dad_wire",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(123f, StreetStormY),
+                        ActOutStep.Walk(99f, StreetStormY),
+                        ActOutStep.Face(left: true),
+                        ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ActOutDadWire, 1.4f),
+                        ActOutStep.GrownUpPoseStep(wireDad, GrownUpPose.Phone, 1.8f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
             };
-            cast.gameObject.SetActive(false);
             return setting;
         }
 
