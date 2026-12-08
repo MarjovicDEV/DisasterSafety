@@ -1,0 +1,50 @@
+{
+    "level": "Typhoon/Hard/6",
+    "phase": "after",
+    "setting": "street_storm",
+    "goal": { "text": "Stay away from fallen wires after a typhoon.", "sources": ["TY-44", "TY-56"] },
+    "intro": { "text": "After the typhoon, a wire lies on the road near a puddle.", "sources": ["TY-56"] },
+    "hint": { "text": "A fallen wire can still carry electricity.", "sources": ["TY-44", "TY-56"] },
+    "lesson": {
+        "text": "Stay far from fallen wires and the water near them. Tell a Grown-up, who calls 911.",
+        "sources": ["TY-44", "TY-45", "TY-65"]
+    },
+    "choices": [
+        {
+            "id": "poke_stick",
+            "label": "Poke it with a stick",
+            "icon": "icon_typhoon_poke_stick",
+            "action": "poke_stick",
+            "safe": false,
+            "feedback": "A fallen wire can shock you through a stick. Stay far away.",
+            "sources": ["TY-44"]
+        },
+        {
+            "id": "move_branch",
+            "label": "Move the branch off the wire",
+            "icon": "icon_typhoon_move_branch",
+            "action": "move_branch",
+            "safe": false,
+            "feedback": "Anything that touches the wire can shock you. Stay far away.",
+            "sources": ["TY-44"]
+        },
+        {
+            "id": "puddle",
+            "label": "Walk through the puddle by it",
+            "icon": "icon_typhoon_puddle",
+            "action": "puddle",
+            "safe": false,
+            "feedback": "Water near a fallen wire can carry electricity. Stay out of it.",
+            "sources": ["TY-45"]
+        },
+        {
+            "id": "tell_dad_wire",
+            "label": "Stay away and tell Dad",
+            "icon": "icon_typhoon_tell_dad_wire",
+            "action": "tell_dad_wire",
+            "safe": true,
+            "feedback": "You stayed far away and told Dad. He called 911 for help.",
+            "sources": ["TY-44", "TY-65"]
+        }
+    ]
+}

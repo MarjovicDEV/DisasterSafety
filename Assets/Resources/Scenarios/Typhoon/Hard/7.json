@@ -1,0 +1,50 @@
+{
+    "level": "Typhoon/Hard/7",
+    "phase": "after",
+    "setting": "yard",
+    "goal": { "text": "Let Grown-ups check the damage after a typhoon.", "sources": ["TY-57", "TY-59"] },
+    "intro": { "text": "The shed is broken. Glass lies on the grass." },
+    "hint": { "text": "Cleanup after a storm is work for Grown-ups.", "sources": ["TY-59"] },
+    "lesson": {
+        "text": "Children do not do cleanup work. Stay with your family while Grown-ups check the damage.",
+        "sources": ["TY-59", "TY-57"]
+    },
+    "choices": [
+        {
+            "id": "stay_mom",
+            "label": "Stay with Mom while Dad checks",
+            "icon": "icon_typhoon_stay_mom",
+            "action": "stay_mom",
+            "safe": true,
+            "feedback": "Dad checks the shed first. You are safe with Mom.",
+            "sources": ["TY-57", "TY-59"]
+        },
+        {
+            "id": "roof_sheet",
+            "label": "Pick up the roof sheet",
+            "icon": "icon_typhoon_roof_sheet",
+            "action": "roof_sheet",
+            "safe": false,
+            "feedback": "Children do not do cleanup work. Let Dad do it.",
+            "sources": ["TY-59"]
+        },
+        {
+            "id": "enter_shed",
+            "label": "Go into the broken shed",
+            "icon": "icon_typhoon_enter_shed",
+            "action": "enter_shed",
+            "safe": false,
+            "feedback": "A broken building must be checked first. Stay out of it.",
+            "sources": ["TY-57"]
+        },
+        {
+            "id": "sweep_glass",
+            "label": "Sweep up the broken glass",
+            "icon": "icon_typhoon_sweep_glass",
+            "action": "sweep_glass",
+            "safe": false,
+            "feedback": "Children do not clean up after a storm. Stay with Mom.",
+            "sources": ["TY-59"]
+        }
+    ]
+}
