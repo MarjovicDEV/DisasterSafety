@@ -1,0 +1,41 @@
+{
+    "level": "Flood/Normal/2",
+    "phase": "during",
+    "setting": "home",
+    "goal": { "text": "Keep away from water and plugs.", "sources": ["FL-09", "TY-43"] },
+    "intro": { "text": "Water is coming in under the door. The fan is plugged in!" },
+    "hint": { "text": "Whose job is it to turn off the power?", "sources": ["FL-09", "TY-43"] },
+    "lesson": {
+        "text": "When water comes in, keep away from plugs. A Grown-up turns off the power.",
+        "sources": ["FL-09", "TY-43"]
+    },
+    "choices": [
+        {
+            "id": "unplug_fan",
+            "label": "Unplug the fan",
+            "icon": "icon_flood_unplug",
+            "action": "unplug_fan",
+            "safe": false,
+            "feedback": "Do not touch a plug near water. Let Dad turn off the power.",
+            "sources": ["TY-43", "FL-09"]
+        },
+        {
+            "id": "tell_dad_water",
+            "label": "Step back and tell Dad",
+            "icon": "icon_fire_tell_dad",
+            "action": "tell_dad_water",
+            "safe": true,
+            "feedback": "You stepped back and told Dad. He turned off the main switch.",
+            "sources": ["FL-09", "TY-43"]
+        },
+        {
+            "id": "wipe_water",
+            "label": "Wipe up the water",
+            "icon": "icon_flood_wipe",
+            "action": "wipe_water",
+            "safe": false,
+            "feedback": "Keep away from the water near the fan. Tell Dad first.",
+            "sources": ["TY-43", "FL-09"]
+        }
+    ]
+}

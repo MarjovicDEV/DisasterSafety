@@ -379,6 +379,20 @@ namespace DisasterSafety.EditorTools
             return layers;
         }
 
+        // The seep under the closed front door of the home: three steps of two shimmer frames.
+        static FloodLayers BuildDoorSeep(RectTransform cast)
+        {
+            var root = Stretch(Rect("Flood Layers", cast));
+            var layers = root.gameObject.AddComponent<FloodLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.seepFrames = Enumerable.Range(1, FloodLayers.SeepSteps)
+                .SelectMany(step => Frames("Level/v2/home_flood_seep_" + step, 2)).ToArray();
+            layers.seep = ArtImage(root, "Door Seep", layers.seepFrames[0], 0, 208).GetComponent<Image>();
+            return layers;
+        }
+
         static LevelSetting BuildClassroomAfterV2(RectTransform world)
         {
             var group = Stretch(Rect("Classroom After V2", world));
@@ -1007,6 +1021,26 @@ namespace DisasterSafety.EditorTools
             sofaMom.PlaceAtStart();
             eyeCast.gameObject.SetActive(false);
 
+            // Flood Normal 2 ("during", heavy Rain and Dark Sky, no Wind and no warning): the flooded yard in the window
+            // and the seep under the closed front door, beside the plugged-in fan. Dad waits off-screen on the right and
+            // turns off the main switch in the Safe Act-out. The fan is two props: running, and stopped on its first
+            // frame. Placements are in ArtSource/README-rollout.md (Flood Batch 1). Every stop stays on dry floor.
+            var seepCast = Stretch(Rect("Flood Normal 2 Cast", shaking));
+            var seepFlood = seepCast.gameObject.AddComponent<FloodEffect>();
+            seepFlood.sky = BuildTyphoonLayers(seepCast, "Level/v2/home_window_flood", 304, 72);
+            ArtImage(seepCast, "Switch Box", S("Level/v2/home_switch_box"), 148, 161);
+            seepFlood.water = BuildDoorSeep(seepCast);
+            ArtImage(seepCast, "Low Outlet", S("Level/v2/home_outlet_low"), 72, 188);
+            var fan = BuildAnimatedProp(seepCast, "home_fan", 89, 173, 2, 0.08f);
+            var fanOff = BuildProp(seepCast, "home_fan_off", "Level/v2/home_fan_0", 89, 173, Vector2.zero, visible: false);
+            var seepMom = BuildMom(seepCast, 314f);
+            seepMom.startY = 230f - 220f;
+            seepMom.startPose = GrownUpPose.Sit;
+            seepMom.PlaceAtStart();
+            var seepDad = BuildDad(seepCast, 530f, 230f - 232f, Frames("GrownUp/dad_idle", 2));
+            seepDad.frames.turnOffSwitch = Frames("GrownUp/dad_switch", 2);
+            seepCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
             setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
@@ -1110,6 +1144,12 @@ namespace DisasterSafety.EditorTools
                     reactionPosition = new Vector2(0f, 64f), reactionSize = new Vector2(67f, 26f) * Px,
                     typhoon = eyeTyphoon, rain = TyphoonRain.Heavy, wind = true, darkSky = true,
                     props = new[] { eyeRadio }, grownUps = new[] { sofaMom },
+                },
+                new LevelStart
+                {
+                    level = "Flood/Normal/2", x = 214f, y = 230f - 232f, cast = seepCast.gameObject,
+                    flood = seepFlood, rain = TyphoonRain.Heavy, darkSky = true, floodwater = Floodwater.DoorSeep,
+                    props = new[] { fan, fanOff }, grownUps = new[] { seepDad, seepMom },
                 },
             };
             setting.actOuts = new[]
@@ -1486,6 +1526,45 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "visit_friend", stopAfter = 1,
                     steps = new[] { ActOutStep.Walk(146f), ActOutStep.Face(left: false) },
+                },
+                // Flood Normal 2's Unsafe Choices stop on dry floor, at least 24 pixels from the water. Nobody touches
+                // the plug or the water.
+                new ActOut
+                {
+                    key = "unplug_fan", stopAfter = 2,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(162f, 230f - 232f), ActOutStep.Face(left: true),
+                        ActOutStep.Pose(StudentPose.Reach, 0.4f),
+                    },
+                },
+                // Flood Normal 2's Safe Choice (design N2): the Student steps back from the water and calls Dad, who walks
+                // in and turns off the main switch. The fan stops.
+                new ActOut
+                {
+                    key = "tell_dad_water",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(402f, 230f - 232f), ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Call), ActOutStep.Say(UIStrings.ActOutDadWater, 1.4f),
+                        ActOutStep.Pose(StudentPose.Idle),
+                        ActOutStep.GrownUpWalk(seepDad, 458f, 230f - 230f),
+                        ActOutStep.GrownUpWalk(seepDad, 250f, 230f - 226f),
+                        ActOutStep.GrownUpWalk(seepDad, 144f, 230f - 221f),
+                        ActOutStep.GrownUpPoseStep(seepDad, GrownUpPose.TurnOffSwitch, 0.8f),
+                        ActOutStep.PropHide(fan.gameObject), ActOutStep.PropShow(fanOff.gameObject),
+                        ActOutStep.Wait(0.4f), ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                new ActOut
+                {
+                    // The Reaction sits to the right, so the fan stays in view.
+                    key = "wipe_water", stopAfter = 2, placeReaction = true, reactionPosition = new Vector2(15f * Px, 8f),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(140f, 230f - 232f), ActOutStep.Face(left: true),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.4f),
+                    },
                 },
             };
             return setting;

@@ -1,13 +1,17 @@
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using DisasterSafety.Game.UI;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace DisasterSafety.Tests
 {
     /// <summary>
-    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2, Normal 4 and Hard 4 add their Act-outs to the living room (home).
+    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2, Normal 4 and Hard 4 and Flood Normal 2 add their Act-outs to the
+    /// living room (home).
     /// These tests open the built Level scene and check that the Earthquake, Fire and earlier Typhoon home Act-outs
     /// stay as they were: the same keys in the same order, the same step kinds, and the same step details (a hash
     /// of every field of every step).
@@ -43,7 +47,7 @@ namespace DisasterSafety.Tests
         }
 
         [Test]
-        public void Home_KeepsTheEarthquakeAndFireActOutsFirst_ThenAddsTheTyphoonOnes()
+        public void Home_KeepsTheEarthquakeAndFireActOutsFirst_ThenAddsTheTyphoonAndFloodOnes()
         {
             var keys = home.actOuts.Select(a => a.key).ToArray();
             Assert.That(keys.Take(EarthquakeAndFireKeys.Length), Is.EqualTo(EarthquakeAndFireKeys));
@@ -54,6 +58,7 @@ namespace DisasterSafety.Tests
                     "tell_tanod", "keep_playing", "see_tanod",
                     "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
                     "go_play", "get_bike", "listen_radio", "visit_friend",
+                    "unplug_fan", "tell_dad_water", "wipe_water",
                 }));
         }
 
@@ -116,6 +121,136 @@ namespace DisasterSafety.Tests
             Assert.That(start.props.Select(p => p.key), Does.Contain("typhoon_radio_on"));
             foreach (var other in home.levelStarts.Where(s => s.typhoon != null && s.level != "Typhoon/Hard/4"))
                 Assert.That(other.typhoon.calmAfterActionBar, Is.False, other.level + " has no calm step");
+        }
+
+        // Flood Normal 2 (design N2, Flood Batch 1 in ArtSource/README-rollout.md): the seep under the closed door.
+        // A foot row r in the art is the height 230 - r.
+        const float WalkLine = 230f - 232f;
+
+        [Test]
+        public void FloodNormal2_HasItsOwnCast_WithTheSeepTheFanDadAndMom()
+        {
+            var start = System.Array.Find(home.levelStarts, s => s.level == "Flood/Normal/2");
+            Assert.That(start, Is.Not.Null, "Flood Normal 2 starts in home");
+            Assert.That(start.cast, Is.Not.Null);
+            Assert.That((start.x, start.y), Is.EqualTo((214f, WalkLine)));
+            Assert.That(start.typhoon, Is.Null);
+            Assert.That(start.flood, Is.Not.Null);
+            Assert.That(start.floodwater, Is.EqualTo(Floodwater.DoorSeep));
+            Assert.That(start.rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(start.darkSky, Is.True);
+            Assert.That(start.wind, Is.False, "Flood has no Wind");
+            Assert.That(start.flood.sky.windowFrames.Select(f => f.name), Is.EqualTo(new[]
+                { "home_window_flood_0", "home_window_flood_1", "home_window_flood_2", "home_window_flood_3" }));
+            Assert.That(start.flood.water.seepFrames.Select(f => f.name), Is.EqualTo(new[]
+            {
+                "home_flood_seep_1_0", "home_flood_seep_1_1", "home_flood_seep_2_0", "home_flood_seep_2_1",
+                "home_flood_seep_3_0", "home_flood_seep_3_1",
+            }));
+            Assert.That(start.grownUps.Select(g => g.kind + " " + g.startX + " " + g.startY + " " + g.startPose),
+                Is.EquivalentTo(new[] { "Dad 530 -2 Idle", "Mom 314 10 Sit" }));
+            Assert.That(start.props.Select(p => p.key + " " + p.gameObject.activeSelf),
+                Is.EqualTo(new[] { "home_fan True", "home_fan_off False" }));
+        }
+
+        [Test]
+        public void FloodNormal2_ActOuts_FollowTheBatch1Table()
+        {
+            var unplug = home.ActOutFor("unplug_fan");
+            Assert.That(unplug, Is.Not.Null, "unplug_fan");
+            Assert.That(ActOutFingerprint.Kinds(unplug), Is.EqualTo("Walk Face Pose"));
+            Assert.That((unplug.steps[0].x, unplug.steps[0].y), Is.EqualTo((162f, WalkLine)));
+            Assert.That(unplug.steps[1].faceLeft, Is.True);
+            Assert.That(unplug.steps[2].pose, Is.EqualTo(StudentPose.Reach));
+
+            var wipe = home.ActOutFor("wipe_water");
+            Assert.That(wipe, Is.Not.Null, "wipe_water");
+            Assert.That(ActOutFingerprint.Kinds(wipe), Is.EqualTo("Walk Face Pose"));
+            Assert.That((wipe.steps[0].x, wipe.steps[0].y), Is.EqualTo((140f, WalkLine)));
+            Assert.That(wipe.steps[1].faceLeft, Is.True);
+            Assert.That(wipe.steps[2].pose, Is.EqualTo(StudentPose.Crouch));
+
+            var tell = home.ActOutFor("tell_dad_water");
+            Assert.That(tell, Is.Not.Null, "tell_dad_water");
+            Assert.That((tell.steps[0].kind, tell.steps[0].x, tell.steps[0].y), Is.EqualTo((ActOutStepKind.Walk, 402f, WalkLine)));
+            var dad = tell.steps.Where(s => s.kind == ActOutStepKind.GrownUp).ToArray();
+            Assert.That(dad.All(s => s.grownUp.kind == GrownUpKind.Dad), Is.True, "only Dad acts");
+            Assert.That(dad.Where(s => s.grownUpAction == GrownUpAction.Walk).Select(s => (s.x, s.y)),
+                Is.EqualTo(new[] { (458f, 0f), (250f, 4f), (144f, 9f) }));
+            var flip = System.Array.FindIndex(tell.steps, s => s.grownUpPose == GrownUpPose.TurnOffSwitch);
+            Assert.That(flip, Is.GreaterThan(0), "Dad turns off the main switch");
+            var stops = System.Array.FindIndex(tell.steps, s => s.kind == ActOutStepKind.PropHide);
+            Assert.That(stops, Is.GreaterThan(flip), "the fan stops after Dad's switch step");
+            Assert.That(tell.EndPose, Is.EqualTo(StudentPose.Happy));
+        }
+
+        // Nobody stands in water: every stop is at least 24 art pixels from the nearest water pixel of the widest seep.
+        [Test]
+        public void FloodNormal2_EveryStop_IsAtLeast24PixelsFromTheWater()
+        {
+            var feet = new List<(string at, Vector2[] pixels)>();
+            void Stop(string sprite, float x, float y, bool left) =>
+                feet.Add((sprite + " at " + x, FeetPixels(sprite, x, y, left)));
+
+            foreach (var kind in new[] { "Student/boy", "Student/girl" })
+            {
+                Stop(kind + "_idle_0", 214f, WalkLine, false);
+                foreach (var key in new[] { "unplug_fan", "wipe_water" })
+                {
+                    var act = home.ActOutFor(key);
+                    Assert.That(act, Is.Not.Null, key);
+                    foreach (var pose in new[] { "walk", "wait", key == "wipe_water" ? "crouch" : "reach" })
+                        Stop(kind + "_" + pose + "_0", act.steps[0].x, act.steps[0].y, true);
+                }
+            }
+            foreach (var step in home.ActOutFor("tell_dad_water").steps.Where(s => s.kind == ActOutStepKind.GrownUp
+                         && s.grownUpAction == GrownUpAction.Walk))
+            foreach (var sprite in new[] { "dad_walk_0", "dad_idle_0", "dad_switch_0", "dad_switch_1" })
+                Stop("GrownUp/" + sprite, step.x, step.y, sprite == "dad_walk_0");
+
+            var water = Pixels("Level/v2/home_flood_seep_3_0").Concat(Pixels("Level/v2/home_flood_seep_3_1"))
+                .Select(p => p + new Vector2(0f, 208f)).Distinct().ToArray();
+            Assert.That(water, Is.Not.Empty);
+            foreach (var (at, pixels) in feet)
+                Assert.That(pixels.Min(f => water.Min(w => Vector2.Distance(f, w))), Is.GreaterThanOrEqualTo(24f), at);
+        }
+
+        // The lowest three rows of opaque pixels, in art pixels from the upper left of the scene.
+        static Vector2[] FeetPixels(string sprite, float x, float y, bool left)
+        {
+            var size = Size(sprite);
+            var all = Pixels(sprite).ToArray();
+            var lowest = all.Max(p => p.y);
+            return all.Where(p => p.y > lowest - 3f)
+                .Select(p => new Vector2(x - size.x * 0.5f + (left ? size.x - 1f - p.x : p.x), 230f - y - size.y + p.y))
+                .ToArray();
+        }
+
+        static Vector2 Size(string sprite)
+        {
+            var texture = Load(sprite);
+            var size = new Vector2(texture.width, texture.height);
+            Object.DestroyImmediate(texture);
+            return size;
+        }
+
+        // The opaque pixels of a sprite file, from its upper left.
+        static List<Vector2> Pixels(string sprite)
+        {
+            var texture = Load(sprite);
+            var found = new List<Vector2>();
+            for (var y = 0; y < texture.height; y++)
+            for (var x = 0; x < texture.width; x++)
+                if (texture.GetPixel(x, texture.height - 1 - y).a > 0f) found.Add(new Vector2(x, y));
+            Object.DestroyImmediate(texture);
+            return found;
+        }
+
+        static Texture2D Load(string sprite)
+        {
+            var texture = new Texture2D(2, 2);
+            Assert.That(texture.LoadImage(File.ReadAllBytes("Assets/Art/" + sprite + ".png")), Is.True, sprite);
+            return texture;
         }
     }
 }

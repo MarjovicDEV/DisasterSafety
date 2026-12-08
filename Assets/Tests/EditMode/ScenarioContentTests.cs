@@ -346,7 +346,7 @@ namespace DisasterSafety.Tests
         // and Easy 3 add their own four, Normal 5, Normal 2 and Normal 4 their own three each, and Hard 4 its own
         // four: one key names one Act-out, so Fire's tell_mom and Earthquake's toys are not reused.
         [Test]
-        public void Home_KeepsItsSpotsAndAddsTyphoonEasy1And3_Normal2_4And5_AndHard4()
+        public void Home_KeepsItsEarthquakeFireAndTyphoonSpots_AndAddsFloodNormal2()
         {
             Assert.That(ScenarioSettings.ActionSpots("home"), Is.EqualTo(new[]
             {
@@ -358,6 +358,7 @@ namespace DisasterSafety.Tests
                 "tell_tanod", "keep_playing", "see_tanod",
                 "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
                 "go_play", "get_bike", "listen_radio", "visit_friend",
+                "unplug_fan", "tell_dad_water", "wipe_water",
             }));
             Assert.That(ScenarioSettings.CanShake("home"), Is.True, "Earthquake still shakes the home");
         }
@@ -889,6 +890,71 @@ namespace DisasterSafety.Tests
             }
         }
 
+        // Flood Normal 2 (design N2, the water under the door): the drafted text.
+        [Test]
+        public void FloodNormal2_LoadsFromTheFloodFolder_WithItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Normal/2.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Normal/2"));
+            Assert.That(s.setting, Is.EqualTo("home"));
+            Assert.That(s.phase, Is.EqualTo("during"));
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "unplug_fan", "tell_dad_water", "wipe_water" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("tell_dad_water"));
+            Assert.That(s.goal.text, Is.EqualTo("Keep away from water and plugs."));
+            Assert.That(s.intro.text, Is.EqualTo("Water is coming in under the door. The fan is plugged in!"));
+            Assert.That(s.hint.text, Is.EqualTo("Whose job is it to turn off the power?"));
+            Assert.That(s.lesson.text, Is.EqualTo("When water comes in, keep away from plugs. A Grown-up turns off the power."));
+            foreach (var line in new[] { s.goal, s.hint, s.lesson })
+                Assert.That(line.sources, Is.EqualTo(new[] { "FL-09", "TY-43" }), line.text);
+        }
+
+        [TestCase("unplug_fan", "Unplug the fan", "icon_flood_unplug",
+            "Do not touch a plug near water. Let Dad turn off the power.", "TY-43 FL-09")]
+        [TestCase("tell_dad_water", "Step back and tell Dad", "icon_fire_tell_dad",
+            "You stepped back and told Dad. He turned off the main switch.", "FL-09 TY-43")]
+        [TestCase("wipe_water", "Wipe up the water", "icon_flood_wipe",
+            "Keep away from the water near the fan. Tell Dad first.", "TY-43 FL-09")]
+        public void FloodNormal2Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources)
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Normal/2.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var choice = Load(path).choices.Single(row => row.id == id);
+            Assert.That(choice.label, Is.EqualTo(label));
+            Assert.That(choice.icon, Is.EqualTo(icon));
+            Assert.That(choice.action, Is.EqualTo(id));
+            Assert.That(choice.feedback, Is.EqualTo(feedback));
+            Assert.That(choice.sources, Is.EqualTo(sources.Split(' ')));
+        }
+
+        // The Flood text in UIStrings follows the same rules as the Scenario files.
+        [TestCase("ActOutDadWater", "Dad, water!")]
+        public void FloodLines_MatchTheDraft_AndNameNoTyphoonWarning(string name, string line)
+        {
+            var strings = System.Type.GetType("DisasterSafety.Game.UIStrings, DisasterSafety.Game");
+            Assert.That(strings?.GetField(name)?.GetValue(null), Is.EqualTo(line));
+            Assert.That(ScenarioRules.NamesForbiddenInFlood(line), Is.False);
+            Assert.That(ScenarioRules.NamesForbiddenInFlood("The Tanod says: " + line), Is.True, "the check finds a Tanod");
+        }
+
+        [Test]
+        public void FloodText_NeverSaysDrop()
+        {
+            var checkedFiles = 0;
+            foreach (var path in Files())
+            {
+                var scenario = Load(path);
+                if (!scenario.TryGetLevel(out var level) || level.Episode != Episode.Flood) continue;
+                checkedFiles++;
+                foreach (var text in AllText(scenario).Where(t => t != null))
+                    Assert.That(text, Does.Not.Match(@"(?i)\bdrops?\b"), path);
+            }
+            Assert.That(checkedFiles, Is.GreaterThan(0), "no Flood Scenario file");
+        }
+
         [Test]
         public void EveryEpisode_CitesItsOwnResearch()
         {
@@ -896,11 +962,12 @@ namespace DisasterSafety.Tests
             {
                 var s = Load(path);
                 Assert.That(s.TryGetLevel(out var level), Is.True, path);
+                // Flood also cites the Typhoon findings it shares, such as TY-43 for plugs near water.
                 var prefix = level.Episode == Episode.Fire ? "FI-" : level.Episode == Episode.Earthquake ? "EQ-"
-                    : level.Episode == Episode.Typhoon ? "TY-" : null;
+                    : level.Episode == Episode.Typhoon ? "TY-" : level.Episode == Episode.Flood ? "(FL|TY)-" : null;
                 Assert.That(prefix, Is.Not.Null, path + ": no research notes for " + level.Episode);
                 foreach (var id in AllSources(s))
-                    Assert.That(id, Does.StartWith(prefix), path);
+                    Assert.That(id, Does.Match("^" + prefix), path);
             }
         }
 

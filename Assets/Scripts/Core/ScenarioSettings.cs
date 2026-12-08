@@ -107,7 +107,8 @@ namespace DisasterSafety.Core
         // tell_tanod, keep_playing and see_tanod; Earthquake Normal 2's toys packs the toy, so it is not reused.
         // Typhoon Normal 2 adds walk_school, play_rain and do_module, and Normal 4 adds pick_mangoes,
         // bring_clothes and stay_inside. Hard 4, the eye of the storm, adds go_play, get_bike, listen_radio and
-        // visit_friend.
+        // visit_friend. Flood Normal 2 adds unplug_fan, tell_dad_water and wipe_water; Fire's tell_dad goes outside, so it
+        // is not reused.
         static readonly string[] HomeSpots =
         {
             "hidden", "go_bag", "toys",
@@ -118,6 +119,7 @@ namespace DisasterSafety.Core
             "tell_tanod", "keep_playing", "see_tanod",
             "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
             "go_play", "get_bike", "listen_radio", "visit_friend",
+            "unplug_fan", "tell_dad_water", "wipe_water",
         };
 
         static readonly string[] SchoolyardSpots =

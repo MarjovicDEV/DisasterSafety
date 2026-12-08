@@ -8,8 +8,8 @@ namespace DisasterSafety.Tests
 {
     /// <summary>
     /// Checks the whole Typhoon Episode before the Typhoon APK: all fifteen Levels are Playable, in
-    /// Curriculum order, and Level Completed leads from Easy 1 to Hard 7 with no gap. Flood has no Playable
-    /// Level yet, so no Typhoon Level offers Next Episode. ScenarioContentTests runs ScenarioRules on every
+    /// Curriculum order, and Level Completed leads from Easy 1 to Hard 7 with no gap. Only
+    /// Hard 7 offers Next Episode, because Flood has a Playable Level. ScenarioContentTests runs ScenarioRules on every
     /// file, and LevelCompletionTests checks the Hard 7 replay.
     /// </summary>
     public class TyphoonEpisodeTests
@@ -59,11 +59,11 @@ namespace DisasterSafety.Tests
         }
 
         [Test]
-        public void LevelCompleted_WalksTyphoonFromEasyOneToHardSeven_WithNoGap_AndNoNextEpisode()
+        public void LevelCompleted_WalksTyphoonFromEasyOneToHardSeven_WithNoGap_AndOnlyHardSevenOffersNextEpisode()
         {
             var content = InstalledLibrary().Playable;
-            Assert.That(content.IsPlayable(new LevelId(Episode.Flood, Difficulty.Easy, 1)), Is.False,
-                "Flood Easy 1 is not a Playable Level yet");
+            Assert.That(content.IsPlayable(new LevelId(Episode.Flood, Difficulty.Normal, 2)), Is.True,
+                "Flood Normal 2 is a Playable Level");
             var progress = ProgressState.NewGame();
             progress.Open(Episode.Typhoon, Difficulty.Easy);
 
@@ -73,7 +73,7 @@ namespace DisasterSafety.Tests
             {
                 walked.Add(at);
                 var result = LevelCompletion.Record(progress, at, 3, content);
-                Assert.That(result.OffersNextEpisode, Is.False, at + " offers no Next Episode");
+                Assert.That(result.OffersNextEpisode, Is.EqualTo(at.Equals(TyphoonHardSeven)), at + ": Next Episode");
 
                 if (LevelCompletion.TryNext(at, out var next))
                 {
