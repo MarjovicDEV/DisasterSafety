@@ -3500,5 +3500,36 @@ namespace DisasterSafety.Tests
                 yield return WaitFor(MenuMusicSelected, "menu music after Typhoon " + difficulty);
             }
         }
+
+        // Starts every Level of one Typhoon Difficulty for the boy and then the girl, and waits for the
+        // Action Bar. Any logged error fails the test.
+        IEnumerator EveryLevelReachesTheActionBar(Difficulty difficulty)
+        {
+            foreach (var kind in new[] { StudentKind.Boy, StudentKind.Girl })
+            {
+                for (var n = 1; n <= Curriculum.LevelCount(difficulty); n++)
+                {
+                    var id = new LevelId(Episode.Typhoon, difficulty, n);
+                    yield return StartLevel(id, kind);
+                    var c = Level();
+                    yield return ActionBarShown(c);
+                    Assert.That(c.Attempt.Phase, Is.EqualTo(AttemptPhase.Choosing), id + " " + kind);
+                    Assert.That(c.Student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ? "girl_" : "boy_"),
+                        id + " shows the chosen Student");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonEasy_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Easy);
+
+        [UnityTest]
+        public IEnumerator TyphoonNormal_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Normal);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Hard);
     }
 }
