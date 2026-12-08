@@ -157,11 +157,11 @@ namespace DisasterSafety.Core
         static readonly string[] StreetSpots = { "call_911", "go_watch", "film_it", "run_inside" };
         // Fire Hard 7: the Student's own street after the fire.
         static readonly string[] StreetAfterSpots = { "go_firefighter", "hide_firefighter", "back_cat", "run_home" };
-        // Typhoon Hard 1: the Fire street redrawn for the storm, with the evacuation route sign and the creek path.
+        // Typhoon Hard 1: the Fire street redrawn for the storm, with the evacuation route sign.
         // Typhoon Hard 6 (design H6, the fallen wire) adds its own four after them.
         static readonly string[] StreetStormSpots =
         {
-            "evac_route", "back_for_toy", "creek_shortcut", "stay_home",
+            "evac_route", "back_for_toy", "run_ahead", "stay_home",
             "poke_stick", "move_branch", "puddle", "tell_dad_wire",
         };
         // Typhoon Hard 2: a seaside road in a Storm Surge, a Setting of its own beside the Earthquake beach.

@@ -206,7 +206,7 @@ namespace DisasterSafety.Tests
         }
 
         // Typhoon Hard 1 (design H1): the Fire street redrawn for the storm, with the shutters closed, no food vendor,
-        // an evacuation route sign and a path toward the creek. It has its own keys and never shakes. Typhoon Hard 6 (design
+        // an evacuation route sign. It has its own keys and never shakes. Typhoon Hard 6 (design
         // H6, the fallen wire) adds its own four after Hard 1's.
         [Test]
         public void StreetStorm_IsAKnownSettingWithTyphoonHard1AndHard6SpotsAndNeverShakes()
@@ -215,7 +215,7 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.ActionArtKey("street_storm"), Is.EqualTo("street_storm_v2"));
             Assert.That(ScenarioSettings.ActionSpots("street_storm"), Is.EqualTo(new[]
             {
-                "evac_route", "back_for_toy", "creek_shortcut", "stay_home",
+                "evac_route", "back_for_toy", "run_ahead", "stay_home",
                 "poke_stick", "move_branch", "puddle", "tell_dad_wire",
             }));
             Assert.That(ScenarioSettings.CanShake("street_storm"), Is.False);
@@ -385,7 +385,7 @@ namespace DisasterSafety.Tests
         [TestCase("Normal/4", "home", "during", "pick_mangoes bring_clothes stay_inside", "stay_inside")]
         [TestCase("Normal/5", "home", "during", "tell_tanod keep_playing see_tanod", "tell_tanod")]
         // Hard 1: design H1, with the Hard wording approved on 2026-12-07.
-        [TestCase("Hard/1", "street_storm", "before", "back_for_toy evac_route creek_shortcut stay_home", "evac_route")]
+        [TestCase("Hard/1", "street_storm", "before", "back_for_toy evac_route run_ahead stay_home", "evac_route")]
         // Hard 2: design H2, with the Hard wording approved on 2026-12-07.
         [TestCase("Hard/2", "coast", "before", "watch_waves swim shells evac_center", "evac_center")]
         // Hard 3 and Hard 4: design H3 and H4, with the Hard wording approved on 2026-12-07.
@@ -453,8 +453,8 @@ namespace DisasterSafety.Tests
             "Go right away with your family. Do not go back for things.", "TY-51")]
         [TestCase("Hard/1", "evac_route", "Walk with Mom on the evacuation route", "icon_typhoon_evac_route", "evac_route",
             "You left right away with your family, on the set route.", "TY-51 TY-52")]
-        [TestCase("Hard/1", "creek_shortcut", "Take the shortcut by the creek", "icon_typhoon_creek_shortcut", "creek_shortcut",
-            "Shortcuts can be blocked. Stay away from the creek in a storm.", "TY-52 TY-47")]
+        [TestCase("Hard/1", "run_ahead", "Run ahead without Mom", "icon_typhoon_run_ahead", "run_ahead",
+            "Stay with your family. Go together on the evacuation route.", "TY-51 TY-52")]
         [TestCase("Hard/1", "stay_home", "Stay home, our house is strong", "icon_typhoon_stay_home", "stay_home",
             "The barangay moves families before the storm comes. Go when they say.", "TY-21 TY-53")]
         [TestCase("Hard/2", "watch_waves", "Watch the big waves", "icon_watch_waves", "watch_waves",

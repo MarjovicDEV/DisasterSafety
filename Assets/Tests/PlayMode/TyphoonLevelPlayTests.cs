@@ -1555,9 +1555,9 @@ namespace DisasterSafety.Tests
             Assert.That(c.completedPanel.IsVisible, Is.True);
         }
 
-        // Each Unsafe Choice turns back, away from the route, and stops on clear pavement: the toy stop and the stay
-        // stop toward the house at x 87 and 57, and the shortcut at the start of the creek path (x 124), which the
-        // Student never walks onto. Mom and the Tanod stay put, and Try Again puts everyone back.
+        // Each Unsafe Choice stops on clear pavement: the toy stop and the stay stop back toward the house at x 87 and
+        // 57, and Run ahead at x 320, past Mom and before the Tanod.
+        // Mom and the Tanod stay put, and Try Again puts everyone back.
         [UnityTest]
         public IEnumerator TyphoonHard1_UnsafeChoices_StopOnClearGround_AndTryAgainResetsTheCast_Boy() =>
             PlayHardOneUnsafe(StudentKind.Boy);
@@ -1575,11 +1575,11 @@ namespace DisasterSafety.Tests
             var tanod = Tanod(c);
             var stops = new System.Collections.Generic.List<float>();
 
-            foreach (var (action, stopX) in new[] { ("back_for_toy", 87f), ("creek_shortcut", 124f), ("stay_home", 57f) })
+            foreach (var (action, stopX) in new[] { ("back_for_toy", 87f), ("run_ahead", 320f), ("stay_home", 57f) })
             {
                 Tap(c, action);
                 yield return WaitFor(() => c.Student.IsWalking, action + ": the Student walks", 5f);
-                Assert.That(c.Student.FacingLeft, Is.True, action + ": back, away from the route sign");
+                Assert.That(c.Student.FacingLeft, Is.EqualTo(action != "run_ahead"), action + ": only Run ahead goes toward the route sign");
                 yield return WaitFor(() => c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait,
                     "Hmm, wait...", 10f);
                 Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on clear ground");
@@ -1606,7 +1606,7 @@ namespace DisasterSafety.Tests
             yield return StartLevel(HardOne);
             var c = Level();
             yield return ActionBarShown(c);
-            Tap(c, "creek_shortcut");
+            Tap(c, "run_ahead");
             yield return FeedbackShown(c);
             c.tryAgainButton.onClick.Invoke();
             yield return ActionBarShown(c);
@@ -3178,7 +3178,7 @@ namespace DisasterSafety.Tests
             Assert.That(c.ActiveSetting.ActiveTyphoon.layers.rain.gameObject.activeInHierarchy, Is.True, "Hard 1 keeps its Rain");
             yield return ActionBarShown(c);
             Assert.That(c.Attempt.Scenario.choices.Select(ch => ch.action),
-                Is.EquivalentTo(new[] { "evac_route", "back_for_toy", "creek_shortcut", "stay_home" }));
+                Is.EquivalentTo(new[] { "evac_route", "back_for_toy", "run_ahead", "stay_home" }));
         }
 
         // ---- Hard 7, the broken shed in the yard (Typhoon Batch 10). ----

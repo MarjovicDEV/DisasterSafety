@@ -1150,7 +1150,7 @@ namespace DisasterSafety.EditorTools
                 Outcome("-latch-stop", setting.ActOutFor("open_window"), false);
             if (s.SafeChoice.action == "evac_route")
             {
-                Outcome("-creek-stop", setting.ActOutFor("creek_shortcut"), false);
+                Outcome("-ahead-stop", setting.ActOutFor("run_ahead"), false);
                 Outcome("-stay-stop", setting.ActOutFor("stay_home"), false);
             }
             if (s.SafeChoice.action == "flashlight_on")

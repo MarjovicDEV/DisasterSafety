@@ -91,7 +91,7 @@ namespace DisasterSafety.Tests
             Assert.That(streetStorm.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Typhoon/Hard/1", "Typhoon/Hard/6" }));
             Assert.That(streetStorm.actOuts.Select(a => a.key), Is.EqualTo(new[]
             {
-                "evac_route", "back_for_toy", "creek_shortcut", "stay_home",
+                "evac_route", "back_for_toy", "run_ahead", "stay_home",
                 "poke_stick", "move_branch", "puddle", "tell_dad_wire",
             }));
             Assert.That(street.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/6" }));
@@ -101,7 +101,7 @@ namespace DisasterSafety.Tests
         // Expected values were read from the Level scene built at commit ec6209e, before Typhoon Hard 6.
         [TestCase("evac_route", "GrownUp Walk Face Pose", "ed43d755ab192b2e")]
         [TestCase("back_for_toy", "Walk", "a1923766f45c0a66")]
-        [TestCase("creek_shortcut", "Walk", "2a16f49e3927079c")]
+        [TestCase("run_ahead", "Run", "1002616dcd52e4df")]
         [TestCase("stay_home", "Walk", "1a632dd27bb90d15")]
         public void TyphoonHard1ActOut_IsUnchanged(string key, string expectedKinds, string expectedHash)
         {

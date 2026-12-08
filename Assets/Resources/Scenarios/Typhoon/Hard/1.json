@@ -29,13 +29,13 @@
             "sources": ["TY-51", "TY-52"]
         },
         {
-            "id": "creek_shortcut",
-            "label": "Take the shortcut by the creek",
-            "icon": "icon_typhoon_creek_shortcut",
-            "action": "creek_shortcut",
+            "id": "run_ahead",
+            "label": "Run ahead without Mom",
+            "icon": "icon_typhoon_run_ahead",
+            "action": "run_ahead",
             "safe": false,
-            "feedback": "Shortcuts can be blocked. Stay away from the creek in a storm.",
-            "sources": ["TY-52", "TY-47"]
+            "feedback": "Stay with your family. Go together on the evacuation route.",
+            "sources": ["TY-51", "TY-52"]
         },
         {
             "id": "stay_home",

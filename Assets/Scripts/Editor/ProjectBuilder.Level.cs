@@ -2246,7 +2246,7 @@ namespace DisasterSafety.EditorTools
         }
 
         // Typhoon Hard 1 (design H1): the Fire barangay street redrawn for the storm, with the shutters closed, no food
-        // vendor, the evacuation route sign (379,93) pointing right and the path toward the creek (near 124,198). A
+        // vendor, the evacuation route sign (379,93) pointing right. A
         // "before" Level: light Rain and Dark Sky show from the first frame and nothing shakes. The Barangay Tanod stands
         // in his megaphone pose with no bubble (the Caption tells what he says), and Mom holds the Go Bag. Placements
         // are in ArtSource/README-rollout.md (Typhoon Batch 7, Hard 1; Batch 3, the Tanod and mom_walk_gobag).
@@ -2333,9 +2333,9 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.Pose(StudentPose.Happy),
                     },
                 },
-                // The Unsafe Choices turn back, away from the route, and stop on clear pavement on the Student's row:
-                // the toy stop at x 87 and the stay-home stop at x 57, short of the house door, and the shortcut at
-                // the start of the creek path (x 124), which the Student never walks onto.
+                // The Unsafe Choices stop on clear pavement on the Student's row:
+                // the toy stop at x 87 and the stay-home stop at x 57, short of the house door. Run ahead leaves
+                // Mom behind and stops at x 320, before the Tanod (TY-51).
                 new ActOut
                 {
                     key = "back_for_toy", stopAfter = 0,
@@ -2343,8 +2343,8 @@ namespace DisasterSafety.EditorTools
                 },
                 new ActOut
                 {
-                    key = "creek_shortcut", stopAfter = 0,
-                    steps = new[] { ActOutStep.Walk(124f, StreetStormY) },
+                    key = "run_ahead", stopAfter = 0,
+                    steps = new[] { ActOutStep.Run(320f, StreetStormY) },
                 },
                 new ActOut
                 {
@@ -2415,7 +2415,7 @@ namespace DisasterSafety.EditorTools
             layers.heavyRainFrames = Frames("Level/v2/typhoon_rain_heavy", 3);
             layers.darkSky = ArtImage(root, "Dark Sky", S("Level/v2/typhoon_dark_sky_street_storm"), 0, 0).GetComponent<Image>();
             var tree = new TyphoonSway { frames = Frames("Level/v2/street_storm_tree_sway", 4) };
-            tree.image = ArtImage(root, "Tree Sway", tree.frames[0], 234, 94).GetComponent<Image>();
+            tree.image = ArtImage(root, "Tree Sway", tree.frames[0], 234, 106).GetComponent<Image>();
             layers.sway = new[] { tree };
             layers.leafFrames = Frames("Level/v2/typhoon_leaf", 4);
             layers.leafBand = new Rect(12f, 57f, 103f, 9f);
