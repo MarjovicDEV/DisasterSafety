@@ -144,6 +144,26 @@ namespace DisasterSafety.EditorTools
             CaptureTyphoonHardFive(c, scenarios, Shot);
             CaptureTyphoonHardSix(c, scenarios, Shot);
             CaptureTyphoonHardSeven(c, scenarios, Shot);
+
+            // Flood comes last, so its cast never shows in an earlier shot.
+            CaptureFloodNormalTwo(c, scenarios, Shot);
+        }
+
+        // Flood Normal 2 in the home (flood-n2-*): the seep spreading as it fades in, the surprised Student, the Action
+        // Bar, the call to Dad, Dad at the switch box, the Safe ending and both stops, for the boy and the girl.
+        static void CaptureFloodNormalTwo(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Normal, 2);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var flood = c.ActiveSetting.ActiveFlood;
+            flood.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("flood-n2-fade", Array.Empty<ScreenPanel>());
+            flood.ShowAt(2f);
+            c.ActiveSetting.student.ShowFrame(StudentPose.Surprised, 0);
+            shot("flood-n2-start", Array.Empty<ScreenPanel>());
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-n2", "unplug_fan", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-n2-girl", "unplug_fan", StudentKind.Girl);
         }
 
         // Typhoon Hard 6 on the storm street after the typhoon (typhoon-h6-*): the still start with the fallen wire, the
@@ -618,6 +638,7 @@ namespace DisasterSafety.EditorTools
 
             setting.ActiveFire?.layers?.ShowAt(2f);
             setting.ActiveTyphoon?.layers?.ShowAt(2f);
+            setting.ActiveFlood?.ShowAt(2f);
             // Typhoon Hard 4: the Action Bar shows in the calm of the eye of the storm.
             if (setting.ActiveTyphoon != null && setting.ActiveTyphoon.calmAfterActionBar)
                 setting.ActiveTyphoon.layers.SetStorm(0f);
@@ -827,6 +848,14 @@ namespace DisasterSafety.EditorTools
                         step.grownUp.Play(GrownUpPose.Kneel);
                         shot(prefix + "-dad-checks", Array.Empty<ScreenPanel>());
                     }
+                    // Flood Normal 2: the reach toward the plug and the crouch toward the water, on dry floor.
+                    if ((act.key == "unplug_fan" || act.key == "wipe_water") && step.kind == ActOutStepKind.Pose)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(step.pose, 0);
+                        shot(prefix + (act.key == "unplug_fan" ? "-reach" : "-crouch"), Array.Empty<ScreenPanel>());
+                    }
                     if (step.kind == ActOutStepKind.StormReturns)
                     {
                         setting.ActiveTyphoon.layers.SetStorm(0.5f);
@@ -953,6 +982,14 @@ namespace DisasterSafety.EditorTools
                                 shot(prefix + (step.grownUp.kind == GrownUpKind.Dad ? "-dad-calls" : "-mom-calls"),
                                     Array.Empty<ScreenPanel>());
                             }
+                            // Flood Normal 2: Dad at the switch box, the fan still running.
+                            if (step.grownUpPose == GrownUpPose.TurnOffSwitch)
+                            {
+                                student.PlaceAt(x, y);
+                                student.Face(facingLeft);
+                                student.ShowFrame(StudentPose.Idle, 0);
+                                shot(prefix + "-dad-switch", Array.Empty<ScreenPanel>());
+                            }
                             if (step.grownUpPose == GrownUpPose.Kneel && step.grownUp.kind == GrownUpKind.Firefighter)
                             {
                                 student.PlaceAt(x, y);
@@ -996,6 +1033,7 @@ namespace DisasterSafety.EditorTools
                     if (step.kind == ActOutStepKind.Say &&
                         (step.line == UIStrings.ActOutSparks || step.line == UIStrings.ActOutCall911
                          || step.line == UIStrings.ActOutTellMomTyphoon || step.line == UIStrings.ActOutTellMomTanod
+                         || step.line == UIStrings.ActOutDadWater
                          || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
                     {
                         student.PlaceAt(x, y);
@@ -1144,6 +1182,8 @@ namespace DisasterSafety.EditorTools
                 Outcome("-window-stop", setting.ActOutFor("see_tanod"), false);
             if (s.SafeChoice.action == "do_module")
                 Outcome("-rain-stop", setting.ActOutFor("play_rain"), false);
+            if (s.SafeChoice.action == "tell_dad_water")
+                Outcome("-wipe-stop", setting.ActOutFor("wipe_water"), false);
             if (s.SafeChoice.action == "stay_inside")
                 Outcome("-clothes-stop", setting.ActOutFor("bring_clothes"), false);
             if (s.SafeChoice.action == "living_room")
