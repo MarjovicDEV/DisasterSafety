@@ -137,7 +137,7 @@ namespace DisasterSafety.Tests
             Assert.That(start.cast, Is.Not.Null);
             Assert.That(start.cast.name, Is.EqualTo("Typhoon Hard 6 Cast"));
             Assert.That(start.cast, Is.Not.SameAs(hard1.cast), "each Level has its own cast");
-            Assert.That(start.x + " " + start.y + " " + start.pose, Is.EqualTo("147 -2 Idle"), "the Student starts at (147,232)");
+            Assert.That(start.x + " " + start.y + " " + start.pose, Is.EqualTo("128 -2 Idle"), "the Student starts at (128,232)");
             Assert.That(start.typhoon, Is.Not.Null, "an \"after\" Typhoon Level starts still (StartStill)");
             Assert.That(start.rain + " " + start.wind + " " + start.darkSky, Is.EqualTo("None False False"));
             Assert.That(start.typhoon.layers == null || !start.typhoon.layers.HasLayers, Is.True, "no layer to show");
@@ -300,7 +300,7 @@ namespace DisasterSafety.Tests
                     .Concat(Hard6Prop("typhoon_street_puddle", "street_storm_puddle_1")).ToList()),
             };
             var least = float.MaxValue;
-            foreach (var (from, to) in new[] { (147f, 139f), (147f, 158f), (147f, 154f), (147f, 99f) })
+            foreach (var (from, to) in new[] { (128f, 139f), (128f, 158f), (128f, 154f), (128f, 99f) })
                 foreach (var (name, hazard) in hazards)
                 {
                     var gap = SweptClearance(from, to, 232, hazard);
@@ -308,6 +308,21 @@ namespace DisasterSafety.Tests
                     least = Mathf.Min(least, gap);
                 }
             Assert.That(least, Is.GreaterThanOrEqualTo(42f), "Batch 7's closest clearance, 42.0");
+        }
+
+        // Ticket 14: the stick shows in full beside the Student at the start, so the Learner sees it before "Poke it with a
+        // stick" shows in the Action Bar. The Student stands in its idle frames there, the boy or the girl.
+        [TestCase("boy")]
+        [TestCase("girl")]
+        public void TyphoonHard6_TheStudentsStartDoesNotCoverTheStick(string kind)
+        {
+            var stick = Hard6Prop("typhoon_street_stick", "street_storm_stick");
+            var start = streetStorm.levelStarts.Single(s => s.level == "Typhoon/Hard/6");
+            int left = Mathf.RoundToInt(start.x) - 16, top = 230 - Mathf.RoundToInt(start.y) - 50;
+            foreach (var pose in new[] { "idle_0", "idle_1" })
+                foreach (var mirror in new[] { false, true })
+                    Assert.That(Distance(Opaque("Student/" + kind + "_" + pose, left, top, mirror), stick),
+                        Is.GreaterThanOrEqualTo(4f), pose + ", mirrored " + mirror + ": the Student's start and the stick");
         }
 
         static bool IsDadPhone(ActOutStep s) =>

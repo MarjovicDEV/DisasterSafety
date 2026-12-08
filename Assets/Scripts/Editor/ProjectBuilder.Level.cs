@@ -2281,7 +2281,7 @@ namespace DisasterSafety.EditorTools
             // no layer: no Dark Sky, no Rain, no Wind and no leaves, and StartStill plays no loop. The wire hangs from the
             // right-hand pole at (369,63) and lies across the road, with the branch over its grounded end. The puddle
             // ripples in place (two frames, 400 ms), 46 art pixels from the wire, and the stick lies on the Student's
-            // side. Dad stands at (72,224) with his phone pose for the 911 call, and the Tanod stands still at
+            // side, clear of the Student's start at x 128. Dad stands at (72,224) with his phone pose for the 911 call, and the Tanod stands still at
             // (435,219), clear of the Caption, the Hint and Pause at both sizes. Placements are in
             // ArtSource/README-rollout.md (Typhoon Batch 7, Hard 6).
             var wireCast = Stretch(Rect("Typhoon Hard 6 Cast", group));
@@ -2312,7 +2312,7 @@ namespace DisasterSafety.EditorTools
                     // The 67 x 26 Reaction, and the Student's bubble, centred at (Student x,147): Batch 7 gives row 151,
                     // but there the bubble would cover the top of Dad's head (row 162) when the Student stands by him at
                     // x 99. Row 147 keeps it 2 rows above him, below the Caption and left of the Hint at 2400 x 1080.
-                    level = "Typhoon/Hard/6", cast = wireCast.gameObject, x = 147f, y = StreetStormY,
+                    level = "Typhoon/Hard/6", cast = wireCast.gameObject, x = 128f, y = StreetStormY,
                     reactionPosition = new Vector2(0f, 88f), reactionSize = new Vector2(67f, 26f) * Px,
                     typhoon = stillStreet, rain = TyphoonRain.None, wind = false, darkSky = false,
                     props = new[] { wire, branch, puddle, stick }, grownUps = new[] { wireDad, wireTanod },

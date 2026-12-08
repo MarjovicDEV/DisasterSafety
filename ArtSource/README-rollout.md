@@ -1305,7 +1305,7 @@ Student starts (210,232), Mom with Go Bag (246,226), Tanod (407,218). During the
 
 ### Hard 6
 
-Wire (289,63), meets right-hand utility pole at (369,63). Branch (300,202) lies over the grounded wire. Puddle (214,222), 32Ã—8, two ripple frames at 400 ms. Stick (142,225), on the Student side. Dad (72,224), Tanod (435,219). Student starts (147,232), steps back to (123,232), then calls from (99,232) as Dad uses his phone. Stick stop (139,232), branch stop (158,232), puddle stop (154,232). Use the same Reaction registration as Hard 1.
+Wire (289,63), meets right-hand utility pole at (369,63). Branch (300,202) lies over the grounded wire. Puddle (214,222), 32Ã—8, two ripple frames at 400 ms. Stick (142,225), on the Student side. Dad (72,224), Tanod (435,219). Student starts (128,232), steps back to (123,232), then calls from (99,232) as Dad uses his phone. Stick stop (139,232), branch stop (158,232), puddle stop (154,232). Use the same Reaction registration as Hard 1.
 
 Closest clearance from the entire swept Student frame rectangle is 42.0 px. Individual minimums are wire 118.0, branch 128.0, puddle 42.0. Closest puddle-to-wire edge distance is 46.0 px. Distances use occupied sprite pixels.
 

@@ -2940,7 +2940,7 @@ namespace DisasterSafety.Tests
         // ---- Hard 6, the fallen wire on the storm street (Typhoon Batch 7). ----
 
         // The Student walks on row 232. Dad stands at (72,224) and the Tanod at (435,219). The props by their top-left.
-        const float HardSixStartX = 147f, HardSixY = 230f - 232f, HardSixCallX = 99f;
+        const float HardSixStartX = 128f, HardSixY = 230f - 232f, HardSixCallX = 99f;
         const float HardSixDadX = 72f, HardSixDadY = 230f - 224f;
         static readonly Rect Wire = new Rect(289f, 63f, 85f, 163f);
         static readonly Rect Branch = new Rect(300f, 202f, 42f, 19f);
