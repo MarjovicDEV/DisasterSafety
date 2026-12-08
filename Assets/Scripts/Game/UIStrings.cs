@@ -217,7 +217,7 @@ namespace DisasterSafety.Game
         /// <summary>What the Barangay Tanod says through the megaphone in Typhoon Hard 5's Safe Act-out, the all-clear (design H5).</summary>
         public const string WarningTanodAllClear = "It is safe to go home now."; // TY-55, TY-18
         /// <summary>The Student tells Dad about the fallen wire in Typhoon Hard 6 (no judging words, no Stars).</summary>
-        public const string ActOutDadWire = "Dad, a wire!";
+        public const string ActOutDadWire = "Dad, a wire!"; // TY-44, TY-56
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Student feels the closed door with the back of the hand (Fire Hard 2).</summary>
