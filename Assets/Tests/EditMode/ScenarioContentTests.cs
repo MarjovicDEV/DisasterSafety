@@ -167,9 +167,10 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("kitchen"), Is.False);
         }
 
-        // Fire Hard 4 keeps its four keys, and Typhoon Easy 2 adds its own two: one key names one Act-out.
+        // Fire Hard 4 keeps its four keys, Typhoon Easy 2 adds its own two, and Typhoon Hard 7 its own four after them:
+        // one key names one Act-out.
         [Test]
-        public void Yard_IsAKnownSettingWithFireHard4AndTyphoonEasy2SpotsAndNeverShakes()
+        public void Yard_IsAKnownSettingWithFireHard4AndTyphoonEasy2AndHard7SpotsAndNeverShakes()
         {
             Assert.That(ScenarioSettings.IsKnown("yard"), Is.True);
             Assert.That(ScenarioSettings.ActionArtKey("yard"), Is.EqualTo("yard_v2"));
@@ -177,6 +178,7 @@ namespace DisasterSafety.Tests
             {
                 "run_help", "stop_drop_roll", "beat_hands", "wave_arms",
                 "bring_inside", "play_ball",
+                "stay_mom", "roof_sheet", "enter_shed", "sweep_glass",
             }));
             Assert.That(ScenarioSettings.CanShake("yard"), Is.False);
         }
@@ -204,14 +206,18 @@ namespace DisasterSafety.Tests
         }
 
         // Typhoon Hard 1 (design H1): the Fire street redrawn for the storm, with the shutters closed, no food vendor,
-        // an evacuation route sign and a path toward the creek. It has its own keys and never shakes.
+        // an evacuation route sign and a path toward the creek. It has its own keys and never shakes. Typhoon Hard 6 (design
+        // H6, the fallen wire) adds its own four after Hard 1's.
         [Test]
-        public void StreetStorm_IsAKnownSettingWithTyphoonHard1SpotsAndNeverShakes()
+        public void StreetStorm_IsAKnownSettingWithTyphoonHard1AndHard6SpotsAndNeverShakes()
         {
             Assert.That(ScenarioSettings.IsKnown("street_storm"), Is.True);
             Assert.That(ScenarioSettings.ActionArtKey("street_storm"), Is.EqualTo("street_storm_v2"));
-            Assert.That(ScenarioSettings.ActionSpots("street_storm"),
-                Is.EqualTo(new[] { "evac_route", "back_for_toy", "creek_shortcut", "stay_home" }));
+            Assert.That(ScenarioSettings.ActionSpots("street_storm"), Is.EqualTo(new[]
+            {
+                "evac_route", "back_for_toy", "creek_shortcut", "stay_home",
+                "poke_stick", "move_branch", "puddle", "tell_dad_wire",
+            }));
             Assert.That(ScenarioSettings.CanShake("street_storm"), Is.False);
         }
 
@@ -326,11 +332,12 @@ namespace DisasterSafety.Tests
                 "Typhoon/Easy/1", "Typhoon/Easy/2", "Typhoon/Easy/3",
                 "Typhoon/Normal/1", "Typhoon/Normal/2", "Typhoon/Normal/3", "Typhoon/Normal/4", "Typhoon/Normal/5",
                 "Typhoon/Hard/1", "Typhoon/Hard/2", "Typhoon/Hard/3", "Typhoon/Hard/4", "Typhoon/Hard/5",
+                "Typhoon/Hard/6", "Typhoon/Hard/7",
             }));
             foreach (var level in new[]
             {
                 "Easy/1", "Easy/2", "Easy/3", "Normal/1", "Normal/2", "Normal/3", "Normal/4", "Normal/5",
-                "Hard/1", "Hard/2", "Hard/3", "Hard/4", "Hard/5",
+                "Hard/1", "Hard/2", "Hard/3", "Hard/4", "Hard/5", "Hard/6", "Hard/7",
             })
                 Assert.That(File.Exists(Path.Combine(ScenarioFolder, "Typhoon", level + ".json")), Is.True, level);
         }
@@ -386,6 +393,10 @@ namespace DisasterSafety.Tests
         [TestCase("Hard/4", "home", "during", "go_play get_bike listen_radio visit_friend", "listen_radio")]
         // Hard 5: design H5, with the Hard wording approved on 2026-12-07. The draft's order wins over the ticket's.
         [TestCase("Hard/5", "evacuation_area", "after", "follow_neighbors wait_tanod run_play find_friend", "wait_tanod")]
+        // Hard 6 and Hard 7: design H6 and H7, with the Hard wording approved on 2026-12-07. The draft's order wins over the
+        // ticket's: Hard 6's Safe Choice is in slot 4 and Hard 7's in slot 1.
+        [TestCase("Hard/6", "street_storm", "after", "poke_stick move_branch puddle tell_dad_wire", "tell_dad_wire")]
+        [TestCase("Hard/7", "yard", "after", "stay_mom roof_sheet enter_shed sweep_glass", "stay_mom")]
         public void TyphoonChoices_MatchTheApprovedLevel(string level, string setting, string phase, string ids, string safe)
         {
             var s = Load(Path.Combine(ScenarioFolder, "Typhoon", level + ".json"));
@@ -478,6 +489,22 @@ namespace DisasterSafety.Tests
             "The storm can leave fallen wires outside. Wait for the all-clear.", "TY-55 TY-56")]
         [TestCase("Hard/5", "find_friend", "Look for your friend alone", "icon_typhoon_find_friend", "find_friend",
             "Stay with your family at the Evacuation Center. Ask a Grown-up to help.", "TY-54")]
+        [TestCase("Hard/6", "poke_stick", "Poke it with a stick", "icon_typhoon_poke_stick", "poke_stick",
+            "A fallen wire can shock you through a stick. Stay far away.", "TY-44")]
+        [TestCase("Hard/6", "move_branch", "Move the branch off the wire", "icon_typhoon_move_branch", "move_branch",
+            "Anything that touches the wire can shock you. Stay far away.", "TY-44")]
+        [TestCase("Hard/6", "puddle", "Walk through the puddle by it", "icon_typhoon_puddle", "puddle",
+            "Water near a fallen wire can carry electricity. Stay out of it.", "TY-45")]
+        [TestCase("Hard/6", "tell_dad_wire", "Stay away and tell Dad", "icon_typhoon_tell_dad_wire", "tell_dad_wire",
+            "You stayed far away and told Dad. He called 911 for help.", "TY-44 TY-65")]
+        [TestCase("Hard/7", "stay_mom", "Stay with Mom while Dad checks", "icon_typhoon_stay_mom", "stay_mom",
+            "Dad checks the shed first. You are safe with Mom.", "TY-57 TY-59")]
+        [TestCase("Hard/7", "roof_sheet", "Pick up the roof sheet", "icon_typhoon_roof_sheet", "roof_sheet",
+            "Children do not do cleanup work. Let Dad do it.", "TY-59")]
+        [TestCase("Hard/7", "enter_shed", "Go into the broken shed", "icon_typhoon_enter_shed", "enter_shed",
+            "A broken building must be checked first. Stay out of it.", "TY-57")]
+        [TestCase("Hard/7", "sweep_glass", "Sweep up the broken glass", "icon_typhoon_sweep_glass", "sweep_glass",
+            "Children do not clean up after a storm. Stay with Mom.", "TY-59")]
         public void TyphoonChoices_KeepTheirApprovedWordingIconActionAndSources(
             string level, string id, string label, string icon, string action, string feedback, string sources)
         {
@@ -704,6 +731,90 @@ namespace DisasterSafety.Tests
                 Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
         }
 
+        // Hard 6 is an "after" Level (design H6) on the storm street: the wire lies on the road with the branch on it, near
+        // the puddle. Nothing shakes and no Rain or Wind starts. The Student's line to Dad is UIStrings.ActOutDadWire, and
+        // Dad's 911 call is shown by his phone pose. The Safe Choice is in slot 4, as in the approved draft.
+        [Test]
+        public void TyphoonHard6_KeepsItsApprovedCaptionHintAndLesson_AndFourChoices()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon/Hard/6.json"));
+            Assert.That(s.phase, Is.EqualTo("after"));
+            Assert.That(s.setting, Is.EqualTo("street_storm"));
+            Assert.That(s.StartsTyphoonEffect, Is.False, "an \"after\" Level shows its layers still");
+            Assert.That(s.Shakes, Is.False, "the storm street never shakes");
+            Assert.That(s.choices.Length, Is.EqualTo(4));
+            Assert.That(s.choices[3].safe, Is.True, "the Safe Choice is in slot 4");
+            Assert.That(s.goal.text, Is.EqualTo("Stay away from fallen wires after a typhoon."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "TY-44", "TY-56" }));
+            Assert.That(s.intro.text, Is.EqualTo("After the typhoon, a wire lies on the road near a puddle."));
+            Assert.That(s.intro.sources, Is.EqualTo(new[] { "TY-56" }));
+            Assert.That(s.hint.text, Is.EqualTo("A fallen wire can still carry electricity."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "TY-44", "TY-56" }));
+            Assert.That(s.lesson.text, Is.EqualTo(
+                "Stay far from fallen wires and the water near them. Tell a Grown-up, who calls 911."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-44", "TY-45", "TY-65" }));
+            foreach (var icon in s.choices.Select(c => c.icon))
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+        }
+
+        // Hard 7 is an "after" Level (design H7) in the yard: the shed is broken, and the roof sheet and the glass lie on
+        // the grass. Dad checks the shed. The Safe Choice is in slot 1, as in the approved draft.
+        [Test]
+        public void TyphoonHard7_KeepsItsApprovedCaptionHintAndLesson_AndFourChoices()
+        {
+            var s = Load(Path.Combine(ScenarioFolder, "Typhoon/Hard/7.json"));
+            Assert.That(s.phase, Is.EqualTo("after"));
+            Assert.That(s.setting, Is.EqualTo("yard"));
+            Assert.That(s.StartsTyphoonEffect, Is.False, "an \"after\" Level shows its layers still");
+            Assert.That(s.Shakes, Is.False, "the yard never shakes");
+            Assert.That(s.choices.Length, Is.EqualTo(4));
+            Assert.That(s.choices[0].safe, Is.True, "the Safe Choice is in slot 1");
+            Assert.That(s.goal.text, Is.EqualTo("Let Grown-ups check the damage after a typhoon."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "TY-57", "TY-59" }));
+            Assert.That(s.intro.text, Is.EqualTo("The shed is broken. Glass lies on the grass."));
+            Assert.That(s.intro.sources ?? System.Array.Empty<string>(), Is.Empty, "a story line, with no finding");
+            Assert.That(s.hint.text, Is.EqualTo("Cleanup after a storm is work for Grown-ups."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "TY-59" }));
+            Assert.That(s.lesson.text, Is.EqualTo(
+                "Children do not do cleanup work. Stay with your family while Grown-ups check the damage."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-59", "TY-57" }));
+            foreach (var icon in s.choices.Select(c => c.icon))
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+        }
+
+        // TY-65: the hotline is 911. No Typhoon Scenario and no Typhoon line in UIStrings names any other number of three
+        // or more digits, such as another hotline.
+        static readonly string[] TyphoonStrings =
+        {
+            "TyphoonSoundCredit", "WarningClassesSuspended", "ActOutTellMomTyphoon", "WarningTanodCreek", "ActOutTellMomTanod",
+            "WarningRadioStayInside", "WarningTanodAllClear", "ActOutDadWire",
+        };
+
+        [Test]
+        public void TyphoonText_NamesNoHotlineBut911()
+        {
+            var checkedLevels = 0;
+            foreach (var path in Files())
+            {
+                var scenario = Load(path);
+                if (!scenario.TryGetLevel(out var level) || level.Episode != Episode.Typhoon) continue;
+                checkedLevels++;
+                foreach (var text in AllText(scenario).Where(t => t != null))
+                    foreach (Match number in Regex.Matches(text, @"\d{3,}"))
+                        Assert.That(number.Value, Is.EqualTo("911"), path + ": " + text);
+            }
+            Assert.That(checkedLevels, Is.GreaterThanOrEqualTo(15), "every Typhoon Scenario was read");
+            foreach (var name in TyphoonStrings)
+            {
+                var value = Strings()?.GetField(name)?.GetRawConstantValue() as string;
+                Assert.That(value, Is.Not.Null, name);
+                foreach (Match number in Regex.Matches(value, @"\d{3,}"))
+                    Assert.That(number.Value, Is.EqualTo("911"), name + ": " + value);
+            }
+            var hard6 = Load(Path.Combine(ScenarioFolder, "Typhoon/Hard/6.json"));
+            Assert.That(hard6.lesson.text, Does.Contain("911"), "Hard 6 names the hotline");
+        }
+
         // Every Typhoon Hard Level offers four Choices (ADR 0002), with one Safe Choice.
         [Test]
         public void TyphoonHardLevels_OfferFourChoices()
@@ -729,6 +840,8 @@ namespace DisasterSafety.Tests
         [TestCase("WarningRadioStayInside", "Stay inside.")]
         // Hard 5: the Tanod's all-clear through the megaphone, in the Safe Act-out only (TY-55, TY-18).
         [TestCase("WarningTanodAllClear", "It is safe to go home now.")]
+        // Hard 6: the Student's line to Dad, which follows the Reaction rule (no judging words, no Stars).
+        [TestCase("ActOutDadWire", "Dad, a wire!")]
         public void TyphoonWarnings_MatchTheApprovedWording(string name, string line)
         {
             var value = Strings()?.GetField(name)?.GetRawConstantValue() as string;
@@ -744,6 +857,7 @@ namespace DisasterSafety.Tests
         [TestCase("WarningTanodCreek")]
         [TestCase("WarningRadioStayInside")]
         [TestCase("WarningTanodAllClear")]
+        [TestCase("ActOutDadWire")]
         public void TyphoonWarnings_UseOnlyPixelFontCharacters(string name)
         {
             var value = Strings()?.GetField(name)?.GetRawConstantValue() as string;
