@@ -41,7 +41,7 @@ The place a Scenario happens, such as the classroom or the corridor. The Setting
 _Avoid_: Location, map, background (the background is only the picture)
 
 **Phase**:
-When a Scenario happens compared with the disaster: before, during, or after. In an Earthquake "during" Scenario the scene shakes; in a Fire "during" Scenario Smoke drifts in, the Fire Bell rings, someone shouts "Fire!" or the Student sees the Flames, and small Flames burn at one side, with no shake; in a Typhoon "during" Scenario Rain, Wind and Dark Sky fade in, a Wind Signal warning is given, and nothing shakes; in a Landslide "during" Scenario Rain and Dark Sky fade in with a Slide Sign or Muddy Runoff, and nothing shakes. A "before" or "after" Scenario starts still, though a Typhoon one may already show Dark Sky or light Wind.
+When a Scenario happens compared with the disaster: before, during, or after. In an Earthquake "during" Scenario the scene shakes; in a Fire "during" Scenario Smoke drifts in, the Fire Bell rings, someone shouts "Fire!" or the Student sees the Flames, and small Flames burn at one side, with no shake; in a Typhoon "during" Scenario Rain, Wind and Dark Sky fade in, a Wind Signal warning is given, and nothing shakes; in a Flood "during" Scenario Rain, Dark Sky and Floodwater fade in, and nothing shakes; in a Landslide "during" Scenario Rain and Dark Sky fade in with a Slide Sign or Muddy Runoff, and nothing shakes. A "before" or "after" Scenario starts still, though a Typhoon one may already show Dark Sky or light Wind.
 _Avoid_: Stage, step, timing
 
 **Evacuation Area**:
@@ -129,7 +129,7 @@ PAGASA's Tropical Cyclone Wind Signal, No. 1 to No. 5, raised for an area before
 _Avoid_: Storm signal, typhoon signal, PSWS, TCWS (in Learner text)
 
 **Rain**:
-In a Typhoon Level, the light or heavy streaks of falling rain drawn over the scene. A per-Level layer like Smoke, not a separate Setting.
+In a Typhoon, Flood or Landslide Level, the light or heavy streaks of falling rain drawn over the scene. A per-Level layer like Smoke, not a separate Setting.
 _Avoid_: Storm, downpour
 
 **Wind**:
@@ -137,7 +137,7 @@ In a Typhoon Level, the layer that makes trees, curtains, clothes and loose thin
 _Avoid_: Gust layer, storm effect
 
 **Dark Sky**:
-In a Typhoon Level, the grey tint on the sky and on the windows before, during and just after the storm. A per-Level layer; Night is the Fire layer for darkness indoors.
+In a Typhoon, Flood or Landslide Level, the grey tint on the sky and on the windows before, during and just after the storm. A per-Level layer; Night is the Fire layer for darkness indoors.
 _Avoid_: Overcast, gloom
 
 **Floodwater**:
