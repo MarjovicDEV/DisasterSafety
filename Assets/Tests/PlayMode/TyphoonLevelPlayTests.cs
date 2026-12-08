@@ -2521,6 +2521,344 @@ namespace DisasterSafety.Tests
             Assert.That(c.Attempt.LastChoiceSafe, Is.True);
         }
 
+        // ------------------------------------------------------------------------------------------------------------
+        // Hard 5, waiting at the Evacuation Center for the Tanod's all-clear.
+
+        static readonly LevelId HardFive = new LevelId(Episode.Typhoon, Difficulty.Hard, 5);
+        static readonly LevelId EarthquakeHardSeven = new LevelId(Episode.Earthquake, Difficulty.Hard, 7);
+
+        // Hard 5's places in the evacuation area (Typhoon Batch 10): the Student starts on the mat at (185,236), Mom sits
+        // at (132,236), and the Safe ending sits beside her at (164,236). The Tanod walks in from (442,218) via (366,218)
+        // to (231,218) by the mat. The leaving family walks from (279,148) to (370,148), top left of its 22 x 31 frames.
+        const float HardFiveStartX = 185f, HardFiveY = 230f - 236f, HardFiveMomX = 132f, HardFiveSitX = 164f;
+        const float HardFiveTanodFromX = 442f, HardFiveTanodViaX = 366f, HardFiveTanodX = 231f, HardFiveTanodY = 230f - 218f;
+        static readonly Rect FamilyStart = new Rect(279f, 148f, 22f, 31f);
+        const float FamilyEndX = 370f;
+        // The court paint inside its white lines (bg_evacuation_area): x 25 to 416, from row 166 down.
+        const float CourtLeft = 25f, CourtRight = 416f, CourtTop = 166f;
+        const string TanodAllClear = "It is safe to go home now.";
+
+        static GrownUpActor HardFiveTanod(LevelController c) =>
+            Array.Find(c.ActiveSetting.GetComponentsInChildren<GrownUpActor>(true),
+                g => g.kind == GrownUpKind.Tanod && g.gameObject.activeInHierarchy);
+
+        static LevelProp Family(LevelController c) => Prop(c, "typhoon_leaving_family");
+
+        // The feet of a person inside the court paint, and the whole frame between its side lines.
+        static void AssertOnTheCourt(Rect frame, string who, string when)
+        {
+            Assert.That(frame.xMin, Is.GreaterThanOrEqualTo(CourtLeft), when + ": " + who + " stays inside the left line");
+            Assert.That(frame.xMax, Is.LessThanOrEqualTo(CourtRight), when + ": " + who + " stays inside the right line");
+            Assert.That(frame.yMax, Is.GreaterThanOrEqualTo(CourtTop), when + ": " + who + "'s feet stay on the court");
+        }
+
+        // Every frame of Hard 5: still air (no Rain, no Wind, no leaves, no loops), the Student and the family on the
+        // court, the family on its row walking right, and no prop but the family moving, so nothing passes near a person.
+        static void AssertHardFiveFrame(LevelController c, bool tanodMayShow, string when)
+        {
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon.layers.darkSky.gameObject.activeInHierarchy, Is.True, when + ": the Dark Sky");
+            Assert.That(typhoon.layers.rain == null || !typhoon.layers.rain.gameObject.activeInHierarchy, Is.True, when + ": no Rain");
+            Assert.That(Array.TrueForAll(typhoon.layers.leaves ?? Array.Empty<UnityEngine.UI.Image>(),
+                l => l == null || !l.gameObject.activeInHierarchy), Is.True, when + ": no leaves in the still air");
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying || AudioManager.WeatherQuiet, Is.False,
+                when + ": no rain or wind loop");
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True, when + ": nothing shakes");
+            AssertOnTheCourt(StudentFrame(c), "the Student", when);
+            var family = PropArtFrame(Family(c));
+            Assert.That(family.y, Is.EqualTo(FamilyStart.y), when + ": the family keeps its row");
+            Assert.That(family.x, Is.InRange(FamilyStart.x, FamilyEndX), when + ": the family walks from 279 to 370");
+            AssertOnTheCourt(family, "the family", when);
+            foreach (var prop in c.ActiveSetting.ActiveProps)
+                if (prop != null && prop.key != "typhoon_leaving_family")
+                    Assert.That(prop.AtStart, Is.True, when + ": " + prop.key + " stays still");
+            var tanod = HardFiveTanod(c);
+            if (!tanodMayShow) Assert.That(Shown(tanod), Is.False, when + ": the Tanod stays out of sight");
+            Assert.That(LevelMom(c).AtStart, Is.True, when + ": Mom stays sitting on the mat");
+        }
+
+        static IEnumerator WaitInHardFive(LevelController c, Func<bool> condition, string what, float timeout, bool tanodMayShow = false)
+        {
+            for (var t = 0f; t < timeout && !condition(); t += Time.unscaledDeltaTime)
+            {
+                AssertHardFiveFrame(c, tanodMayShow, what);
+                yield return null;
+            }
+            Assert.That(condition(), Is.True, "timed out waiting for " + what);
+            AssertHardFiveFrame(c, tanodMayShow, what);
+        }
+
+        static void AssertHardFiveAtStart(LevelController c, string when)
+        {
+            Assert.That(c.Student.X, Is.EqualTo(HardFiveStartX), when + ": the Student's start on the mat");
+            Assert.That(c.Student.Y, Is.EqualTo(HardFiveY), when);
+            var mom = LevelMom(c);
+            Assert.That(mom.X, Is.EqualTo(HardFiveMomX), when + ": Mom sits on the mat");
+            Assert.That(mom.Y, Is.EqualTo(HardFiveY), when);
+            Assert.That(mom.Pose, Is.EqualTo(GrownUpPose.Sit), when);
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_sit_"), when);
+            var tanod = HardFiveTanod(c);
+            Assert.That(tanod, Is.Not.Null, when + ": the Tanod is in the Hard 5 cast");
+            // Out of sight he has no place on the court; the Safe Act-out stages him at (442,218) before his walk.
+            Assert.That(Shown(tanod), Is.False, when + ": the Tanod is out of sight");
+            Assert.That(tanod.startX + " " + tanod.startY, Is.EqualTo(HardFiveTanodFromX + " " + HardFiveTanodY), when + ": his start");
+            Assert.That(tanod.bubble.gameObject.activeSelf, Is.False, when + ": no all-clear yet");
+        }
+
+        [Test]
+        public void TyphoonHard5_IsPlayable_AsAnAfterLevelInTheEvacuationArea()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.Playable.IsPlayable(HardFive), Is.True);
+            Assert.That(library.TryGet(HardFive, out var scenario), Is.True);
+            Assert.That(scenario.setting, Is.EqualTo("evacuation_area"));
+            Assert.That(scenario.phase, Is.EqualTo(ScenarioPhases.After));
+            Assert.That(scenario.StartsTyphoonEffect, Is.False, "an \"after\" Level starts still");
+            Assert.That(scenario.Shakes, Is.False);
+        }
+
+        // Design H5 and T3: the rain has stopped. The Dark Sky shows still from the first frame with no Rain, no Wind, no
+        // leaves and no loop, nothing shakes, and the Action Bar shows after 1 second. Mom sits on the mat, the Tanod is
+        // out of sight, and the leaving family walks right across the back of the court.
+        [UnityTest]
+        public IEnumerator TyphoonHard5_StartsStill_WithTheDarkSkyAndNoLoops_ThenTheActionBarAfterOneSecond()
+        {
+            yield return StartLevel(HardFive);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("evacuation_area_v2"));
+            var typhoon = c.ActiveSetting.ActiveTyphoon;
+            Assert.That(typhoon, Is.Not.Null, "Hard 5 shows the Typhoon layers");
+            Assert.That(typhoon.Rain, Is.EqualTo(TyphoonRain.None));
+            Assert.That(typhoon.Wind, Is.False);
+            Assert.That(typhoon.layers.opacity.alpha, Is.EqualTo(1f), "the Dark Sky shows from the first frame");
+            Assert.That(typhoon.layers.darkSky.sprite.name, Is.EqualTo("typhoon_dark_sky_evacuation_area"));
+            Assert.That(ArtRectOf(typhoon.layers.darkSky.rectTransform), Is.EqualTo(new Rect(0f, 0f, 480f, 270f)), "the mask at (0,0)");
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying || AudioManager.WeatherQuiet, Is.False,
+                "StartStill with no Rain and no Wind plays no loop");
+            AssertHardFiveAtStart(c, "start");
+            // The family walks from the cast's first frame, so a few loading frames may already have moved it a step.
+            var familyNow = PropArtFrame(Family(c));
+            Assert.That(familyNow.y, Is.EqualTo(FamilyStart.y), "the family walks on row 148");
+            Assert.That(familyNow.x, Is.InRange(FamilyStart.x, FamilyStart.x + 8f), "the family starts at (279,148)");
+            Assert.That(familyNow.size, Is.EqualTo(FamilyStart.size));
+            Assert.That(Family(c).image.sprite.name, Does.StartWith("evacuation_area_leaving_"));
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(),
+                i => i.sprite != null && (i.sprite.name.StartsWith("evacuation_area_radio")
+                                          || i.sprite.name.StartsWith("evacuation_area_neighbours"))), Is.False,
+                "no Earthquake Hard 7 radio or chatting neighbours");
+            Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False);
+
+            var surprised = false;
+            var lastFamilyX = FamilyStart.x;
+            while (!c.actionBar.IsVisible && Time.unscaledTime - started < 6f)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no line before the Action Bar");
+                AssertHardFiveFrame(c, false, "the start");
+                var familyX = PropArtFrame(Family(c)).x;
+                Assert.That(familyX, Is.GreaterThanOrEqualTo(lastFamilyX), "the family walks right, toward the open side");
+                lastFamilyX = familyX;
+                yield return null;
+            }
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f / TestPlaySpeed.Value), "the Action Bar waits 1 second");
+            Assert.That(surprised, Is.False, "an \"after\" Level starts still");
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4), "a Hard Level shows four Choices");
+            yield return WaitInHardFive(c, () => PropArtFrame(Family(c)).x == FamilyEndX, "the family reaches (370,148)", 15f);
+            yield return Wait(0.5f);
+            Assert.That(PropArtFrame(Family(c)).x, Is.EqualTo(FamilyEndX), "the family stops inside the court");
+            Assert.That(Family(c).image.sprite.name, Is.EqualTo("evacuation_area_leaving_0"), "and stands on its first frame");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard5_SafeChoice_SitsBesideMom_ThenTheTanodGivesTheAllClear_Boy() => PlayHardFiveSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard5_SafeChoice_SitsBesideMom_ThenTheTanodGivesTheAllClear_Girl() => PlayHardFiveSafe(StudentKind.Girl);
+
+        // Design H5 (Typhoon Batch 10): the Student walks to (164,236) and sits beside Mom. Only then does the Tanod walk
+        // in from (442,218) via (366,218) to (231,218) by the mat. He holds the megaphone pose and says the all-clear in
+        // his own bubble with the voice blip, while the Student's bubble stays hidden. Then "I'm safe!".
+        IEnumerator PlayHardFiveSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardFive, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = LevelMom(c);
+            var tanod = HardFiveTanod(c);
+            var prefix = kind == StudentKind.Boy ? "boy_" : "girl_";
+
+            Tap(c, "wait_tanod");
+            yield return WaitInHardFive(c, () => c.Student.Pose == StudentPose.Sit, "the Student sits beside Mom", 10f);
+            Assert.That(c.Student.X, Is.EqualTo(HardFiveSitX), "the sitting place by Mom");
+            Assert.That(c.Student.Y, Is.EqualTo(HardFiveY));
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "sit_"));
+            Assert.That(Gap(StudentFrame(c), GrownUpFrame(mom)), Is.LessThanOrEqualTo(4f), "beside Mom");
+            Assert.That(Shown(tanod), Is.False, "the Tanod comes only after the Student sits");
+
+            yield return WaitInHardFive(c, () => Shown(tanod), "the Tanod walks in", 5f, tanodMayShow: true);
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit), "the Student stays sitting");
+            var passedVia = false;
+            var lastX = tanod.X;
+            while (!(tanod.bubble.gameObject.activeSelf))
+            {
+                AssertHardFiveFrame(c, true, "the Tanod's walk");
+                Assert.That(tanod.X, Is.LessThanOrEqualTo(lastX), "he walks left toward the mat");
+                Assert.That(tanod.Y, Is.EqualTo(HardFiveTanodY), "on his row");
+                passedVia |= Mathf.Approximately(tanod.X, HardFiveTanodViaX);
+                lastX = tanod.X;
+                yield return null;
+            }
+            Assert.That(passedVia || lastX < HardFiveTanodViaX, Is.True, "he passes (366,218)");
+            Assert.That(tanod.X, Is.EqualTo(HardFiveTanodX), "he stops by the mat");
+            Assert.That(tanod.Y, Is.EqualTo(HardFiveTanodY));
+            Assert.That(tanod.Pose, Is.EqualTo(GrownUpPose.Megaphone), "the megaphone pose");
+            Assert.That(tanod.CurrentSprite.name, Does.StartWith("tanod_megaphone_"));
+            Assert.That(tanod.bubble.Line, Is.EqualTo(TanodAllClear));
+            Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "one speaker at a time");
+            Assert.That(Gap(GrownUpFrame(tanod), StudentFrame(c)), Is.GreaterThan(30f), "he stops clear of the Student");
+            AssertTanodBubbleClear(c, tanod);
+
+            yield return WaitInHardFive(c, () => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 10f, tanodMayShow: true);
+            Assert.That(tanod.bubble.gameObject.activeSelf, Is.False, "the all-clear has ended");
+            Assert.That(c.Student.X, Is.EqualTo(HardFiveSitX));
+            Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Sit));
+            AssertHardReaction(c, HardFiveSafeReaction, "beside Mom");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        // The Safe Reaction is centred at (164,177), below the tents and above Mom's and the Student's heads.
+        static readonly Vector2 HardFiveSafeReaction = new Vector2(164f, 177f);
+
+        // The Tanod's bubble: 130 x 26 art pixels, its top centre at (148,163), left of the Tanod. It stays clear of the
+        // Caption (down to row 115 at 2400 x 1080), the Hint (x 212 to 268, rows 119 to 139), the tents and the people.
+        static readonly Rect TanodBubble = new Rect(83f, 163f, 130f, 26f);
+
+        static void AssertTanodBubbleClear(LevelController c, GrownUpActor tanod)
+        {
+            // The bubble hangs from its top centre, anchored to the upper left of the cast.
+            var r = (RectTransform)tanod.bubble.transform;
+            var bubble = new Rect(r.anchoredPosition.x / 4f - r.sizeDelta.x / 8f, -r.anchoredPosition.y / 4f,
+                r.sizeDelta.x / 4f, r.sizeDelta.y / 4f);
+            Assert.That(bubble, Is.EqualTo(TanodBubble), "the Tanod's bubble");
+            Assert.That(bubble.yMin, Is.GreaterThan(139f), "below the Hint and the Caption at 2400 x 1080");
+            Assert.That(bubble.xMax, Is.LessThanOrEqualTo(GrownUpFrame(tanod).xMin), "beside the Tanod, not over him");
+        }
+
+        [UnityTest]
+        public IEnumerator TyphoonHard5_UnsafeChoices_StopOnTheCourt_AndTryAgainResetsEveryone_Boy() =>
+            PlayHardFiveUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator TyphoonHard5_UnsafeChoices_StopOnTheCourt_AndTryAgainResetsEveryone_Girl() =>
+            PlayHardFiveUnsafe(StudentKind.Girl);
+
+        // Follow the neighbors walks toward the open side after them and stops at (388,229), short of the court edge. Run
+        // out to play run-starts toward the open side and stops at (75,226). Look for your friend walks toward the gap
+        // between the tents and stops at (190,175), left of the Hint at 2400 x 1080. Nobody leaves the court, the Tanod never shows, and Try Again puts everyone back.
+        IEnumerator PlayHardFiveUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardFive, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+
+            foreach (var (action, stopX, stopY, reaction) in HardFiveStops)
+            {
+                Tap(c, action);
+                var ran = false;
+                yield return WaitInHardFive(c, () =>
+                {
+                    ran |= action == "run_play" && c.Student.IsWalking;
+                    return c.Student.bubble.gameObject.activeSelf && c.Student.bubble.Line == UIStrings.ReactionWait;
+                }, "Hmm, wait...", 15f);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on the court");
+                Assert.That(c.Student.Y, Is.EqualTo(230f - stopY), action);
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Wait), action);
+                AssertOnTheCourt(StudentFrame(c), "the Student", action);
+                AssertHardReaction(c, reaction, action);
+                if (action == "run_play") Assert.That(ran, Is.True, "the run-start");
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+
+                c.tryAgainButton.onClick.Invoke();
+                var familyBack = false;
+                yield return WaitInHardFive(c, () =>
+                {
+                    familyBack |= PropArtFrame(Family(c)).x == FamilyStart.x;
+                    return c.actionBar.IsVisible && !c.Student.IsWalking;
+                }, action + ": Try Again", 15f);
+                AssertHardFiveAtStart(c, action + ", after Try Again");
+                Assert.That(familyBack, Is.True, action + ": the family goes back to its start");
+                Assert.That(c.Student.Pose, Is.EqualTo(StudentPose.Idle), action + ": the Student stands again");
+            }
+        }
+
+        static readonly (string action, float x, float y, Vector2 reaction)[] HardFiveStops =
+        {
+            ("follow_neighbors", 388f, 229f, new Vector2(337f, 194f)),
+            ("run_play", 75f, 226f, new Vector2(83f, 147f)),
+            ("find_friend", 190f, 175f, new Vector2(241f, 156f)),
+        };
+
+        [UnityTest]
+        public IEnumerator TyphoonHard5_TryAgainAfterTheStop_ThenTheSafeChoice_StillGivesTheAllClear()
+        {
+            yield return StartLevel(HardFive);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Tap(c, "follow_neighbors");
+            yield return FeedbackShown(c);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            AssertHardFiveAtStart(c, "after Try Again");
+            var tanod = HardFiveTanod(c);
+            var said = false;
+            Tap(c, "wait_tanod");
+            yield return WaitInHardFive(c, () =>
+            {
+                said |= tanod.bubble.gameObject.activeSelf && tanod.bubble.Line == TanodAllClear;
+                return c.Student.bubble.Line == UIStrings.ReactionSafe;
+            }, "I'm safe!", 25f, tanodMayShow: true);
+            Assert.That(said, Is.True, "the Tanod gives the all-clear");
+            Assert.That(c.Student.X, Is.EqualTo(HardFiveSitX));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Earthquake Hard 7 still plays in the evacuation area as before: its start, Mom on the mat with the radio, the
+        // chatting neighbours, and none of the Dark Sky, the Tanod or the leaving family.
+        [UnityTest]
+        public IEnumerator EarthquakeHard7_StaysInTheEvacuationArea_WithNoTyphoonCast()
+        {
+            yield return StartLevel(EarthquakeHardSeven);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("evacuation_area_v2"));
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(c.Student.X, Is.EqualTo(228f), "Earthquake Hard 7's start");
+            Assert.That(c.Student.Y, Is.EqualTo(0f));
+            var mom = LevelMom(c);
+            Assert.That(mom, Is.Not.Null);
+            Assert.That(mom.X + " " + mom.Y + " " + mom.Pose, Is.EqualTo("118 -6 Sit"));
+            Assert.That(PropVisible(c, "radio"), Is.True, "the radio on the mat");
+            Assert.That(PropVisible(c, "radio_on"), Is.False);
+            var images = c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>();
+            Assert.That(Array.Exists(images, i => i.sprite != null && i.sprite.name.StartsWith("evacuation_area_neighbours")),
+                Is.True, "the chatting neighbours");
+            Assert.That(Array.Exists(images, i => i.sprite != null && (i.sprite.name.StartsWith("typhoon_")
+                || i.sprite.name.StartsWith("evacuation_area_leaving") || i.sprite.name.StartsWith("tanod_"))), Is.False,
+                "no Dark Sky, family or Tanod");
+            Assert.That(Array.Exists(c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(), l => l != null), Is.False);
+            foreach (var key in new[] { "go_home", "radio", "rumor", "phone_all_day" })
+                Assert.That(c.ActiveSetting.ActOutFor(key), Is.Not.Null, key);
+            yield return ActionBarShown(c);
+            Assert.That(c.Attempt.Scenario.choices.Length, Is.EqualTo(4));
+        }
+
         [UnityTest]
         public IEnumerator TyphoonLoops_StopWhenTheLearnerLeavesForAnEarthquakeLevel_WhichStillShakes()
         {
