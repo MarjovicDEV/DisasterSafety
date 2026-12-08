@@ -19,7 +19,6 @@ return function(L, root, only)
   local function street(x,y)
     local shore = 228 + math.floor(7*math.sin(y/7)+2*math.sin(y/3))
     return x>=90 and x<=shore and y >= 149 and y <= 187
-        and not (x>=150 and x<=155 and y<=153)
   end
   local function surface(mask,f,moving)
     local img=L.newImage(480,270)

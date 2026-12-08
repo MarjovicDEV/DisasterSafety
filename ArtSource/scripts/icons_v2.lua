@@ -1083,9 +1083,15 @@ return function(L, ST)
     L.poly(toy,{2,10,5,10,7,7,11,7,13,10,15,11,15,14,2,14},P.red)
     L.hline(toy,7,10,9,P.glass2)
     for _,x in ipairs({5,12}) do L.circle(toy,x,13,2,O);L.px(toy,x,13,P.gray1) end
-    local path=icon("creek_shortcut")
-    L.poly(path,{1,15,6,9,9,7,6,5,7,4,12,7,9,11,8,15},P.tan)
-    for x=1,13,4 do L.line(path,x+1,8,x,2+x%3,P.green3);L.line(path,x+1,8,x+3,3,P.grass2) end
+    local ahead=icon("run_ahead")
+    L.circle(ahead,10,4,2,M.SKIN[2])
+    L.hline(ahead,9,11,2,ST.KEY.H)
+    L.line(ahead,9,7,8,9,P.blue,2)
+    L.line(ahead,10,8,13,7,P.skin1)
+    L.line(ahead,8,10,11,13,P.navy,2)
+    L.line(ahead,7,10,4,13,P.navy2,2)
+    L.outline(ahead,O)
+    for _,y in ipairs({4,7,10}) do L.hline(ahead,0,3,y,P.blue2) end
     local house=icon("stay_home")
     M.box(house,2,7,12,8,M.WOOD)
     L.poly(house,{0,8,7,1,9,1,15,8},P.green3)

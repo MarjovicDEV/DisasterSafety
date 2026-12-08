@@ -28,7 +28,7 @@ return function(L,kit)
       L.ellipse(layer,x-5,y-4,b[3]//2,b[4]//3,P.grass2)
     end
     L.outline(layer,P.ink)
-    L.blit(img,layer,234,94)
+    L.blit(img,layer,234,106)
   end
   local function street(wind)
     local img=L.newImage(480,270)
@@ -46,13 +46,6 @@ return function(L,kit)
     L.hline(img,0,479,191,P.concrete)
     for x=15,479,62 do L.line(img,x,192,x-13,269,P.concrete3) end
     L.hline(img,0,479,246,P.concrete3)
-    -- The path bends out of sight in the reeds. Its entrance faces the near lane.
-    L.poly(img,{102,137,114,137,113,152,127,176,151,198,101,198,101,175,94,155},P.brown3)
-    L.poly(img,{105,138,111,138,108,154,119,177,139,196,108,196,106,173,99,154},P.tan)
-    for x=86,113,3 do
-      L.line(img,x,145,x-3,132-x%7,P.green3)
-      L.line(img,x+1,144,x+3,134-x%4,P.grass3)
-    end
     house(img,0,122,90,73,kit.SAGE,kit.WHITE)
     house(img,388,133,94,62,kit.RED,wood)
     box(img,393,149,78,33,kit.METAL)
@@ -62,7 +55,7 @@ return function(L,kit)
     for x=386,469,12 do L.rect(img,x,142,6,5,kit.RED[2]) end
     box(img,390,182,84,5,wood)
     for _,x in ipairs({150,369}) do
-      box(img,x,62,6,92,wood)
+      box(img,x,62,6,86,wood)
       box(img,x-8,67,23,4,wood)
       for _,dx in ipairs({-5,9}) do box(img,x+dx,63,4,5,kit.METAL) end
     end
@@ -101,8 +94,8 @@ return function(L,kit)
       local changed=street(wind)
       local img=L.newImage(78,55)
       for y=0,54 do for x=0,77 do
-        local c=changed:getPixel(x+234,y+94)
-        if c~=base:getPixel(x+234,y+94) then
+        local c=changed:getPixel(x+234,y+106)
+        if c~=base:getPixel(x+234,y+106) then
           if isSky[c] then
             local pc=app.pixelColor
             local function mix(v,k) return (123*v+132*k+127)//255 end
