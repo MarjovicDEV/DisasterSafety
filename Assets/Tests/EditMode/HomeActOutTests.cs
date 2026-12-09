@@ -10,8 +10,8 @@ using UnityEngine.SceneManagement;
 namespace DisasterSafety.Tests
 {
     /// <summary>
-    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2, Normal 4 and Hard 4 and Flood Normal 2 add their Act-outs to the
-    /// living room (home).
+    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2, Normal 4 and Hard 4 and Flood Normal 2, Easy 1 and Normal 5 add their
+    /// Act-outs to the living room (home).
     /// These tests open the built Level scene and check that the Earthquake, Fire and earlier Typhoon home Act-outs
     /// stay as they were: the same keys in the same order, the same step kinds, and the same step details (a hash
     /// of every field of every step).
@@ -59,6 +59,7 @@ namespace DisasterSafety.Tests
                     "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
                     "go_play", "get_bike", "listen_radio", "visit_friend",
                     "unplug_fan", "tell_dad_water", "wipe_water",
+                    "bag_floor", "bag_up", "go_riverbank", "stay_home", "go_bridge",
                 }));
         }
 
@@ -213,6 +214,140 @@ namespace DisasterSafety.Tests
             Assert.That(water, Is.Not.Empty);
             foreach (var (at, pixels) in feet)
                 Assert.That(pixels.Min(f => water.Min(w => Vector2.Distance(f, w))), Is.GreaterThanOrEqualTo(24f), at);
+        }
+
+        // Flood Easy 1 and Normal 5 (designs E1 and N5, Flood Batch 2 in ArtSource/README-rollout.md): Rain in the window,
+        // no Floodwater, and the school bag with its workbook on the floor. The bag goes up to the high shelf.
+        static readonly (float x, float y) BagPickUp = (118f, WalkLine), BagCarry = (146f, 230f - 222f),
+            BagReach = (162f, 230f - 208f);
+
+        // A home prop's place in UI units (bottom-left in the Setting), for a top-left art place of a sprite h tall.
+        static Vector2 Place(int artX, int artY, int artHeight) =>
+            new Vector2(artX * 4f, 1080f - artY * 4f - artHeight * 4f);
+
+        LevelStart FloodStart(string level)
+        {
+            var start = System.Array.Find(home.levelStarts, s => s.level == level);
+            Assert.That(start, Is.Not.Null, level + " starts in home");
+            Assert.That(start.cast, Is.Not.Null, level);
+            Assert.That(start.typhoon, Is.Null, level);
+            Assert.That(start.flood, Is.Not.Null, level);
+            Assert.That(start.floodwater, Is.EqualTo(Floodwater.None), level + " has no Floodwater");
+            Assert.That(start.flood.water, Is.Null, level + " has no Floodwater layer");
+            Assert.That(start.wind, Is.False, "Flood has no Wind");
+            Assert.That(start.darkSky, Is.True, level);
+            Assert.That(start.flood.sky.windowFrames.Select(f => f.name), Is.EqualTo(new[]
+                { "home_window_storm_0", "home_window_storm_1", "home_window_storm_2", "home_window_storm_3" }), level);
+            Assert.That(start.props.Select(p => p.key + " " + p.gameObject.activeSelf),
+                Is.EqualTo(new[] { "flood_workbook True", "flood_school_bag True" }), level);
+            var workbook = start.props[0].transform;
+            var bag = start.props[1].transform;
+            Assert.That(workbook.parent, Is.EqualTo(bag.parent), level);
+            Assert.That(workbook.GetSiblingIndex(), Is.LessThan(bag.GetSiblingIndex()), level + ": the workbook peeks out behind the bag");
+            Assert.That(((RectTransform)bag).anchoredPosition, Is.EqualTo(Place(120, 209, 23)), level + ": the bag on the floor");
+            Assert.That(((RectTransform)workbook).anchoredPosition, Is.EqualTo(Place(124, 206, 7)), level);
+            Assert.That(start.cast.GetComponentsInChildren<UnityEngine.UI.Image>(true).Any(i => i.sprite != null
+                && i.sprite.name == "home_shelf_high"), Is.True, level + " shows the high shelf");
+            return start;
+        }
+
+        // The Safe steps that pick up the bag and its workbook, carry them to the shelf and put them up.
+        static void AssertBagGoesUpHigh(ActOut act, string level)
+        {
+            var pick = System.Array.FindIndex(act.steps, s => s.kind == ActOutStepKind.Walk
+                && (s.x, s.y) == BagPickUp);
+            Assert.That(pick, Is.GreaterThanOrEqualTo(0), level + ": walks to the bag");
+            var rest = act.steps.Skip(pick + 1).ToArray();
+            Assert.That(rest[0].kind, Is.EqualTo(ActOutStepKind.Face), level);
+            Assert.That(rest[0].faceLeft, Is.False, level + ": faces the bag");
+            Assert.That(rest[1].pose, Is.EqualTo(StudentPose.Crouch), level);
+            Assert.That(rest.Skip(2).Take(2).Select(s => s.kind + " " + s.target.name), Is.EqualTo(new[]
+                { "PropPickUp flood_workbook", "PropPickUp flood_school_bag" }), level);
+            Assert.That(rest.Skip(4).Take(2).Select(s => (s.kind, s.x, s.y)), Is.EqualTo(new[]
+            {
+                (ActOutStepKind.CarryTo, BagCarry.x, BagCarry.y), (ActOutStepKind.CarryTo, BagReach.x, BagReach.y),
+            }), level);
+            Assert.That(rest[6].pose, Is.EqualTo(StudentPose.ReachUp), level);
+            Assert.That(rest.Skip(7).Take(2).Select(s => s.kind + " " + s.target.name + " " + s.place), Is.EqualTo(new[]
+            {
+                "PropPlace flood_school_bag " + Place(166, 141, 23), "PropPlace flood_workbook " + Place(170, 138, 7),
+            }), level + ": the bag and the workbook on the shelf");
+        }
+
+        [Test]
+        public void FloodEasy1_HasItsOwnCast_WithRainTheBagOnTheFloorAndMomAtTheCabinet()
+        {
+            var start = FloodStart("Flood/Easy/1");
+            Assert.That((start.x, start.y), Is.EqualTo((92f, WalkLine)));
+            Assert.That(start.rain, Is.EqualTo(TyphoonRain.Light), "it has rained all day");
+            Assert.That(start.grownUps.Select(g => g.kind + " " + g.startX + " " + g.startY + " " + g.startPose),
+                Is.EqualTo(new[] { "Mom 372 16 Reach" }), "Mom puts a box up at the cabinet");
+            Assert.That(start.cast.GetComponentsInChildren<UnityEngine.UI.Image>(true).Any(i => i.sprite != null
+                && i.sprite.name == "bedroom_box"), Is.True, "Mom's box");
+        }
+
+        [Test]
+        public void FloodEasy1_ActOuts_FollowTheBatch2Table()
+        {
+            var up = home.ActOutFor("bag_up");
+            Assert.That(up, Is.Not.Null, "bag_up");
+            AssertBagGoesUpHigh(up, "Easy 1");
+            var mom = up.steps.Where(s => s.kind == ActOutStepKind.GrownUp).ToArray();
+            Assert.That(mom.Select(s => s.grownUp.kind + " " + s.grownUpAction + " " + s.grownUpPose),
+                Is.EqualTo(new[] { "Mom Pose Happy" }), "Mom only cheers at the ending");
+            var placed = System.Array.FindLastIndex(up.steps, s => s.kind == ActOutStepKind.PropPlace);
+            Assert.That(System.Array.IndexOf(up.steps, mom[0]), Is.GreaterThan(placed), "Mom cheers once the bag is up");
+            Assert.That(up.EndPose, Is.EqualTo(StudentPose.Happy));
+
+            var floor = home.ActOutFor("bag_floor");
+            Assert.That(floor, Is.Not.Null, "bag_floor");
+            Assert.That(ActOutFingerprint.Kinds(floor), Is.EqualTo("Walk Face"));
+            Assert.That((floor.steps[0].x, floor.steps[0].y), Is.EqualTo((285f, WalkLine)), "past the bag, toward the sofa");
+            Assert.That(floor.steps[1].faceLeft, Is.False);
+            Assert.That(floor.stopAfter, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void FloodNormal5_HasItsOwnCast_WithRainTheBagTheToyAndMomByTheSofa()
+        {
+            var start = FloodStart("Flood/Normal/5");
+            Assert.That((start.x, start.y), Is.EqualTo((188f, WalkLine)));
+            Assert.That(start.rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(start.grownUps.Select(g => g.kind + " " + g.startX + " " + g.startY + " " + g.startPose),
+                Is.EqualTo(new[] { "Mom 314 10 Sit" }));
+            Assert.That(start.cast.GetComponentsInChildren<UnityEngine.UI.Image>(true).Any(i => i.sprite != null
+                && i.sprite.name == "home_toy"), Is.True, "the toy on the floor");
+        }
+
+        [Test]
+        public void FloodNormal5_ActOuts_FollowTheBatch2Table()
+        {
+            var stay = home.ActOutFor("stay_home");
+            Assert.That(stay, Is.Not.Null, "stay_home");
+            AssertBagGoesUpHigh(stay, "Normal 5");
+            var walks = stay.steps.Where(s => s.kind == ActOutStepKind.Walk).Select(s => (s.x, s.y)).ToArray();
+            Assert.That(walks.Skip(1), Is.EqualTo(new[] { (259f, WalkLine), (340f, 230f - 222f), (341f, 230f - 223f) }),
+                "then on to Mom, and up for the ending");
+            var sit = System.Array.FindIndex(stay.steps, s => s.kind == ActOutStepKind.Pose && s.pose == StudentPose.Sit);
+            Assert.That(sit, Is.GreaterThan(System.Array.FindLastIndex(stay.steps, s => s.kind == ActOutStepKind.PropPlace)),
+                "sits beside Mom after the bag is up");
+            Assert.That(stay.steps.Any(s => s.kind == ActOutStepKind.GrownUp), Is.False, "Mom stays by the sofa");
+            Assert.That(stay.EndPose, Is.EqualTo(StudentPose.Happy));
+
+            // Both stops face the closed front door, at different x, inside the room: the door ends at art x 72.
+            var stops = new List<float>();
+            foreach (var key in new[] { "go_riverbank", "go_bridge" })
+            {
+                var act = home.ActOutFor(key);
+                Assert.That(act, Is.Not.Null, key);
+                Assert.That(ActOutFingerprint.Kinds(act), Is.EqualTo("Walk Face"), key);
+                Assert.That(act.steps[0].y, Is.EqualTo(WalkLine), key);
+                Assert.That(act.steps[1].faceLeft, Is.True, key);
+                Assert.That(act.stopAfter, Is.EqualTo(1), key);
+                Assert.That(act.steps[0].x, Is.GreaterThan(72f + 2f), key + " stops before the door");
+                stops.Add(act.steps[0].x);
+            }
+            Assert.That(stops, Is.EqualTo(new[] { 76f, 108f }));
         }
 
         // The lowest three rows of opaque pixels, in art pixels from the upper left of the scene.

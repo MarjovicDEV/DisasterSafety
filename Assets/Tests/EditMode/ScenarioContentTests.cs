@@ -344,9 +344,10 @@ namespace DisasterSafety.Tests
 
         // Earthquake Normal 2, Normal 3 and Hard 1 and Fire Easy 1 and Normal 5 keep their keys. Typhoon Easy 1
         // and Easy 3 add their own four, Normal 5, Normal 2 and Normal 4 their own three each, and Hard 4 its own
-        // four: one key names one Act-out, so Fire's tell_mom and Earthquake's toys are not reused.
+        // four: one key names one Act-out, so Fire's tell_mom and Earthquake's toys are not reused. Flood Normal 2
+        // adds three, Easy 1 two and Normal 5 three.
         [Test]
-        public void Home_KeepsItsEarthquakeFireAndTyphoonSpots_AndAddsFloodNormal2()
+        public void Home_KeepsItsEarthquakeFireAndTyphoonSpots_AndAddsFloodNormal2_Easy1AndNormal5()
         {
             Assert.That(ScenarioSettings.ActionSpots("home"), Is.EqualTo(new[]
             {
@@ -359,6 +360,8 @@ namespace DisasterSafety.Tests
                 "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
                 "go_play", "get_bike", "listen_radio", "visit_friend",
                 "unplug_fan", "tell_dad_water", "wipe_water",
+                "bag_floor", "bag_up",
+                "go_riverbank", "stay_home", "go_bridge",
             }));
             Assert.That(ScenarioSettings.CanShake("home"), Is.True, "Earthquake still shakes the home");
         }
@@ -921,6 +924,61 @@ namespace DisasterSafety.Tests
             string id, string label, string icon, string feedback, string sources)
         {
             var path = Path.Combine(ScenarioFolder, "Flood/Normal/2.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var choice = Load(path).choices.Single(row => row.id == id);
+            Assert.That(choice.label, Is.EqualTo(label));
+            Assert.That(choice.icon, Is.EqualTo(icon));
+            Assert.That(choice.action, Is.EqualTo(id));
+            Assert.That(choice.feedback, Is.EqualTo(feedback));
+            Assert.That(choice.sources, Is.EqualTo(sources.Split(' ')));
+        }
+
+        // Flood Easy 1 (design E1, the school bag up high) and Normal 5 (design N5, friends call to see the river): the
+        // drafted text (Easy text in the ticket 03 evidence, Normal text approved on 2026-12-08).
+        [TestCase("Flood/Easy/1", "before", "bag_floor bag_up", "bag_up",
+            "Keep your things above the water.", "It rained all day. Mom is moving things up high.",
+            "Where can the water not reach your bag?", "Before a flood, put your things up high, above the water.",
+            "FL-04", "FL-04")]
+        [TestCase("Flood/Normal/5", "during", "go_riverbank stay_home go_bridge", "stay_home",
+            "Stay away from the river in heavy rain.", "Your friends call, \"Let's see the big river!\"",
+            "Rivers can flood suddenly. Where is it safe?", "Rivers can flood suddenly. Stay away from rivers and bridges.",
+            "FL-12", "FL-12 FL-11")]
+        public void FloodHomeLevels_LoadFromTheFloodFolder_WithTheirCaptionHintAndLesson(string level, string phase,
+            string ids, string safe, string goal, string intro, string hint, string lesson, string goalSource,
+            string lessonSources)
+        {
+            var path = Path.Combine(ScenarioFolder, level + ".json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo(level));
+            Assert.That(s.setting, Is.EqualTo("home"));
+            Assert.That(s.phase, Is.EqualTo(phase));
+            Assert.That(s.StartsFloodEffect, Is.EqualTo(phase == "during"));
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(ids.Split(' ')));
+            Assert.That(s.SafeChoice.id, Is.EqualTo(safe));
+            Assert.That(s.goal.text, Is.EqualTo(goal));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { goalSource }));
+            Assert.That(s.intro.text, Is.EqualTo(intro));
+            Assert.That(s.hint.text, Is.EqualTo(hint));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { goalSource }));
+            Assert.That(s.lesson.text, Is.EqualTo(lesson));
+            Assert.That(s.lesson.sources, Is.EqualTo(lessonSources.Split(' ')));
+        }
+
+        [TestCase("Flood/Easy/1", "bag_floor", "Leave it on the floor", "icon_flood_bag_floor",
+            "Water can wet things on the floor. Put your bag up high.", "FL-04")]
+        [TestCase("Flood/Easy/1", "bag_up", "Put your bag up high", "icon_flood_bag_up",
+            "Your bag and workbook are up high, away from the water.", "FL-04")]
+        [TestCase("Flood/Normal/5", "go_riverbank", "Go to the riverbank", "icon_flood_riverbank",
+            "The river can flood suddenly. Stay away from the riverbank.", "FL-12")]
+        [TestCase("Flood/Normal/5", "stay_home", "Stay home", "icon_typhoon_stay_home",
+            "You stayed away from the river. Wait at home with Mom.", "FL-12")]
+        [TestCase("Flood/Normal/5", "go_bridge", "Go to the bridge", "icon_flood_bridge",
+            "Water can cover a bridge. Stay away from it.", "FL-11 FL-12")]
+        public void FloodHomeChoices_KeepTheirWordingIconActionAndSources(
+            string level, string id, string label, string icon, string feedback, string sources)
+        {
+            var path = Path.Combine(ScenarioFolder, level + ".json");
             Assert.That(File.Exists(path), Is.True, path);
             var choice = Load(path).choices.Single(row => row.id == id);
             Assert.That(choice.label, Is.EqualTo(label));
