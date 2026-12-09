@@ -1,0 +1,29 @@
+{
+    "level": "Flood/Easy/1",
+    "phase": "before",
+    "setting": "home",
+    "goal": { "text": "Keep your things above the water.", "sources": ["FL-04"] },
+    "intro": { "text": "It rained all day. Mom is moving things up high." },
+    "hint": { "text": "Where can the water not reach your bag?", "sources": ["FL-04"] },
+    "lesson": { "text": "Before a flood, put your things up high, above the water.", "sources": ["FL-04"] },
+    "choices": [
+        {
+            "id": "bag_floor",
+            "label": "Leave it on the floor",
+            "icon": "icon_flood_bag_floor",
+            "action": "bag_floor",
+            "safe": false,
+            "feedback": "Water can wet things on the floor. Put your bag up high.",
+            "sources": ["FL-04"]
+        },
+        {
+            "id": "bag_up",
+            "label": "Put your bag up high",
+            "icon": "icon_flood_bag_up",
+            "action": "bag_up",
+            "safe": true,
+            "feedback": "Your bag and workbook are up high, away from the water.",
+            "sources": ["FL-04"]
+        }
+    ]
+}
