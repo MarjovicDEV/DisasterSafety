@@ -109,6 +109,7 @@ namespace DisasterSafety.Core
         // bring_clothes and stay_inside. Hard 4, the eye of the storm, adds go_play, get_bike, listen_radio and
         // visit_friend. Flood Normal 2 adds unplug_fan, tell_dad_water and wipe_water; Fire's tell_dad goes outside, so it
         // is not reused.
+        // Flood Easy 1 adds bag_floor and bag_up, and Normal 5 adds go_riverbank, stay_home and go_bridge.
         static readonly string[] HomeSpots =
         {
             "hidden", "go_bag", "toys",
@@ -120,6 +121,8 @@ namespace DisasterSafety.Core
             "walk_school", "play_rain", "do_module", "pick_mangoes", "bring_clothes", "stay_inside",
             "go_play", "get_bike", "listen_radio", "visit_friend",
             "unplug_fan", "tell_dad_water", "wipe_water",
+            "bag_floor", "bag_up",
+            "go_riverbank", "stay_home", "go_bridge",
         };
 
         static readonly string[] SchoolyardSpots =
