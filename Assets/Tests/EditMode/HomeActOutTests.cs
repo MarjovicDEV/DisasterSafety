@@ -10,8 +10,8 @@ using UnityEngine.SceneManagement;
 namespace DisasterSafety.Tests
 {
     /// <summary>
-    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2, Normal 4 and Hard 4 and Flood Normal 2, Easy 1 and Normal 5 add their
-    /// Act-outs to the living room (home).
+    /// Typhoon Easy 1, Easy 3, Normal 5, Normal 2, Normal 4 and Hard 4 and Flood Normal 2, Easy 1, Normal 5 and Hard 1 add
+    /// their Act-outs to the living room (home).
     /// These tests open the built Level scene and check that the Earthquake, Fire and earlier Typhoon home Act-outs
     /// stay as they were: the same keys in the same order, the same step kinds, and the same step details (a hash
     /// of every field of every step).
@@ -60,6 +60,7 @@ namespace DisasterSafety.Tests
                     "go_play", "get_bike", "listen_radio", "visit_friend",
                     "unplug_fan", "tell_dad_water", "wipe_water",
                     "bag_floor", "bag_up", "go_riverbank", "stay_home", "go_bridge",
+                    "wait_for_water", "back_for_toy", "leave_now", "finish_game",
                 }));
         }
 
@@ -348,6 +349,144 @@ namespace DisasterSafety.Tests
                 stops.Add(act.steps[0].x);
             }
             Assert.That(stops, Is.EqualTo(new[] { 76f, 108f }));
+        }
+
+        // Flood Hard 1 (design H1, Flood Batch 2 in ArtSource/README-rollout.md): a "before" Level. The TV shows the Red
+        // Rainfall Warning, heavy Rain and the high window flood view show in the window, and the bag and workbook are
+        // already on the high shelf. Dad and Mom with the Go Bag wait by the front door and do not walk.
+        const float HardOneRow = 230f - 225f;
+
+        [Test]
+        public void FloodHard1_HasItsOwnCast_WithTheTvWarningTheHighWaterAndMomAndDadByTheDoor()
+        {
+            var start = System.Array.Find(home.levelStarts, s => s.level == "Flood/Hard/1");
+            Assert.That(start, Is.Not.Null, "Flood Hard 1 starts in home");
+            Assert.That(start.cast, Is.Not.Null);
+            Assert.That((start.x, start.y), Is.EqualTo((246f, WalkLine)));
+            Assert.That(start.pose, Is.EqualTo(StudentPose.Idle), "a \"before\" Level starts still");
+            Assert.That(start.typhoon, Is.Null);
+            Assert.That(start.flood, Is.Not.Null);
+            Assert.That(start.floodwater, Is.EqualTo(Floodwater.None), "the water stays outside, in the window");
+            Assert.That(start.flood.water, Is.Null);
+            Assert.That(start.rain, Is.EqualTo(TyphoonRain.Heavy));
+            Assert.That(start.darkSky, Is.True);
+            Assert.That(start.wind, Is.False, "Flood has no Wind");
+            Assert.That(start.captionShift, Is.EqualTo(112f), "the Caption moves 28 art pixels right, clear of the TV");
+            Assert.That(start.flood.sky.windowFrames.Select(f => f.name), Is.EqualTo(new[]
+            {
+                "home_window_flood_high_0", "home_window_flood_high_1", "home_window_flood_high_2",
+                "home_window_flood_high_3",
+            }));
+            var sprites = start.cast.GetComponentsInChildren<UnityEngine.UI.Image>(true)
+                .Where(i => i.sprite != null).Select(i => i.sprite.name).ToArray();
+            foreach (var art in new[] { "home_tv_rainfall_red", "home_shelf_high", "classroom_bag", "home_workbook", "home_toy" })
+                Assert.That(sprites, Does.Contain(art), art);
+            var tv = start.cast.GetComponentsInChildren<UnityEngine.UI.Image>(true)
+                .First(i => i.sprite != null && i.sprite.name == "home_tv_rainfall_red");
+            Assert.That(tv.gameObject.activeSelf, Is.True, "the TV shows the warning from the first frame");
+            Assert.That(start.props.Select(p => p.key + " " + p.gameObject.activeSelf), Is.EqualTo(new[] { "flood_phone True" }));
+            Assert.That(start.grownUps.Select(g => g.kind + " " + g.startX + " " + g.startY + " " + g.startPose + " " + g.startFacingLeft),
+                Is.EquivalentTo(new[] { "Dad 36 15 Idle False", "Mom 61 12 Idle True" }));
+            var mom = start.grownUps.Single(g => g.kind == GrownUpKind.Mom);
+            Assert.That(mom.frames.walk.Select(f => f.name), Is.EqualTo(new[]
+                { "mom_walk_gobag_0", "mom_walk_gobag_1", "mom_walk_gobag_2", "mom_walk_gobag_3" }), "Mom has the Go Bag");
+            Assert.That(mom.frames.idle.Select(f => f.name), Is.EqualTo(new[] { "mom_walk_gobag_1" }));
+        }
+
+        [Test]
+        public void FloodHard1_ActOuts_FollowTheBatch2Table()
+        {
+            var leave = home.ActOutFor("leave_now");
+            Assert.That(leave, Is.Not.Null, "leave_now");
+            Assert.That(ActOutFingerprint.Kinds(leave), Is.EqualTo("Walk Walk Face Pose"));
+            Assert.That(leave.steps.Take(2).Select(s => (s.x, s.y)), Is.EqualTo(new[] { (154f, WalkLine), (83f, HardOneRow) }),
+                "to the front door, then up beside Mom and Dad");
+            Assert.That(leave.steps[2].faceLeft, Is.False);
+            Assert.That(leave.steps.Any(s => s.kind == ActOutStepKind.GrownUp), Is.False, "Mom and Dad wait at the door");
+            Assert.That(leave.placeReaction && leave.reactionPosition.x > 0f, Is.True, "\"All ready!\" clears Mom and Dad");
+            Assert.That(leave.EndPose, Is.EqualTo(StudentPose.Happy));
+
+            var wait = home.ActOutFor("wait_for_water");
+            Assert.That(wait, Is.Not.Null, "wait_for_water");
+            Assert.That(ActOutFingerprint.Kinds(wait), Is.EqualTo("Walk Face Pose"));
+            Assert.That((wait.steps[0].x, wait.steps[0].y), Is.EqualTo((324f, HardOneRow)), "on the floor by the sofa");
+            Assert.That(wait.steps[2].pose, Is.EqualTo(StudentPose.Sit));
+            Assert.That((wait.stopAfter, wait.stopPose), Is.EqualTo((2, StudentPose.Sit)));
+
+            var toy = home.ActOutFor("back_for_toy");
+            Assert.That(toy, Is.Not.Null, "back_for_toy");
+            Assert.That(ActOutFingerprint.Kinds(toy), Is.EqualTo("Walk Face Pose"));
+            Assert.That((toy.steps[0].x, toy.steps[0].y), Is.EqualTo((389f, WalkLine)), "beside the toy");
+            Assert.That(toy.steps[1].faceLeft, Is.False);
+            Assert.That(toy.steps[2].pose, Is.EqualTo(StudentPose.Crouch));
+            Assert.That((toy.stopAfter, toy.stopPose), Is.EqualTo((2, StudentPose.Crouch)));
+
+            var game = home.ActOutFor("finish_game");
+            Assert.That(game, Is.Not.Null, "finish_game");
+            Assert.That(ActOutFingerprint.Kinds(game), Is.EqualTo("Walk Face PropHide Pose"));
+            Assert.That((game.steps[0].x, game.steps[0].y), Is.EqualTo((432f, WalkLine)), "at the phone");
+            Assert.That(game.steps[2].target.name, Is.EqualTo("flood_phone"), "the phone leaves the floor for the hands");
+            Assert.That(game.steps[3].pose, Is.EqualTo(StudentPose.Phone));
+            Assert.That((game.stopAfter, game.stopPose), Is.EqualTo((3, StudentPose.Phone)));
+
+            // The Unsafe stops stay on the right of the room, away from the TV (art x 90 to 139) and the front door.
+            foreach (var act in new[] { wait, toy, game })
+                Assert.That(act.steps[0].x, Is.GreaterThan(246f), act.key + " walks away from the TV and the door");
+        }
+
+        // Nobody stands in water: every actor at every stop is at least 24 art pixels from the nearest Floodwater pixel
+        // of the high window flood view (the Floodwater palette in ArtSource/scripts/flood_fx.lua).
+        [Test]
+        public void FloodHard1_EveryActor_IsAtLeast24PixelsFromTheWater()
+        {
+            var feet = new List<(string at, Vector2[] pixels)>();
+            void Stop(string sprite, float x, float y, bool left) =>
+                feet.Add((sprite + " at " + x + "," + y, FeetPixels(sprite, x, y, left)));
+
+            Assert.That(home.ActOutFor("leave_now"), Is.Not.Null, "leave_now");
+            foreach (var kind in new[] { "Student/boy", "Student/girl" })
+            {
+                Stop(kind + "_idle_0", 246f, WalkLine, false);
+                foreach (var step in home.ActOutFor("leave_now").steps.Where(s => s.kind == ActOutStepKind.Walk))
+                foreach (var pose in new[] { "walk", "idle", "happy" })
+                    Stop(kind + "_" + pose + "_0", step.x, step.y, step.x == 154f);
+                foreach (var (key, pose) in new[] { ("wait_for_water", "sit"), ("back_for_toy", "crouch"), ("finish_game", "phone") })
+                {
+                    var act = home.ActOutFor(key);
+                    Assert.That(act, Is.Not.Null, key);
+                    foreach (var p in new[] { "walk", "wait", pose })
+                        Stop(kind + "_" + p + "_0", act.steps[0].x, act.steps[0].y, false);
+                }
+            }
+            Stop("GrownUp/dad_idle_0", 36f, 15f, false);
+            Stop("GrownUp/mom_walk_gobag_1", 61f, 12f, true);
+
+            var water = Enumerable.Range(0, 4).SelectMany(f => WaterPixels("Level/v2/home_window_flood_high_" + f))
+                .Select(p => p + new Vector2(304f, 72f)).Distinct().ToArray();
+            Assert.That(water, Is.Not.Empty, "the high window view shows Floodwater");
+            foreach (var (at, pixels) in feet)
+                Assert.That(pixels.Min(f => water.Min(w => Vector2.Distance(f, w))), Is.GreaterThanOrEqualTo(24f), at);
+        }
+
+        // The Floodwater palette of ArtSource/scripts/flood_fx.lua.
+        static readonly Color32[] FloodPalette =
+        {
+            new Color32(0xa8, 0x91, 0x6a, 255), new Color32(0x8c, 0x74, 0x52, 255),
+            new Color32(0x66, 0x52, 0x3c, 255), new Color32(0xb7, 0xc6, 0xcc, 255),
+        };
+
+        static List<Vector2> WaterPixels(string sprite)
+        {
+            var texture = Load(sprite);
+            var found = new List<Vector2>();
+            for (var y = 0; y < texture.height; y++)
+            for (var x = 0; x < texture.width; x++)
+            {
+                Color32 c = texture.GetPixel(x, texture.height - 1 - y);
+                if (FloodPalette.Any(w => w.r == c.r && w.g == c.g && w.b == c.b && c.a > 0)) found.Add(new Vector2(x, y));
+            }
+            Object.DestroyImmediate(texture);
+            return found;
         }
 
         // The lowest three rows of opaque pixels, in art pixels from the upper left of the scene.

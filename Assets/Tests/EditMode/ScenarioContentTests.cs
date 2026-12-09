@@ -345,9 +345,9 @@ namespace DisasterSafety.Tests
         // Earthquake Normal 2, Normal 3 and Hard 1 and Fire Easy 1 and Normal 5 keep their keys. Typhoon Easy 1
         // and Easy 3 add their own four, Normal 5, Normal 2 and Normal 4 their own three each, and Hard 4 its own
         // four: one key names one Act-out, so Fire's tell_mom and Earthquake's toys are not reused. Flood Normal 2
-        // adds three, Easy 1 two and Normal 5 three.
+        // adds three, Easy 1 two, Normal 5 three and Hard 1 four.
         [Test]
-        public void Home_KeepsItsEarthquakeFireAndTyphoonSpots_AndAddsFloodNormal2_Easy1AndNormal5()
+        public void Home_KeepsItsEarthquakeFireAndTyphoonSpots_AndAddsFloodNormal2_Easy1_Normal5AndHard1()
         {
             Assert.That(ScenarioSettings.ActionSpots("home"), Is.EqualTo(new[]
             {
@@ -362,6 +362,7 @@ namespace DisasterSafety.Tests
                 "unplug_fan", "tell_dad_water", "wipe_water",
                 "bag_floor", "bag_up",
                 "go_riverbank", "stay_home", "go_bridge",
+                "wait_for_water", "back_for_toy", "leave_now", "finish_game",
             }));
             Assert.That(ScenarioSettings.CanShake("home"), Is.True, "Earthquake still shakes the home");
         }
@@ -987,6 +988,45 @@ namespace DisasterSafety.Tests
             Assert.That(choice.feedback, Is.EqualTo(feedback));
             Assert.That(choice.sources, Is.EqualTo(sources.Split(' ')));
         }
+
+        // Flood Hard 1 (design H1, the Red Rainfall Warning on the TV): the Hard text approved on 2026-12-09 (ticket 05
+        // evidence). A "before" Level with four Choices; the Caption tells what the TV says, so no warning bubble plays.
+        [Test]
+        public void FloodHard1_LoadsFromTheFloodFolder_WithFourChoices_AndItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/1.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Hard/1"));
+            Assert.That(s.setting, Is.EqualTo("home"));
+            Assert.That(s.phase, Is.EqualTo("before"));
+            Assert.That(s.StartsFloodEffect || s.StartsTyphoonEffect || s.Shakes, Is.False, "a \"before\" Level starts still");
+            Assert.That(s.choices.Select(c => c.id),
+                Is.EqualTo(new[] { "wait_for_water", "back_for_toy", "leave_now", "finish_game" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("leave_now"));
+            Assert.That(s.goal.text, Is.EqualTo("Leave early when the TV says to evacuate."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FL-08", "TY-09" }));
+            Assert.That(s.intro.text, Is.EqualTo("The TV says Red Rainfall Warning: evacuate! The water is still low."));
+            Assert.That(s.intro.sources, Is.EqualTo(new[] { "TY-09", "FL-08" }));
+            Assert.That(s.hint.text, Is.EqualTo("Go before the water cuts the way."));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FL-08" }));
+            Assert.That(s.lesson.text,
+                Is.EqualTo("At a Red Rainfall Warning, leave at once with your family. Go before the water cuts the way."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "TY-09", "TY-51", "FL-08" }));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+        }
+
+        [TestCase("wait_for_water", "Wait until the water comes in", "icon_flood_wait_water",
+            "Do not wait for the water. Leave before it cuts the way.", "FL-08")]
+        [TestCase("back_for_toy", "Go back for your toy", "icon_toy_car",
+            "Leave your toy. Go right away with your family.", "TY-51")]
+        [TestCase("leave_now", "Leave now with Mom, Dad and the Go Bag", "icon_flood_leave_now",
+            "You left early with your family and the Go Bag.", "FL-08 TY-51")]
+        [TestCase("finish_game", "Finish your game", "icon_phone_all_day",
+            "A game can wait. Leave with your family right away.", "TY-51")]
+        public void FloodHard1Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodHomeChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/1", id, label, icon, feedback, sources);
 
         // The Flood text in UIStrings follows the same rules as the Scenario files.
         [TestCase("ActOutDadWater", "Dad, water!")]
