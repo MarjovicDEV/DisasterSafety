@@ -1072,6 +1072,32 @@ namespace DisasterSafety.EditorTools
             riverMom.PlaceAtStart();
             riverCast.gameObject.SetActive(false);
 
+            // Flood Hard 1 ("before", design H1, heavy Rain and Dark Sky over the high water in the window): the TV shows
+            // the Red Rainfall Warning from the first frame and the Caption tells what it says, so no warning bubble
+            // plays (F4). The school bag and its workbook are already on the high shelf. Dad and Mom with the Go Bag wait
+            // by the front door and do not walk; the toy and the phone lie on the floor on the far side of the room.
+            // Placements are in ArtSource/README-rollout.md (Flood Batch 2, hard-1).
+            var warnCast = Stretch(Rect("Flood Hard 1 Cast", shaking));
+            var warnFlood = warnCast.gameObject.AddComponent<FloodEffect>();
+            warnFlood.sky = BuildTyphoonLayers(warnCast, "Level/v2/home_window_flood_high", 304, 72);
+            ArtImage(warnCast, "Red Rainfall Warning", S("Level/v2/home_tv_rainfall_red"), 90, 95);
+            ArtImage(warnCast, "High Shelf", S("Level/v2/home_shelf_high"), 166, 163);
+            ArtImage(warnCast, "Workbook On The Shelf", S("Level/v2/home_workbook"), 170, 138);
+            ArtImage(warnCast, "School Bag On The Shelf", S("Level/v2/classroom_bag"), 166, 141);
+            ArtImage(warnCast, "Toy", S("Level/v2/home_toy"), 396, 217);
+            // The phone leaves the floor when the Student plays the phone pose, which draws it in the hands.
+            var warnPhone = BuildProp(warnCast, "flood_phone", "Level/v2/street_phone", 432, 218, Vector2.zero);
+            var warnDad = BuildDad(warnCast, 36f, 230f - 215f, Frames("GrownUp/dad_idle", 2));
+            // Mom faces Dad with the Go Bag on her back; her still frame is the second frame of her walk, as in Typhoon
+            // Hard 1.
+            var warnMom = BuildMom(warnCast, 61f);
+            warnMom.frames.walk = Frames("GrownUp/mom_walk_gobag", 4);
+            warnMom.frames.idle = new[] { warnMom.frames.walk[1] };
+            warnMom.startY = 230f - 218f;
+            warnMom.startFacingLeft = true;
+            warnMom.PlaceAtStart();
+            warnCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
             setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
@@ -1195,6 +1221,14 @@ namespace DisasterSafety.EditorTools
                     level = "Flood/Normal/5", x = 188f, y = 230f - 232f, cast = riverCast.gameObject,
                     flood = riverFlood, rain = TyphoonRain.Heavy, darkSky = true,
                     props = new[] { riverWorkbook, riverBag }, grownUps = new[] { riverMom },
+                },
+                new LevelStart
+                {
+                    // The Caption and the Hint move 112 UI units (28 art pixels at 1920 x 1080) right, so the Caption
+                    // never covers the TV's "RAINFALL" and "WARNING" at 2400 x 1080 (Flood Batch 2, Caption centre x 268).
+                    level = "Flood/Hard/1", x = 246f, y = 230f - 232f, cast = warnCast.gameObject, captionShift = 112f,
+                    flood = warnFlood, rain = TyphoonRain.Heavy, darkSky = true,
+                    props = new[] { warnPhone }, grownUps = new[] { warnDad, warnMom },
                 },
             };
             setting.actOuts = new[]
@@ -1658,6 +1692,47 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "go_bridge", stopAfter = 1,
                     steps = new[] { ActOutStep.Walk(108f, 230f - 232f), ActOutStep.Face(left: true) },
+                },
+                // Flood Hard 1's Unsafe Choices (Flood Batch 2, hard-1) stop on dry floor on the right of the room, away
+                // from the TV, the door and every plug. Waiting sits on the floor by the sofa.
+                new ActOut
+                {
+                    key = "wait_for_water", stopAfter = 2, stopPose = StudentPose.Sit,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(324f, 230f - 225f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Sit, 0.4f),
+                    },
+                },
+                // Going back for the toy crouches beside it and stops; the toy stays on the floor.
+                new ActOut
+                {
+                    key = "back_for_toy", stopAfter = 2, stopPose = StudentPose.Crouch,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(389f, 230f - 232f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Crouch, 0.4f),
+                    },
+                },
+                // Flood Hard 1's Safe Choice (design H1, FL-08, TY-51): the Student walks to the front door and stands with
+                // Mom, who has the Go Bag, and Dad. They do not walk; the ending faces the room.
+                new ActOut
+                {
+                    // "All ready!" sits right of the Student, so it never covers Mom's and Dad's faces or the shelf.
+                    key = "leave_now", placeReaction = true, reactionPosition = new Vector2(150f, 8f),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(154f, 230f - 232f), ActOutStep.Walk(83f, 230f - 225f),
+                        ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Finishing the game picks up the phone from the floor and plays the phone pose, then stops.
+                new ActOut
+                {
+                    key = "finish_game", stopAfter = 3, stopPose = StudentPose.Phone,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(432f, 230f - 232f), ActOutStep.Face(left: false), ActOutStep.PropHide(warnPhone.gameObject),
+                        ActOutStep.Pose(StudentPose.Phone, 0.5f),
+                    },
                 },
             };
             return setting;
