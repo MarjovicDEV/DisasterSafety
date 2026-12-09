@@ -1867,6 +1867,8 @@ Happy Reaction top left (144,107), 67×26. Minimum including walks: 50.0 px.
 
 Approved review: D:/GameDEV/flood-episode-scratch/art/07-menu/preview.png. The Hard menu uses the revised raised road with a grassy embankment and a covered Evacuation Center entrance.
 
+Revision approved on 2026-12-09: D:/GameDEV/flood-episode-scratch/art/07-menu-revision/preview.png. The menu draws its own Student in the bottom-right corner, and in the first versions of `episode` and `hard` it stood on Floodwater. Both now have dry ground there. No water pixel lies in x 406 to 479, y 238 to 269, which keeps water at least 24 pixels from the Menu Student's feet line (x 430 to 472, y 262 to 269) at both 1920×1080 and 2400×1080. `easy` and `normal` did not change.
+
 ~~~text
 aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param only=menu_flood --script ArtSource/scripts/build.lua
 ~~~
@@ -1878,13 +1880,13 @@ aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param onl
 | bg_menu_flood_hard.aseprite | bg_menu_flood_hard.png | 480×270 | 1 | Still |
 | bg_menu_flood_normal.aseprite | bg_menu_flood_normal.png | 480×270 | 1 | Still |
 
-All four stills are 480×270, bottom anchored, in Background/. Each has a matching Aseprite source. No actor starts, walk paths, Choice icons or animated art in this batch. No people are painted into the backgrounds. Water gaps for actors do not apply.
+All four stills are 480×270, bottom anchored, in Background/. Each has a matching Aseprite source. No actor starts, walk paths, Choice icons or animated art in this batch. No people are painted into the backgrounds. The only actor is the Menu Student, which the menu draws in the bottom-right corner; every background keeps that corner dry.
 
 Placement previews reconstruct the header, Back, Difficulty cards and lock extents, Level slots including selection frame, Start, Menu Student and speech bubble from ProjectBuilder.cs. The Backdrop tint is included. Controls are outlined for visibility. 1920×1080 uses 4× art. 2400×1080 uses 5× art and crops rows 0–53. Both checks conservatively reserve the optional speech bubble. Distances below are between background landmarks and control rectangles, in art pixels.
 
 ### episode
 
-Near grassy bank begins near y=170 at left and curves down to the lower right. Houses at x=93,153,236,371,433, upstream palm (69,131).
+Near grassy bank begins near y=170 at left and curves down toward the lower right, then turns back up after x=300, so the creek's lower edge is about y=226 at x=390 and y=212 at x=479. Houses at x=93,153,236,371,433, upstream palm (69,131).
 
 | Landmark and bounds (left, top, right, bottom) | 1920 clearance | 2400 clearance |
 |---|---:|---:|
@@ -1916,7 +1918,7 @@ Road y=143–200, moving-looking water starts around y=150. The gate spans the t
 
 ### hard
 
-Paved road enters at (0,255), bends at (300,162), and meets the landing at (416,125). The uphill verge connects to the houses on the left. A grass-and-earth bank slopes down to the flooded field on the right. Center roof (355,57), porch landing (357,119), route board (99,198), far houses (42,112) and (113,107).
+Paved road enters at (0,255), bends at (300,162), and meets the landing at (416,125). The uphill verge connects to the houses on the left. A grass-and-earth bank slopes down to the flooded field on the right. A dry grassy rise with an earth edge fills the near right corner, from (480,203) through (416,219) and (391,238) to (375,270). Center roof (355,57), porch landing (357,119), route board (99,198), far houses (42,112) and (113,107).
 
 | Landmark and bounds (left, top, right, bottom) | 1920 clearance | 2400 clearance |
 |---|---:|---:|

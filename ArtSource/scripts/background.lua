@@ -1167,8 +1167,16 @@ return function(L, ST)
     for _,h in ipairs({{93,107,35},{153,111,42},{236,106,38},{371,111,43},{433,115,39}}) do
       cottage(episode,h[1],h[2],h[3],h[1]%2==0 and R.roofgreen or R.rust)
     end
+    -- The near bank turns up at the right, so the menu's own Student stands on dry grass
+    -- with no water within 24 pixels of the feet line (x 430-472, y 262-269).
     creekBand(episode,function(x) return 139+math.floor(x/25+3*math.sin(x/31)) end,
-      function(x) return 170+math.floor(x/5+5*math.sin(x/35)) end)
+      function(x)
+        local low=170+math.floor(x/5+5*math.sin(x/35))
+        local t=math.max(0,math.min(1,(x-300)/90))
+        local s=t*t*(3-2*t)
+        low=math.floor(low*(1-s)+(236-(x-330)*0.16)*s+0.5)
+        return low
+      end)
     -- A small diagonal crossing spans the channel; foundations finish on the banks.
     for _,dx in ipairs({0,10}) do
       L.poly(episode,{2+dx,173,41+dx,132,45+dx,132,7+dx,175},P.gray4)
@@ -1182,7 +1190,7 @@ return function(L, ST)
     box(episode,46,152,8,34,R.wood)
     for y=155,181,4 do L.hline(episode,47,50+(y%8==3 and 1 or 0),y,P.white) end
     L.rect(episode,47,153,6,3,P.red)
-    for _,v in ipairs({{20,191},{84,199},{189,219},{296,248}}) do
+    for _,v in ipairs({{20,191},{84,199},{189,219},{296,248},{417,246},{458,236}}) do
       for j=-3,3 do
         L.line(episode,v[1]+j,v[2],v[1]+3*j,v[2]-8+(j*j)%5,P.green3)
       end
@@ -1259,6 +1267,19 @@ return function(L, ST)
       319,203,261,224,215,236,168,269,0,269},P.grass3)
     L.poly(hard,{0,127,479,127,479,139,426,140,372,158,341,169,
       311,196,258,216,210,230,158,269,0,269},P.grass2)
+    -- A dry grassy rise in the near right corner, so the menu's own Student stands on land
+    -- with no water within 24 pixels of the feet line (x 430-472, y 262-269).
+    L.poly(hard,{480,203,447,208,416,219,391,238,375,270,480,270},P.dirt2)
+    L.poly(hard,{480,206,449,211,419,222,395,240,380,270,480,270},P.grass3)
+    L.poly(hard,{480,209,451,214,422,225,399,242,385,270,480,270},P.grass2)
+    for _,v in ipairs({{384,258},{394,241},{410,228},{432,217},{460,210}}) do
+      local x,y=v[1],v[2]
+      L.line(hard,x,y,x-3,y-4,P.green3)
+      L.line(hard,x,y,x+2,y-5,P.grass)
+    end
+    for _,v in ipairs({{381,262},{398,238},{424,221}}) do
+      L.ellipse(hard,v[1]-3,v[2],3,1,P.rock2)
+    end
     -- Earthen slope: tufts follow its contour, with exposed stones at its toe.
     for _,v in ipairs({{172,261},{191,249},{218,233},{247,224},{276,214},
         {304,204},{329,190},{352,173},{390,160},{428,146},{459,141}}) do
