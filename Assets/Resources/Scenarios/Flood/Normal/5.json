@@ -1,0 +1,41 @@
+{
+    "level": "Flood/Normal/5",
+    "phase": "during",
+    "setting": "home",
+    "goal": { "text": "Stay away from the river in heavy rain.", "sources": ["FL-12"] },
+    "intro": { "text": "Your friends call, \"Let's see the big river!\"" },
+    "hint": { "text": "Rivers can flood suddenly. Where is it safe?", "sources": ["FL-12"] },
+    "lesson": {
+        "text": "Rivers can flood suddenly. Stay away from rivers and bridges.",
+        "sources": ["FL-12", "FL-11"]
+    },
+    "choices": [
+        {
+            "id": "go_riverbank",
+            "label": "Go to the riverbank",
+            "icon": "icon_flood_riverbank",
+            "action": "go_riverbank",
+            "safe": false,
+            "feedback": "The river can flood suddenly. Stay away from the riverbank.",
+            "sources": ["FL-12"]
+        },
+        {
+            "id": "stay_home",
+            "label": "Stay home",
+            "icon": "icon_typhoon_stay_home",
+            "action": "stay_home",
+            "safe": true,
+            "feedback": "You stayed away from the river. Wait at home with Mom.",
+            "sources": ["FL-12"]
+        },
+        {
+            "id": "go_bridge",
+            "label": "Go to the bridge",
+            "icon": "icon_flood_bridge",
+            "action": "go_bridge",
+            "safe": false,
+            "feedback": "Water can cover a bridge. Stay away from it.",
+            "sources": ["FL-11", "FL-12"]
+        }
+    ]
+}
