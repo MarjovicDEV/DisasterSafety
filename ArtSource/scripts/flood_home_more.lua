@@ -30,11 +30,12 @@ return function(L, root, only)
 
     local tv = L.newImage(50, 27)
     L.rect(tv, 0, 0, 50, 27, P.red2)
-    L.rect(tv, 0, 0, 50, 12, P.red)
-    for i, word in ipairs({"RAINFALL", "WARNING"}) do
+    -- Three lines, as PAGASA names it: "RED" on the bright band, then "RAINFALL" and "WARNING" (TY-09).
+    L.rect(tv, 0, 0, 50, 9, P.red)
+    for i, word in ipairs({"RED", "RAINFALL", "WARNING"}) do
       local w = L.F.width(word)
       assert(w <= 48, word)
-      L.text(tv, (50-w)//2, 3+(i-1)*13, word, P.white, 1)
+      L.text(tv, (50-w)//2, 1+(i-1)*9, word, P.white, 1)
     end
     still("home_tv_rainfall_red", tv)
     local fx = dofile(root .. "/ArtSource/scripts/flood_fx.lua")(L, root)
