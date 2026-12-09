@@ -1,0 +1,50 @@
+{
+    "level": "Flood/Hard/1",
+    "phase": "before",
+    "setting": "home",
+    "goal": { "text": "Leave early when the TV says to evacuate.", "sources": ["FL-08", "TY-09"] },
+    "intro": { "text": "The TV says Red Rainfall Warning: evacuate! The water is still low.", "sources": ["TY-09", "FL-08"] },
+    "hint": { "text": "Go before the water cuts the way.", "sources": ["FL-08"] },
+    "lesson": {
+        "text": "At a Red Rainfall Warning, leave at once with your family. Go before the water cuts the way.",
+        "sources": ["TY-09", "TY-51", "FL-08"]
+    },
+    "choices": [
+        {
+            "id": "wait_for_water",
+            "label": "Wait until the water comes in",
+            "icon": "icon_flood_wait_water",
+            "action": "wait_for_water",
+            "safe": false,
+            "feedback": "Do not wait for the water. Leave before it cuts the way.",
+            "sources": ["FL-08"]
+        },
+        {
+            "id": "back_for_toy",
+            "label": "Go back for your toy",
+            "icon": "icon_toy_car",
+            "action": "back_for_toy",
+            "safe": false,
+            "feedback": "Leave your toy. Go right away with your family.",
+            "sources": ["TY-51"]
+        },
+        {
+            "id": "leave_now",
+            "label": "Leave now with Mom, Dad and the Go Bag",
+            "icon": "icon_flood_leave_now",
+            "action": "leave_now",
+            "safe": true,
+            "feedback": "You left early with your family and the Go Bag.",
+            "sources": ["FL-08", "TY-51"]
+        },
+        {
+            "id": "finish_game",
+            "label": "Finish your game",
+            "icon": "icon_phone_all_day",
+            "action": "finish_game",
+            "safe": false,
+            "feedback": "A game can wait. Leave with your family right away.",
+            "sources": ["TY-51"]
+        }
+    ]
+}
