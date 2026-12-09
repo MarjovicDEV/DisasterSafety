@@ -13,6 +13,7 @@ namespace DisasterSafety.Tests
         static LevelId Hard(int n) => new LevelId(Episode.Earthquake, Difficulty.Hard, n);
         static LevelId FireHard(int n) => new LevelId(Episode.Fire, Difficulty.Hard, n);
         static LevelId TyphoonHard(int n) => new LevelId(Episode.Typhoon, Difficulty.Hard, n);
+        static LevelId FloodHard(int n) => new LevelId(Episode.Flood, Difficulty.Hard, n);
 
         static PlayableLevels PlayableIn(params Episode[] episodes) =>
             new PlayableLevels(Curriculum.AllLevels().Where(id => episodes.Contains(id.Episode)).ToArray());
@@ -226,6 +227,58 @@ namespace DisasterSafety.Tests
             Assert.That(LevelCompletion.Record(progress, TyphoonHard(7), 3, withFlood).OffersNextEpisode, Is.True,
                 "a replay of Typhoon Hard 7 once Flood has a Playable Level");
         }
+
+        // Typhoon Hard 7 leads into Flood once Flood has a Playable Level: here the Flood Scenarios installed now.
+        [TestCase(1)]
+        [TestCase(4)]
+        [TestCase(7)]
+        public void TyphoonHard_OffersNextEpisodeIntoFlood_WhenFloodOpensAndOnHardSevenReplay(int last)
+        {
+            var installed = ScenarioFilesOnDisk().Playable;
+            Assert.That(installed.AnyIn(Episode.Flood), Is.True, "Flood has a Playable Level");
+            var progress = ProgressState.NewGame();
+            progress.Open(Episode.Typhoon, Difficulty.Hard);
+            for (var n = 7; n >= 1; n--)
+                if (n != last)
+                    Assert.That(LevelCompletion.Record(progress, TyphoonHard(n), 3, installed).OffersNextEpisode, Is.False,
+                        "Typhoon Hard " + n + " before the other Hard Levels are completed");
+
+            var opening = LevelCompletion.Record(progress, TyphoonHard(last), 3, installed);
+            Assert.That(opening.EpisodeCompleted, Is.True);
+            Assert.That(opening.Opened, Is.EqualTo(new[] { "Flood/Easy" }));
+            Assert.That(opening.OffersNextEpisode, Is.True, "finishing Typhoon opens Flood, which has a Playable Level");
+            for (var n = 1; n <= 7; n++)
+                Assert.That(LevelCompletion.Record(progress, TyphoonHard(n), 3, installed).OffersNextEpisode, Is.EqualTo(n == 7),
+                    "a replay of Typhoon Hard " + n);
+        }
+
+        [Test]
+        public void FloodHardSeven_OffersNoNextEpisode_WhileLandslideHasNoPlayableLevel()
+        {
+            var noLandslide = PlayableIn(Episode.Earthquake, Episode.Fire, Episode.Typhoon, Episode.Flood);
+            var progress = ProgressState.NewGame();
+            progress.Open(Episode.Flood, Difficulty.Hard);
+            CompletionResult r = null;
+            for (var n = 1; n <= 7; n++)
+            {
+                r = LevelCompletion.Record(progress, FloodHard(n), 3, noLandslide);
+                Assert.That(r.OffersNextEpisode, Is.False, "Flood Hard " + n);
+            }
+            Assert.That(r.EpisodeCompleted, Is.True);
+            Assert.That(r.Opened, Is.EqualTo(new[] { "Landslide/Easy" }), "Landslide still opens");
+            Assert.That(LevelCompletion.Record(progress, FloodHard(7), 3, noLandslide).OffersNextEpisode, Is.False,
+                "a replay of Flood Hard 7");
+
+            // The installed library has no Landslide Scenario either.
+            var installed = ScenarioFilesOnDisk().Playable;
+            Assert.That(installed.AnyIn(Episode.Landslide), Is.False, "Landslide has no Playable Level");
+            Assert.That(LevelCompletion.Record(progress, FloodHard(7), 3, installed).OffersNextEpisode, Is.False,
+                "a replay of Flood Hard 7 with the installed Scenarios");
+        }
+
+        static ScenarioLibrary ScenarioFilesOnDisk() => new ScenarioLibrary(Directory
+            .GetFiles("Assets/Resources/Scenarios", "*.json", SearchOption.AllDirectories)
+            .Select(path => Scenario.Parse(File.ReadAllText(path))));
 
         [Test]
         public void NextEpisode_IsNeverOfferedWithoutThePlayableLevels()

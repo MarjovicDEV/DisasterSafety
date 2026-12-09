@@ -313,7 +313,8 @@ namespace DisasterSafety.EditorTools
         static readonly string[] MenuBackgroundArt =
         {
             "gate", "noticeboard", "drill_ground", "fire_station", "classroom", "schoolyard", "covered_court",
-            "fire_easy", "fire_normal", "fire_hard", "barangay_hall", "typhoon_easy", "typhoon_normal", "typhoon_hard"
+            "fire_easy", "fire_normal", "fire_hard", "barangay_hall", "typhoon_easy", "typhoon_normal", "typhoon_hard",
+            "flood_episode", "flood_easy", "flood_normal", "flood_hard"
         };
 
         static MenuWorld BuildWorld(RectTransform root)

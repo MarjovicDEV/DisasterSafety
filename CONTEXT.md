@@ -97,7 +97,7 @@ The 1 to 3 mark a Completed Level earns. Each Unsafe Choice and using the Hint c
 _Avoid_: Score, points, grade
 
 **Level Completed**:
-The screen shown after the Safe Choice, once completion and Stars are saved. It shows the Stars, the Safe Choice, its explanation, and the Display Name. After the last Hard Level of an Episode, it also offers Next Episode when the next Episode is Open and has a Playable Level: on the completion that opens that Episode, and on later completions of Hard 7. So Earthquake Hard 7 leads into Fire and Fire Hard 7 into Typhoon. The button opens Episode selection.
+The screen shown after the Safe Choice, once completion and Stars are saved. It shows the Stars, the Safe Choice, its explanation, and the Display Name. After the last Hard Level of an Episode, it also offers Next Episode when the next Episode is Open and has a Playable Level: on the completion that opens that Episode, and on later completions of Hard 7. So Earthquake Hard 7 leads into Fire, Fire Hard 7 into Typhoon and Typhoon Hard 7 into Flood. Flood Hard 7 offers none while Landslide has no Playable Level. The button opens Episode selection.
 _Avoid_: Results screen, victory screen, game over
 
 **Smoke**:

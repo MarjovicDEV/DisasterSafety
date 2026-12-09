@@ -205,6 +205,9 @@ namespace DisasterSafety.EditorTools
             c.difficultyHeader.text = Game.UIStrings.EpisodeName(Episode.Typhoon);
             c.difficultyEmblem.sprite = c.episodeEmblems[(int)Episode.Typhoon];
             Shot("03-difficulty-typhoon", c.difficultyPanel, MenuBackground.BarangayHall);
+            c.difficultyHeader.text = Game.UIStrings.EpisodeName(Episode.Flood);
+            c.difficultyEmblem.sprite = c.episodeEmblems[(int)Episode.Flood];
+            Shot("03-difficulty-flood", c.difficultyPanel, MenuBackground.CreekBridge);
             c.difficultyHeader.text = Game.UIStrings.EpisodeName(Episode.Earthquake);
             c.difficultyEmblem.sprite = c.episodeEmblems[(int)Episode.Earthquake];
 
@@ -231,6 +234,9 @@ namespace DisasterSafety.EditorTools
             Levels("04-levels-typhoon", Episode.Typhoon, Difficulty.Easy, MenuBackground.GoBagDoorway);
             Levels("04-levels-typhoon-normal", Episode.Typhoon, Difficulty.Normal, MenuBackground.RainyWindows);
             Levels("04-levels-typhoon-hard", Episode.Typhoon, Difficulty.Hard, MenuBackground.EvacuationGym);
+            Levels("04-levels-flood", Episode.Flood, Difficulty.Easy, MenuBackground.RainBootsStep);
+            Levels("04-levels-flood-normal", Episode.Flood, Difficulty.Normal, MenuBackground.FloodedSchoolGate);
+            Levels("04-levels-flood-hard", Episode.Flood, Difficulty.Hard, MenuBackground.RaisedRoad);
             // Put back the Earthquake Easy staging that 04-levels used, without capturing it again.
             StageLevels(Episode.Earthquake, Difficulty.Easy);
         }

@@ -820,6 +820,65 @@ namespace DisasterSafety.Tests
         }
 
         [UnityTest]
+        public IEnumerator Backgrounds_ExistingSave_OpensFloodAtTheCreekBridgeAndItsOwnLevelSelection()
+        {
+            GameServices.Initialize(dir);
+            GameServices.Progress.SetDisplayName("Ana");
+            GameServices.Progress.SetStudent(StudentKind.Boy);
+            foreach (var episode in new[] { Episode.Earthquake, Episode.Fire, Episode.Typhoon, Episode.Flood })
+                foreach (var difficulty in Curriculum.Difficulties)
+                    GameServices.Progress.Open(episode, difficulty);
+            GameServices.SaveProgress();
+            yield return BootToMenu();
+            var c = UnityEngine.Object.FindAnyObjectByType<MainMenuController>();
+
+            c.playButton.onClick.Invoke();
+            yield return Wait(0.5f);
+            c.episodeCards[(int)Episode.Flood].button.onClick.Invoke();
+            yield return Wait(0.5f);
+            Assert.That(c.difficultyPanel.IsVisible, Is.True, "Flood is open");
+            AssertBackground(c, MenuBackground.CreekBridge, "bg_menu_flood_episode", "Flood Difficulty selection");
+
+            var normalTwo = new LevelId(Episode.Flood, Difficulty.Normal, 2);
+            Assert.That(GameServices.Content.IsPlayable(normalTwo), Is.True, "Flood Normal 2 is a Playable Level");
+            var expected = new[]
+            {
+                (MenuBackground.RainBootsStep, "bg_menu_flood_easy"),
+                (MenuBackground.FloodedSchoolGate, "bg_menu_flood_normal"),
+                (MenuBackground.RaisedRoad, "bg_menu_flood_hard"),
+            };
+            for (var i = 0; i < 3; i++)
+            {
+                var difficulty = Curriculum.Difficulties[i];
+                c.difficultyCards[i].button.onClick.Invoke();
+                yield return Wait(0.5f);
+                Assert.That(c.levelPanel.IsVisible, Is.True, "Flood " + difficulty + " opens Level selection");
+                AssertBackground(c, expected[i].Item1, expected[i].Item2, "Flood " + difficulty + " Level selection");
+
+                // A Flood Level can start once its Scenario passes ScenarioRules, and not before.
+                for (var n = 1; n <= Curriculum.LevelCount(difficulty); n++)
+                {
+                    var id = new LevelId(Episode.Flood, difficulty, n);
+                    c.levelSlots[n - 1].button.onClick.Invoke();
+                    yield return null;
+                    Assert.That(c.startButton.interactable, Is.EqualTo(GameServices.Content.IsPlayable(id)), id + " Start");
+                    if (id.Equals(normalTwo)) Assert.That(c.startButton.interactable, Is.True, "Flood Normal 2 can start");
+                }
+
+                c.levelBack.onClick.Invoke();
+                yield return Wait(0.5f);
+                AssertBackground(c, MenuBackground.CreekBridge, "bg_menu_flood_episode", "Back from Flood " + difficulty);
+            }
+
+            c.difficultyBack.onClick.Invoke();
+            yield return Wait(0.5f);
+            AssertBackground(c, MenuBackground.Noticeboard, "bg_menu_noticeboard", "Back to Episode selection");
+            c.episodeCards[(int)Episode.Typhoon].button.onClick.Invoke();
+            yield return Wait(0.5f);
+            AssertBackground(c, MenuBackground.BarangayHall, "bg_menu_barangay_hall", "Typhoon after Flood");
+        }
+
+        [UnityTest]
         public IEnumerator Backgrounds_ReturnFromALevel_ShowThatDifficultyOrTheGate()
         {
             GameServices.Initialize(dir);

@@ -17,12 +17,16 @@ namespace DisasterSafety.Tests
             public bool EarthquakeDone { get; set; }
             /// <summary>Typhoon and all its Difficulties open, as in a save that has reached Typhoon Hard.</summary>
             public bool TyphoonOpen { get; set; }
+            /// <summary>Flood and all its Difficulties open, as in a save that has reached Flood Hard.</summary>
+            public bool FloodOpen { get; set; }
             public bool IsOpen(Episode e) =>
-                e == Episode.Earthquake || (EarthquakeDone && e == Episode.Fire) || (TyphoonOpen && e == Episode.Typhoon);
+                e == Episode.Earthquake || (EarthquakeDone && e == Episode.Fire) || (TyphoonOpen && e == Episode.Typhoon)
+                || (FloodOpen && e == Episode.Flood);
             public bool IsOpen(Episode e, Difficulty d) =>
                 (e == Episode.Earthquake && (EarthquakeDone || d == Difficulty.Easy))
                 || (EarthquakeDone && e == Episode.Fire && d == Difficulty.Easy)
-                || (TyphoonOpen && e == Episode.Typhoon);
+                || (TyphoonOpen && e == Episode.Typhoon)
+                || (FloodOpen && e == Episode.Flood);
         }
 
         FakeState state;
@@ -346,10 +350,57 @@ namespace DisasterSafety.Tests
             Assert.That(nav.Background, Is.EqualTo(MenuBackground.BarangayHall));
         }
 
-        // Flood and Landslide have no Episode or Difficulty backgrounds in the game yet.
-        [TestCase(Episode.Flood)]
+        // Flood (art Batch 7): the creek bridge on Difficulty selection, and on Level selection the home's
+        // front step with the rain boots on Easy, the school gate with the flooded road on Normal and the raised
+        // road to the Evacuation Center on Hard.
+        [Test]
+        public void Background_ExistingSave_OpensFloodWithTheCreekBridgeAndTheRainBootsStep()
+        {
+            state.HasDisplayName = true;
+            state.EarthquakeDone = true;
+            state.TyphoonOpen = true;
+            state.FloodOpen = true;
+            nav.Play();
+            Assert.That(nav.SelectEpisode(Episode.Flood), Is.True, "Flood is open after Typhoon Hard");
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.CreekBridge), "Flood Difficulty selection");
+            Assert.That(nav.SelectDifficulty(Difficulty.Easy), Is.True);
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.RainBootsStep), "Flood Easy Level selection");
+
+            nav.Back();
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.CreekBridge));
+            nav.Back();
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.Noticeboard));
+
+            // Choosing Typhoon after Flood swaps the Episode background.
+            nav.SelectEpisode(Episode.Typhoon);
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.BarangayHall));
+        }
+
+        [TestCase(Difficulty.Easy, MenuBackground.RainBootsStep)]
+        [TestCase(Difficulty.Normal, MenuBackground.FloodedSchoolGate)]
+        [TestCase(Difficulty.Hard, MenuBackground.RaisedRoad)]
+        public void Background_FloodLevelSelection_MatchesTheDifficulty(Difficulty difficulty, MenuBackground expected)
+        {
+            Assert.That(MenuBackgrounds.For(MenuScreen.LevelSelect, Episode.Flood, difficulty), Is.EqualTo(expected));
+            Assert.That(MenuBackgrounds.For(MenuScreen.DifficultySelect, Episode.Flood, difficulty),
+                Is.EqualTo(MenuBackground.CreekBridge), "Flood Difficulty selection keeps the creek bridge");
+        }
+
+        [TestCase(Difficulty.Easy, MenuBackground.RainBootsStep)]
+        [TestCase(Difficulty.Normal, MenuBackground.FloodedSchoolGate)]
+        [TestCase(Difficulty.Hard, MenuBackground.RaisedRoad)]
+        public void Background_ReturnFromAFloodLevel_ShowsThatDifficulty(Difficulty difficulty, MenuBackground expected)
+        {
+            state.FloodOpen = true;
+            Assert.That(nav.OpenLevelSelect(Episode.Flood, difficulty), Is.True);
+            Assert.That(nav.Background, Is.EqualTo(expected));
+            nav.Back();
+            Assert.That(nav.Background, Is.EqualTo(MenuBackground.CreekBridge));
+        }
+
+        // Landslide has no Episode or Difficulty backgrounds in the game yet.
         [TestCase(Episode.Landslide)]
-        public void Background_EpisodesAfterTyphoon_KeepTheNoticeboard(Episode episode)
+        public void Background_EpisodesAfterFlood_KeepTheNoticeboard(Episode episode)
         {
             foreach (var difficulty in Curriculum.Difficulties)
             {
@@ -383,6 +434,24 @@ namespace DisasterSafety.Tests
             var withBroken = new ScenarioLibrary(new[] { broken });
             Assert.That(withBroken.Problems, Is.Not.Empty, "one Choice short breaks ScenarioRules");
             Assert.That(withBroken.Playable.AnyIn(Episode.Typhoon), Is.False, "a Typhoon Scenario that breaks a rule is not listed");
+        }
+
+        // Each installed Flood Scenario is listed as Playable in Level selection.
+        [Test]
+        public void FloodLevels_AreListedAsPlayable_AsSoonAsTheirScenariosPassTheRules()
+        {
+            var paths = Directory.GetFiles("Assets/Resources/Scenarios/Flood", "*.json", SearchOption.AllDirectories)
+                .OrderBy(path => path).ToList();
+            Assert.That(paths, Is.Not.Empty, "Flood has Scenario files");
+            var scenarios = paths.Select(path => Scenario.Parse(File.ReadAllText(path))).ToList();
+            Assert.That(scenarios, Has.None.Null, "every Flood Scenario file is readable");
+            var library = new ScenarioLibrary(scenarios);
+            Assert.That(library.Problems, Is.Empty, "every Flood Scenario passes ScenarioRules");
+
+            var listed = Curriculum.AllLevels().Where(id => id.Episode == Episode.Flood)
+                .Where(library.Playable.IsPlayable).Select(id => id.Key).ToList();
+            Assert.That(listed, Is.EquivalentTo(scenarios.Select(s => s.level)), "one Playable Flood Level per Scenario file");
+            Assert.That(listed, Does.Contain(new LevelId(Episode.Flood, Difficulty.Normal, 2).Key), "Flood Normal 2");
         }
 
         [TestCase(Difficulty.Easy, MenuBackground.Classroom)]
