@@ -147,6 +147,34 @@ namespace DisasterSafety.EditorTools
 
             // Flood comes last, so its cast never shows in an earlier shot.
             CaptureFloodNormalTwo(c, scenarios, Shot);
+            CaptureFloodEasyOne(c, scenarios, Shot);
+            CaptureFloodNormalFive(c, scenarios, Shot);
+        }
+
+        // Flood Easy 1 in the home (flood-e1-*): the still start with Rain in the window, the pick-up, the carry, the
+        // reach to the high shelf, the Safe ending with the bag and workbook up, and the stop toward the sofa.
+        static void CaptureFloodEasyOne(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Easy, 1);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-e1", "bag_floor", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-e1-girl", "bag_floor", StudentKind.Girl);
+        }
+
+        // Flood Normal 5 in the home (flood-n5-*): the Rain fading in, the surprised Student, the Action Bar, the bag going
+        // up on the way to Mom, sitting beside her, the Safe ending and both stops before the closed door.
+        static void CaptureFloodNormalFive(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Normal, 5);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var flood = c.ActiveSetting.ActiveFlood;
+            flood.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("flood-n5-fade", Array.Empty<ScreenPanel>());
+            flood.ShowAt(2f);
+            c.ActiveSetting.student.ShowFrame(StudentPose.Surprised, 0);
+            shot("flood-n5-start", Array.Empty<ScreenPanel>());
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-n5", "go_riverbank", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-n5-girl", "go_riverbank", StudentKind.Girl);
         }
 
         // Flood Normal 2 in the home (flood-n2-*): the seep spreading as it fades in, the surprised Student, the Action
@@ -673,6 +701,9 @@ namespace DisasterSafety.EditorTools
             if (level.Episode == Episode.Earthquake && difficulty == Difficulty.Hard && number == 4)
                 shot("h4-pause", new[] { c.actionBar.panel, c.dimmer, c.pausePanel });
 
+            // Flood Easy 1 and Normal 5 put the school bag up high. Typhoon Hard 1 has its own stay_home on the storm street.
+            bool FloodBagUp(ActOut act) => level.Episode == Episode.Flood && (act.key == "bag_up" || act.key == "stay_home");
+
             void Outcome(string suffix, ActOut act, bool safe)
             {
                 var facingLeft = false;
@@ -741,6 +772,14 @@ namespace DisasterSafety.EditorTools
                         meets.PlaceAt((meets.X + step.grownUpDestination.x) * 0.5f, step.grownUpDestination.y);
                         meets.Face(true);
                         meets.Play(GrownUpPose.Walk);
+                        shot(prefix + "-carry", Array.Empty<ScreenPanel>());
+                    }
+                    // Flood Easy 1 and Normal 5: halfway to the shelf with the bag.
+                    if (FloodBagUp(act) && step.kind == ActOutStepKind.CarryTo && step.x == 146f)
+                    {
+                        student.PlaceAt((x + step.x) * 0.5f, (y + step.y) * 0.5f);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Carry, 1);
                         shot(prefix + "-carry", Array.Empty<ScreenPanel>());
                     }
                     // Typhoon Hard 1: on the way to the route sign, the Student walking with Mom behind the Tanod, at
@@ -908,8 +947,9 @@ namespace DisasterSafety.EditorTools
                             step.target.GetComponent<LevelProp>().PickUp(step.PropHolder(student));
                             if (IsCandle(step.target)) shot(prefix + "-candle-pickup", Array.Empty<ScreenPanel>());
                             // Typhoon Easy 3, Easy 2 and Normal 5: crouching where the flashlight, the pail or the Go
-                            // Bag lay, as it is picked up.
-                            if (act.key == "flashlight_bag" || act.key == "bring_inside" || act.key == "tell_tanod")
+                            // Bag lay, as it is picked up. Flood Easy 1 and Normal 5: crouching by the school bag.
+                            if (act.key == "flashlight_bag" || act.key == "bring_inside" || act.key == "tell_tanod"
+                                || FloodBagUp(act) && step.target.name == "flood_school_bag")
                             {
                                 student.PlaceAt(x, y);
                                 student.Face(facingLeft);
@@ -919,6 +959,15 @@ namespace DisasterSafety.EditorTools
                             break;
                         case ActOutStepKind.PropPlace:
                             step.target.GetComponent<LevelProp>().Place(step.place);
+                            // Flood Easy 1 and Normal 5: the bag and the workbook go onto the shelf in the frame the
+                            // reach starts, so the reach-up shot shows them up.
+                            if (FloodBagUp(act) && step.target.name == "flood_workbook")
+                            {
+                                student.PlaceAt(x, y);
+                                student.Face(false);
+                                student.ShowFrame(StudentPose.ReachUp, 0);
+                                shot(prefix + "-reachup", Array.Empty<ScreenPanel>());
+                            }
                             break;
                         case ActOutStepKind.Walk when step.grownUp != null:
                         case ActOutStepKind.CarryTo when step.grownUp != null:
@@ -1077,8 +1126,10 @@ namespace DisasterSafety.EditorTools
                     }
 
                     // Typhoon Normal 1: the Student sits at the desk and waits, then Mom comes in at the door. Typhoon
-                    // Normal 2: the Student sits at the table before writing in the module.
-                    if ((act.key == "stay_teacher" || act.key == "do_module" || act.key == "wait_tanod")
+                    // Normal 2: the Student sits at the table before writing in the module. Flood Normal 5: the Student
+                    // sits beside Mom once the bag is up.
+                    if ((act.key == "stay_teacher" || act.key == "do_module" || act.key == "wait_tanod"
+                         || FloodBagUp(act))
                         && step.kind == ActOutStepKind.Pose
                         && step.pose == StudentPose.Sit)
                     {
@@ -1184,6 +1235,8 @@ namespace DisasterSafety.EditorTools
                 Outcome("-rain-stop", setting.ActOutFor("play_rain"), false);
             if (s.SafeChoice.action == "tell_dad_water")
                 Outcome("-wipe-stop", setting.ActOutFor("wipe_water"), false);
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "stay_home")
+                Outcome("-bridge-stop", setting.ActOutFor("go_bridge"), false);
             if (s.SafeChoice.action == "stay_inside")
                 Outcome("-clothes-stop", setting.ActOutFor("bring_clothes"), false);
             if (s.SafeChoice.action == "living_room")
