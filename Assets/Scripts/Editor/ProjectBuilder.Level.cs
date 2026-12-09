@@ -1041,6 +1041,37 @@ namespace DisasterSafety.EditorTools
             seepDad.frames.turnOffSwitch = Frames("GrownUp/dad_switch", 2);
             seepCast.gameObject.SetActive(false);
 
+            // Flood Easy 1 ("before", light Rain and Dark Sky in the window, no Floodwater): it has rained all day. Mom
+            // puts a box up on the cabinet, and the school bag with its workbook lies on the floor by the high shelf.
+            // Placements are in ArtSource/README-rollout.md (Flood Batch 2, easy-1). Mom only changes pose at the ending.
+            var bagCast = Stretch(Rect("Flood Easy 1 Cast", shaking));
+            var bagFlood = bagCast.gameObject.AddComponent<FloodEffect>();
+            bagFlood.sky = BuildTyphoonLayers(bagCast, "Level/v2/home_window_storm", 304, 72);
+            ArtImage(bagCast, "High Shelf", S("Level/v2/home_shelf_high"), 166, 163);
+            var (bagWorkbook, schoolBag) = BuildFloodSchoolBag(bagCast);
+            var boxMom = BuildStandingMom(bagCast, 372f, 214f);
+            boxMom.startPose = GrownUpPose.Reach;
+            boxMom.PlaceAtStart();
+            // The box is drawn over Mom's hands, as she lifts it onto the cabinet.
+            ArtImage(bagCast, "Mom's Box", S("Level/v2/bedroom_box"), 388, 171);
+            bagCast.gameObject.SetActive(false);
+
+            // Flood Normal 5 ("during", heavy Rain and Dark Sky in the window, no Floodwater and no warning): friends call
+            // from outside. They are not drawn, and the front door stays closed. Mom sits on the floor in front of the
+            // sofa; the school bag and its workbook lie on the floor and the toy by the sofa. Placements are in ArtSource/README-rollout.md (Flood
+            // Batch 2, normal-5).
+            var riverCast = Stretch(Rect("Flood Normal 5 Cast", shaking));
+            var riverFlood = riverCast.gameObject.AddComponent<FloodEffect>();
+            riverFlood.sky = BuildTyphoonLayers(riverCast, "Level/v2/home_window_storm", 304, 72);
+            ArtImage(riverCast, "High Shelf", S("Level/v2/home_shelf_high"), 166, 163);
+            ArtImage(riverCast, "Toy", S("Level/v2/home_toy"), 353, 218);
+            var (riverWorkbook, riverBag) = BuildFloodSchoolBag(riverCast);
+            var riverMom = BuildMom(riverCast, 314f);
+            riverMom.startY = 230f - 220f;
+            riverMom.startPose = GrownUpPose.Sit;
+            riverMom.PlaceAtStart();
+            riverCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             setting.student.boy.reachUp = Frames("Student/boy_home_reachup", 2);
             setting.student.girl.reachUp = Frames("Student/girl_home_reachup", 2);
@@ -1150,6 +1181,20 @@ namespace DisasterSafety.EditorTools
                     level = "Flood/Normal/2", x = 214f, y = 230f - 232f, cast = seepCast.gameObject,
                     flood = seepFlood, rain = TyphoonRain.Heavy, darkSky = true, floodwater = Floodwater.DoorSeep,
                     props = new[] { fan, fanOff }, grownUps = new[] { seepDad, seepMom },
+                },
+                new LevelStart
+                {
+                    // Left of the Student, so "All ready!" never covers the bag and the workbook on the shelf.
+                    level = "Flood/Easy/1", x = 92f, y = 230f - 232f, cast = bagCast.gameObject,
+                    reactionPosition = new Vector2(-150f, 8f),
+                    flood = bagFlood, rain = TyphoonRain.Light, darkSky = true,
+                    props = new[] { bagWorkbook, schoolBag }, grownUps = new[] { boxMom },
+                },
+                new LevelStart
+                {
+                    level = "Flood/Normal/5", x = 188f, y = 230f - 232f, cast = riverCast.gameObject,
+                    flood = riverFlood, rain = TyphoonRain.Heavy, darkSky = true,
+                    props = new[] { riverWorkbook, riverBag }, grownUps = new[] { riverMom },
                 },
             };
             setting.actOuts = new[]
@@ -1566,6 +1611,54 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.Pose(StudentPose.Crouch, 0.4f),
                     },
                 },
+                // Flood Easy 1's Unsafe Choice: the Student walks past the bag toward the sofa and stops.
+                new ActOut
+                {
+                    key = "bag_floor", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(285f, 230f - 232f), ActOutStep.Face(left: false) },
+                },
+                // Flood Easy 1's Safe Choice (design E1, FL-04): the Student puts the school bag and its workbook up on the
+                // high shelf while Mom puts a box up. Mom cheers once the bag is up.
+                new ActOut
+                {
+                    key = "bag_up",
+                    steps = FloodBagUpHigh(schoolBag, bagWorkbook).Concat(new[]
+                    {
+                        ActOutStep.Wait(0.3f),
+                        // Batch 2's ending stands two rows lower than the reach.
+                        ActOutStep.Walk(162f, 230f - 210f),
+                        ActOutStep.GrownUpPoseStep(boxMom, GrownUpPose.Happy, 0.3f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    }).ToArray(),
+                },
+                // Flood Normal 5's Unsafe Choices: the Student walks toward the closed front door and stops inside the
+                // room, at two different x. The door never opens.
+                new ActOut
+                {
+                    key = "go_riverbank", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(76f, 230f - 232f), ActOutStep.Face(left: true) },
+                },
+                // Flood Normal 5's Safe Choice (design N5, FL-12): the Student stays home. On the way to Mom the Student
+                // puts the school bag and its workbook up on the high shelf (Flood Batch 2's route, FL-04), then sits
+                // beside Mom in front of the sofa.
+                new ActOut
+                {
+                    key = "stay_home",
+                    steps = FloodBagUpHigh(riverBag, riverWorkbook).Concat(new[]
+                    {
+                        ActOutStep.Wait(0.3f),
+                        ActOutStep.Walk(259f, 230f - 232f),
+                        ActOutStep.Walk(340f, 230f - 222f),
+                        ActOutStep.Pose(StudentPose.Sit, 0.6f),
+                        ActOutStep.Walk(341f, 230f - 223f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    }).ToArray(),
+                },
+                new ActOut
+                {
+                    key = "go_bridge", stopAfter = 1,
+                    steps = new[] { ActOutStep.Walk(108f, 230f - 232f), ActOutStep.Face(left: true) },
+                },
             };
             return setting;
         }
@@ -1577,6 +1670,31 @@ namespace DisasterSafety.EditorTools
             typhoon.layers = BuildTyphoonLayers(cast, new[] { S("Level/v2/home_window_grey") }, 304, 72, "Window Grey");
             return typhoon;
         }
+
+        // Flood's school bag (Fire's classroom_bag) with the workbook peeking out behind it, on the floor at (120,209), with
+        // the workbook's top left at the bag's + (4,-3) (Flood Batch 2). Carried facing right, the bag's top left is at the
+        // feet + (-2,-40): with the feet at (16,49) in the 32x50 frame, the bag sits at (14,9) and the workbook at (18,6).
+        static (LevelProp workbook, LevelProp bag) BuildFloodSchoolBag(RectTransform cast)
+        {
+            var workbook = BuildProp(cast, "flood_workbook", "Level/v2/home_workbook", 124, 206,
+                new Vector2(18f, 50f - 6f - 7f) * Px);
+            var bag = BuildProp(cast, "flood_school_bag", "Level/v2/classroom_bag", 120, 209,
+                new Vector2(14f, 50f - 9f - 23f) * Px);
+            return (workbook, bag);
+        }
+
+        // Flood Easy 1 and Normal 5 (Flood Batch 2): walk to the school bag, crouch and pick it up with its workbook, carry
+        // them to the high shelf and reach up to put them there. The workbook stays in view on the shelf.
+        static ActOutStep[] FloodBagUpHigh(LevelProp bag, LevelProp workbook) => new[]
+        {
+            ActOutStep.Walk(118f, 230f - 232f), ActOutStep.Face(left: false),
+            ActOutStep.Pose(StudentPose.Crouch, 0.22f),
+            ActOutStep.PropPickUp(workbook.gameObject), ActOutStep.PropPickUp(bag.gameObject),
+            ActOutStep.CarryTo(146f, 230f - 222f), ActOutStep.CarryTo(162f, 230f - 208f),
+            ActOutStep.Pose(StudentPose.ReachUp),
+            ActOutStep.PropPlace(bag.gameObject, PropPlace(166, 141, 23)),
+            ActOutStep.PropPlace(workbook.gameObject, PropPlace(170, 138, 7)),
+        };
 
         // Centres a held prop on the Carry pose's hands at (23, 30) in the 32x50 frame.
         static LevelProp BuildHomeProp(RectTransform parent, string key, int x, int y, int width, int height,
