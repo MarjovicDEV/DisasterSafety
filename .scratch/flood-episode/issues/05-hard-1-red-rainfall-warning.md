@@ -4,7 +4,7 @@
 
 **Blocked by:** 01. Art Batch 2 (home and kitchen) must be approved and imported.
 
-**Status:** ready-for-agent
+**Status:** done on 2026-12-09. The user approved the Hard 1 to Hard 7 text and the redrawn three-line TV ("RED", "RAINFALL", "WARNING"). The user also approved one new seam, `LevelStart.captionShift`, which moves the Caption and the Hint 28 art pixels right in Hard 1 only, so the Caption never covers the TV at 2400 x 1080. Red runs failed on assertions before the build (EditMode 10, PlayMode 6). BuildAllBatch, EditMode (691/691), PlayMode (315/315) and the screenshot batch pass. All 1078 earlier screenshots are byte-identical, and the only new files are 20 flood-h1 shots. Evidence is in `D:/GameDEV/flood-episode-scratch/05-hard-1-red-rainfall-warning/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 
