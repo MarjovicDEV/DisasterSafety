@@ -1917,10 +1917,9 @@ namespace DisasterSafety.Tests
 
             yield return WaitFor(() => firefighter.IsWalking, "the Firefighter to walk over");
             // In a faster run (-playSpeed) the short walk can end within one long frame, so he may already be at his spot.
-            IResolveConstraint onTheWay = TestPlaySpeed.Value > 1f
-                ? Is.GreaterThanOrEqualTo(FirefighterX)
-                : (IResolveConstraint)Is.GreaterThan(FirefighterX);
-            Assert.That(firefighter.X, onTheWay, "the Firefighter walks over toward the family");
+            // The first frames after a cold scene load can run past 0.25 s each at speed 1 too: the 40 px walk then ends in
+            // two frames, while IsWalking is still true. Facing left and ending at his spot still show that he walked over.
+            Assert.That(firefighter.X, Is.GreaterThanOrEqualTo(FirefighterX), "the Firefighter walks over toward the family");
             Assert.That(firefighter.X, Is.LessThanOrEqualTo(FirefighterEnterX));
             Assert.That(firefighter.FacingLeft, Is.True, "the Firefighter walks toward the family");
             Assert.That(c.actionBar.IsVisible, Is.False, "the Action Bar waits for the Firefighter");
