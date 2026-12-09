@@ -201,10 +201,14 @@ namespace DisasterSafety.Game.UI
         {
             levelLabel.text = UIStrings.LevelLabel(id);
             pauseLevelLabel.text = UIStrings.PauseLevel(id);
+            labelledLevel = id.Key;
         }
 
+        // The Level the labels name, also set by the screenshot tool, so FitCaption finds the Level's Caption shift.
+        string labelledLevel;
+
         // The Caption's built width (960) and the room its text has on each side.
-        float captionBaseWidth = -1f, captionBaseHeight, captionBodyBaseHeight;
+        float captionBaseWidth = -1f, captionBaseHeight, captionBodyBaseHeight, captionBaseX;
         Font captionBaseGoalFont;
         const float CaptionTextMargin = 80f, CaptionMaxWidth = 1400f, CaptionExtraLine = 48f;
 
@@ -220,6 +224,7 @@ namespace DisasterSafety.Game.UI
             {
                 captionBaseWidth = caption.sizeDelta.x;
                 captionBaseHeight = caption.sizeDelta.y;
+                captionBaseX = caption.anchoredPosition.x;
                 captionBodyBaseHeight = body.sizeDelta.y;
             }
             var goalWidth = PixelText.Width(captionGoal.font, captionGoal.text) + 16f;
@@ -227,11 +232,14 @@ namespace DisasterSafety.Game.UI
             var textWidth = width - CaptionTextMargin;
             var extra = PixelText.Lines(captionBody.font, captionBody.text, textWidth) > 1 ? CaptionExtraLine : 0f;
 
+            // A Level may move the Caption and the Hint right, such as Flood Hard 1 to keep the TV clear.
+            var shift = ActiveSetting != null && labelledLevel != null ? ActiveSetting.CaptionShiftFor(labelledLevel) : 0f;
             caption.sizeDelta = new Vector2(width, captionBaseHeight + extra);
+            caption.anchoredPosition = new Vector2(captionBaseX + shift, caption.anchoredPosition.y);
             var goal = captionGoal.rectTransform;
             goal.sizeDelta = new Vector2(textWidth, goal.sizeDelta.y);
             body.sizeDelta = new Vector2(textWidth, captionBodyBaseHeight + extra);
-            ((RectTransform)hintButton.transform).anchoredPosition = studentHintPosition - new Vector2(0f, extra);
+            ((RectTransform)hintButton.transform).anchoredPosition = studentHintPosition + new Vector2(shift, -extra);
         }
 
         /// <summary>Shows the Caption in the active Setting's Goal font and puts the Hint under it.</summary>

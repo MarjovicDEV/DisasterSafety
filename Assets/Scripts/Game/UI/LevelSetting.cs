@@ -43,6 +43,8 @@ namespace DisasterSafety.Game.UI
         public GameObject classmateGirl;
         [Tooltip("Things outside the cast that show only in this Level, such as the sleeve flame on the shared Student's arm.")]
         public GameObject[] shownOnlyHere = Array.Empty<GameObject>();
+        [Tooltip("Moves the Caption and the Hint right by this many UI units in this Level, such as to keep a TV screen clear on a wide screen. 0 keeps them centred.")]
+        public float captionShift;
     }
 
     /// <summary>Scene art and layout for one Scenario Setting.</summary>
@@ -87,6 +89,10 @@ namespace DisasterSafety.Game.UI
         public TyphoonEffect ActiveTyphoon => selectedStart?.typhoon;
         public FloodEffect ActiveFlood => selectedStart?.flood;
         public float ArrivalFromX => selectedStart?.arrivalFromX ?? 0f;
+
+        /// <summary>How far right the Caption and the Hint move for this Level, in UI units (0 for most Levels).</summary>
+        public float CaptionShiftFor(string level) =>
+            Array.Find(levelStarts ?? Array.Empty<LevelStart>(), start => start.level == level)?.captionShift ?? 0f;
 
         /// <summary>The arriving Grown-up walks from arrivalFromX to its start place, faces the Student and waves.</summary>
         public IEnumerator PlayArrival()
