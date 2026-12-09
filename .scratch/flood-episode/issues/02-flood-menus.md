@@ -4,7 +4,7 @@
 
 **Blocked by:** None among the Flood tickets, so it can run beside 01. Art Batch 7 (menu backgrounds) must be approved and imported, and Typhoon ticket 02 (Typhoon's menu backgrounds and the one Next Episode rule) must be built first.
 
-**Status:** ready-for-agent
+**Status:** done on 2026-12-09. The user approved the revised creek bridge and raised road menu art, so the Menu Student stands on dry ground in every Flood menu. BuildAllBatch, EditMode (683/683), PlayMode (308/308) and the screenshot batch pass, and all 1070 earlier screenshots are byte-identical. Evidence is in `D:/GameDEV/flood-episode-scratch/02-flood-menus/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 
