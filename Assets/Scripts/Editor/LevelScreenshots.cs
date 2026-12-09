@@ -149,6 +149,16 @@ namespace DisasterSafety.EditorTools
             CaptureFloodNormalTwo(c, scenarios, Shot);
             CaptureFloodEasyOne(c, scenarios, Shot);
             CaptureFloodNormalFive(c, scenarios, Shot);
+            CaptureFloodHardOne(c, scenarios, Shot);
+        }
+
+        // Flood Hard 1 in the home (flood-h1-*): the still start with the TV's Red Rainfall Warning and the high water in
+        // the window, the Action Bar, the Safe ending with Mom and Dad by the door, and the three stops.
+        static void CaptureFloodHardOne(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Hard, 1);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-h1", "wait_for_water", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-h1-girl", "wait_for_water", StudentKind.Girl);
         }
 
         // Flood Easy 1 in the home (flood-e1-*): the still start with Rain in the window, the pick-up, the carry, the
@@ -1237,6 +1247,11 @@ namespace DisasterSafety.EditorTools
                 Outcome("-wipe-stop", setting.ActOutFor("wipe_water"), false);
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "stay_home")
                 Outcome("-bridge-stop", setting.ActOutFor("go_bridge"), false);
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
+            {
+                Outcome("-toy-stop", setting.ActOutFor("back_for_toy"), false);
+                Outcome("-game-stop", setting.ActOutFor("finish_game"), false);
+            }
             if (s.SafeChoice.action == "stay_inside")
                 Outcome("-clothes-stop", setting.ActOutFor("bring_clothes"), false);
             if (s.SafeChoice.action == "living_room")

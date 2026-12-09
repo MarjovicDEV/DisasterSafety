@@ -486,6 +486,131 @@ namespace DisasterSafety.Tests
             yield return PlayNormalFiveSafeChoice(c);
         }
 
+        // Flood Hard 1 in the home (design H1, Flood Batch 2): a "before" Level. The TV shows the Red Rainfall Warning,
+        // heavy Rain falls over the high water outside, and Mom with the Go Bag and Dad wait by the front door.
+        static readonly LevelId HardOne = new LevelId(Episode.Flood, Difficulty.Hard, 1);
+        const float HardOneStartX = 246f, ByTheDoorX = 83f, SofaX = 324f, ToyX = 389f, PhoneX = 432f;
+        const float MomByTheDoorX = 61f, DadByTheDoorX = 36f;
+
+        [Test]
+        public void FloodHard1_IsPlayable_AsABeforeLevel_WithFourChoices()
+        {
+            var library = GameServices.LoadScenarios();
+            Assert.That(library.Problems, Is.Empty);
+            Assert.That(library.TryGet(HardOne, out var hard), Is.True);
+            Assert.That(hard.choices.Length, Is.EqualTo(4), "a Hard Level shows four Choices");
+            Assert.That(hard.StartsFloodEffect || hard.StartsTyphoonEffect || hard.Shakes, Is.False, "Hard 1 is a \"before\" Level");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard1_StartsStill_WithTheTvWarningAndTheHighWater_ThenTheActionBarAfterOneSecond()
+        {
+            yield return StartLevel(HardOne);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("home_v2"));
+            var flood = c.ActiveSetting.ActiveFlood;
+            Assert.That(flood, Is.Not.Null, "Hard 1 shows the Flood layers");
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(flood.sky.opacity.alpha, Is.EqualTo(1f), "the Rain shows from the first frame, with no fade-in");
+            Assert.That(flood.sky.window.sprite.name, Does.StartWith("home_window_flood_high"), "the high water in the window");
+            Assert.That(flood.water, Is.Null, "no Floodwater indoors");
+            var tv = Array.Find(c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(),
+                i => i.sprite != null && i.sprite.name == "home_tv_rainfall_red");
+            Assert.That(tv, Is.Not.Null, "the TV shows the Red Rainfall Warning from the first frame");
+            Assert.That(c.caption.anchoredPosition.x, Is.EqualTo(112f), "the Caption clears the TV");
+            Assert.That(((RectTransform)c.hintButton.transform).anchoredPosition.x, Is.EqualTo(112f), "the Hint follows it");
+            Assert.That(c.Student.X, Is.EqualTo(HardOneStartX));
+            Assert.That(Mom(c).X, Is.EqualTo(MomByTheDoorX));
+            Assert.That(Mom(c).CurrentSprite.name, Does.StartWith("mom_walk_gobag"), "Mom has the Go Bag");
+            Assert.That(Dad(c).X, Is.EqualTo(DadByTheDoorX));
+
+            var surprised = false;
+            while (!c.actionBar.IsVisible && Time.unscaledTime - started < 6f)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning bubble: the Caption tells what the TV says");
+                yield return null;
+            }
+            Assert.That(c.actionBar.IsVisible, Is.True, "the Action Bar shows");
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(0.9f / TestPlaySpeed.Value), "the Action Bar waits 1 second");
+            Assert.That(surprised, Is.False, "a \"before\" Level starts still");
+            Assert.That(c.ActiveSetting.shaker.IsShaking, Is.False, "nothing shakes");
+            Assert.That(AudioManager.HeavyRainPlaying, Is.True, "the heavy rain loop plays");
+            Assert.That(AudioManager.WindLoopPlaying, Is.False, "Flood has no Wind");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard1_SafeChoice_LeavesWithMomDadAndTheGoBag_Boy() => PlayHardOneSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard1_SafeChoice_LeavesWithMomDadAndTheGoBag_Girl() => PlayHardOneSafe(StudentKind.Girl);
+
+        IEnumerator PlayHardOneSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardOne, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayHardOneSafeChoice(c);
+        }
+
+        IEnumerator PlayHardOneSafeChoice(LevelController c)
+        {
+            Tap(c, "leave_now");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!", 15f);
+            Assert.That(c.Student.X, Is.EqualTo(ByTheDoorX), "the Student stands with Mom and Dad by the door");
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_happy_"));
+            Assert.That(Mom(c).AtStart && Dad(c).AtStart, Is.True, "Mom and Dad wait by the door");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard1_UnsafeChoices_StopAwayFromTheDoor_AndTryAgainResetsTheCast_Boy() => PlayHardOneUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard1_UnsafeChoices_StopAwayFromTheDoor_AndTryAgainResetsTheCast_Girl() => PlayHardOneUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardOneUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardOne, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var startY = c.Student.Y;
+
+            foreach (var (action, stopX, pose) in new[]
+                     { ("wait_for_water", SofaX, "_sit_"), ("back_for_toy", ToyX, "_crouch_"), ("finish_game", PhoneX, "_phone_") })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on dry floor");
+                Assert.That(c.Student.CurrentSprite.name, Does.Contain(pose), action);
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                Assert.That(PropVisible(c, "flood_phone"), Is.EqualTo(action != "finish_game"), action + ": the phone on the floor");
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((HardOneStartX, startY)), action);
+                Assert.That(Mom(c).AtStart, Is.True, action + ": Mom is back by the door");
+                Assert.That(Dad(c).AtStart, Is.True, action + ": Dad is back by the door");
+                Assert.That(PropVisible(c, "flood_phone"), Is.True, action + ": the phone is back on the floor");
+                Assert.That(c.ActiveSetting.ActiveFlood.sky.opacity.alpha, Is.EqualTo(1f), action + ": the Rain stays");
+                Assert.That(AudioManager.HeavyRainPlaying, Is.True, action + ": the rain goes on");
+            }
+            yield return PlayHardOneSafeChoice(c);
+        }
+
+        [UnityTest]
+        public IEnumerator FloodEasy1_KeepsItsCaptionAndHintCentred()
+        {
+            yield return StartLevel(EasyOne);
+            var c = Level();
+            Assert.That(c.caption.anchoredPosition.x, Is.EqualTo(0f));
+            Assert.That(((RectTransform)c.hintButton.transform).anchoredPosition.x, Is.EqualTo(0f));
+        }
+
         [UnityTest]
         public IEnumerator TyphoonNormal2_InTheHome_ShowsNoFloodCast()
         {
