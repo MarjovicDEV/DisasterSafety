@@ -957,6 +957,155 @@ namespace DisasterSafety.Tests
             yield return PlayHardTwoSafeChoice(c);
         }
 
+        // Flood Hard 3 (design H3) on the creek: the rain has stopped, so no Rain and no Dark Sky. The creek's moving water
+        // runs at its full extent from the first frame, the Student is surprised, then the Action Bar slides up. No one
+        // says a warning, and nothing shakes. Flood Batch 4's places (ArtSource/README-rollout.md) as the centre x of the
+        // feet, and the height above the floor line at row 230.
+        static readonly LevelId HardThree = new LevelId(Episode.Flood, Difficulty.Hard, 3);
+        const float H3StartX = 177f, H3StartY = 230f - 227f, H3EndX = 332f, H3EndY = 230f - 188f;
+        const float H3SwimX = 109f, H3FishX = 144f, H3StonesX = 84f, H3MomX = 352f, H3MomY = 230f - 180f;
+
+        [UnityTest]
+        public IEnumerator FloodHard3_TheCreekRunsFromTheStart_ThenTheSurprisedPose_ThenTheActionBar()
+        {
+            yield return StartLevel(HardThree);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("creek_v2"));
+            var flood = c.ActiveSetting.ActiveFlood;
+            Assert.That(flood, Is.Not.Null, "Flood Hard 3 starts the Flood effect");
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(flood.warner, Is.Null, "no one says a warning");
+            Assert.That(flood.sky, Is.Null, "the rain has stopped: no Rain and no Dark Sky");
+            Assert.That(flood.water.moving.gameObject.activeInHierarchy, Is.True, "the creek water shows");
+            Assert.That(flood.water.opacity.alpha, Is.EqualTo(1f), "the creek runs at its full extent from the first frame");
+            Assert.That(c.Student.FacingLeft, Is.False, "the Student faces right");
+            Assert.That(c.Student.X, Is.EqualTo(H3StartX));
+            var mom = Mom(c);
+            Assert.That(mom, Is.Not.Null, "Mom is in the Hard 3 cast");
+            Assert.That(mom.AtStart, Is.True);
+            Assert.That((mom.X, mom.FacingLeft), Is.EqualTo((H3MomX, true)), "Mom waits on the path, facing left");
+            Assert.That(PropVisible(c, "creek_stones"), Is.True, "the stones lie on the bank");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                yield return null;
+            }
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            yield return ActionBarShown(c);
+            Assert.That(flood.water.opacity.alpha, Is.EqualTo(1f));
+            Assert.That(c.ActiveSetting.shaker, Is.Null, "the creek never shakes");
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying || AudioManager.FireBellRinging, Is.False,
+                "no rain loop: the rain has stopped");
+            Assert.That(mom.bubble == null || string.IsNullOrEmpty(mom.bubble.Line), Is.True, "no warning bubble");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard3_RipplesStopOnPause_AndContinueOnResume()
+        {
+            yield return StartLevel(HardThree);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var water = c.ActiveSetting.ActiveFlood.water;
+            var seen = new System.Collections.Generic.HashSet<int>();
+            for (var t = 0f; t < 1f; t += Time.unscaledDeltaTime)
+            {
+                seen.Add(water.MovingFrame);
+                yield return null;
+            }
+            Assert.That(seen.Count, Is.GreaterThan(1), "the ripple lines run with the current");
+            Assert.That(water.moving.sprite.name, Is.EqualTo("creek_water_" + water.MovingFrame));
+
+            c.pauseButton.onClick.Invoke();
+            Assert.That(c.IsPaused, Is.True);
+            var elapsed = water.Elapsed;
+            var sprite = water.moving.sprite;
+            yield return Wait(0.6f);
+            Assert.That(water.Elapsed, Is.EqualTo(elapsed), "Pause stops the creek");
+            Assert.That(water.moving.sprite, Is.SameAs(sprite), "Pause holds the ripple frame");
+
+            c.resumeButton.onClick.Invoke();
+            // Four frames make a 0.72 s cycle, so a fixed wait can land on the paused frame again: wait for a change.
+            yield return WaitFor(() => water.moving.sprite != sprite, "the ripples run again", 2f);
+            Assert.That(water.Elapsed, Is.GreaterThan(elapsed), "Resume continues the creek");
+            Assert.That(water.opacity.alpha, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard3_SafeChoice_WalksHomeToMom_Boy() => PlayHardThreeSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard3_SafeChoice_WalksHomeToMom_Girl() => PlayHardThreeSafe(StudentKind.Girl);
+
+        IEnumerator PlayHardThreeSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayHardThreeSafeChoice(c);
+        }
+
+        IEnumerator PlayHardThreeSafeChoice(LevelController c)
+        {
+            Tap(c, "walk_home");
+            yield return WaitFor(() => c.Student.IsWalking, "the Student walks up the path", 10f);
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 20f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H3EndX, H3EndY)), "the Student stands beside Mom on the path");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            var mom = Mom(c);
+            Assert.That(mom.AtStart, Is.True, "Mom waits where she stood");
+            Assert.That((mom.X, mom.Y, mom.FacingLeft), Is.EqualTo((H3MomX, H3MomY, true)));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Hard 3 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard3_UnsafeChoices_StopOnDryGround_AndTryAgainReturnsTheStudentAndMom_Boy() =>
+            PlayHardThreeUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard3_UnsafeChoices_StopOnDryGround_AndTryAgainReturnsTheStudentAndMom_Girl() =>
+            PlayHardThreeUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardThreeUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H3StartX, H3StartY)));
+
+            foreach (var (action, stopX, stopY, pose) in new[]
+            {
+                ("swim_creek", H3SwimX, 230f - 222f, "_wait_"), ("fish_edge", H3FishX, 230f - 217f, "_crouch_"),
+                ("throw_stones", H3StonesX, 230f - 232f, "_reach_"),
+            })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.feedbackText.text, Is.EqualTo(c.Attempt.Scenario.choices[c.Attempt.LastChoice].feedback), action);
+                Assert.That(c.Student.CurrentSprite.name, Does.Contain(pose), action + " stop pose");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((stopX, stopY)), action + " stops on dry ground, well back from the bank");
+                Assert.That(c.Student.FacingLeft, Is.True, action + " faces the creek");
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                Assert.That(Mom(c).AtStart, Is.True, action + ": Mom waits at her start");
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H3StartX, H3StartY)), action);
+                Assert.That(c.Student.FacingLeft, Is.False, action + ": back at the start, facing right");
+                var mom = Mom(c);
+                Assert.That(mom.AtStart, Is.True, action + ": Mom is at her start");
+                Assert.That((mom.X, mom.Y, mom.FacingLeft), Is.EqualTo((H3MomX, H3MomY, true)), action);
+                Assert.That(c.ActiveSetting.ActiveFlood.water.opacity.alpha, Is.EqualTo(1f), action + ": the creek still runs");
+            }
+            yield return PlayHardThreeSafeChoice(c);
+        }
+
         // Typhoon Hard 1 and Hard 6 play on the same street as before, with no Flood cast.
         [UnityTest]
         public IEnumerator TyphoonStreetStormLevels_ShowNoFloodCast()
