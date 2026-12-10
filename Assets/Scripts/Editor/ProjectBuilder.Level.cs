@@ -56,7 +56,7 @@ namespace DisasterSafety.EditorTools
                 BuildSchoolyardV2(world), BuildBeachV2(world),
                 BuildMallAV2(world), BuildMallBV2(world), BuildHomeAfterV2(world), BuildEvacuationAreaV2(world),
                 BuildYardV2(world), BuildStreetV2(world), BuildStreetAfterV2(world), BuildStreetStormV2(world),
-                BuildCoastV2(world),
+                BuildCoastV2(world), BuildCreekV2(world),
             };
             for (var i = 1; i < c.settings.Length; i++)
                 c.settings[i].gameObject.SetActive(false);
@@ -2854,6 +2854,107 @@ namespace DisasterSafety.EditorTools
             return setting;
         }
 
+        // Flood Hard 3 (design H3, GAP): a high, fast creek in a provincial neighbourhood after the rain, with a grassy
+        // bank, stones and a dry dirt path that slopes up to the houses. The bridge is painted into bg_creek, and the
+        // water mask leaves it clear. It is a Setting of its own (design F6), and nothing shakes. A "during" Level, but the
+        // rain has stopped: no Rain, no Dark Sky and no rain loop. The creek has run high all along, so its moving water
+        // shows at its full extent from the first frame (FloodLayers.fullFromStart); a fade-in would show the channel
+        // filling, as if the creek were rising, which no line may say. No one says a warning: the Caption tells the
+        // situation. Placements are in ArtSource/README-rollout.md (Flood Batch 4); the path slopes, so every step has
+        // its own foot row, and every stop is on dry ground at least 24 art pixels from the water.
+        static LevelSetting BuildCreekV2(RectTransform world)
+        {
+            var group = Stretch(Rect("Creek V2", world));
+            var setting = group.gameObject.AddComponent<LevelSetting>();
+            setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.Creek);
+            // Bottom-anchored: a wide screen keeps rows 54 to 269 and crops only sky.
+            setting.artAnchorY = 0f;
+
+            ArtImage(group, "Creek", S("Level/v2/bg_creek"), 0, 0);
+            var cast = Stretch(Rect("Flood Hard 3 Cast", group));
+            var flood = cast.gameObject.AddComponent<FloodEffect>();
+            flood.water = BuildMovingFloodwater(cast, "Level/v2/creek_water", 0, 99);
+            flood.water.fullFromStart = true;
+
+            // The stones lie on the bank below the Student's start; the reach stops before picking one up.
+            var stones = BuildProp(cast, "creek_stones", "Level/v2/creek_stones", 56, 223, Vector2.zero);
+
+            // Mom waits on the upper path, away from the creek, in mom_idle facing left. She never moves.
+            var mom = BuildMom(cast, CreekMomX);
+            mom.startY = 230f - 180f;
+            mom.startFacingLeft = true;
+            mom.PlaceAtStart();
+
+            setting.student = BuildStudent(cast, withBubble: true);
+            setting.levelStarts = new[]
+            {
+                new LevelStart
+                {
+                    // The Unsafe Reactions sit centred over the Student, their bottom 5 rows above the Student's head.
+                    level = "Flood/Hard/3", cast = cast.gameObject, x = 177f, y = 230f - 227f,
+                    reactionPosition = new Vector2(0f, 5f * Px), reactionSize = new Vector2(67f, 26f) * Px,
+                    flood = flood, rain = TyphoonRain.None, darkSky = false, floodwater = Floodwater.Moving,
+                    props = new[] { stones }, grownUps = new[] { mom },
+                },
+            };
+            setting.actOuts = new[]
+            {
+                // The Unsafe Choices walk toward the creek and stop on dry ground, well back from the bank, facing it,
+                // while Mom waits on the path: Swim stops in wait at (109,222), Fish crouches at (144,217) and Stones
+                // reaches at (84,232), before picking a stone up. Nobody reaches the bank or the water's edge. Batch 4
+                // places the Stones stop at x 82, where the boy's left shoe touches the small stone at (76,229); at x 84
+                // both Students stand 1 column clear of the stones (approved by the user on 2026-12-10).
+                new ActOut
+                {
+                    key = "swim_creek", stopAfter = 2, stopPose = StudentPose.Wait,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(109f, 230f - 222f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Wait),
+                    },
+                },
+                new ActOut
+                {
+                    key = "fish_edge", stopAfter = 2, stopPose = StudentPose.Crouch,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(144f, 230f - 217f), ActOutStep.Face(left: true),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.4f),
+                    },
+                },
+                new ActOut
+                {
+                    key = "throw_stones", stopAfter = 2, stopPose = StudentPose.Reach,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(84f, 230f - 232f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Reach),
+                    },
+                },
+                // Flood Hard 3's Safe Choice (design H3, FL-12): the Student turns toward home, follows the upper path
+                // away from the creek and joins Mom. The Reaction's Batch 4 place, top left (299,107), would cover Mom's
+                // head (columns 337 to 366, from row 119) at the ending. Above the Student there is no room either: on a
+                // 2400 x 1080 screen the Caption reaches row 114 and the Hint button rows 118 to 137 (columns 211 to 269).
+                // So the Reaction sits left of the Student, top left (246,140): rows 140 to 165, columns 246 to 312,
+                // clear of the Caption, the Hint, Mom and the Student's 32-column frame (from column 316).
+                new ActOut
+                {
+                    key = "walk_home", placeReaction = true, reactionPosition = new Vector2(-52.5f * Px, -28f * Px),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(212f, 230f - 218f),
+                        ActOutStep.Walk(279f, 230f - 204f),
+                        ActOutStep.Walk(332f, 230f - 188f),
+                        ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+            };
+            cast.gameObject.SetActive(false);
+            return setting;
+        }
+
+        // Mom's place on the creek's upper path (Flood Batch 4): the centre x of her feet.
+        const float CreekMomX = 352f;
+
         // The Typhoon layers of the coast, all behind the cast: the waves loop behind the sea wall (180 ms), the palm
         // sways (200 ms) and the leaves blow in their band (x 12 to 115, y 55 to 57), only in Wind. Waves and palm are
         // opaque replacement frames over bg_coast. The light Rain and the overcast sky are painted into bg_coast.
@@ -3201,9 +3302,10 @@ namespace DisasterSafety.EditorTools
             return setting;
         }
 
-        // The moving Floodwater outdoors (design F3): full-size frames whose ripple lines run with the current, behind
-        // the cast. Flood Batch 3 draws four frames at 180 ms (FloodLayers.MovingFrameSeconds).
-        static FloodLayers BuildMovingFloodwater(RectTransform cast, string frames)
+        // The moving Floodwater outdoors (design F3): frames whose ripple lines run with the current, behind the cast.
+        // Flood Batch 3 draws full-size frames at (0,0); the creek's (Flood Batch 4) are 386 x 83 with their top left at
+        // (artX, artY). Both draw four frames at 180 ms (FloodLayers.MovingFrameSeconds).
+        static FloodLayers BuildMovingFloodwater(RectTransform cast, string frames, int artX = 0, int artY = 0)
         {
             var root = Stretch(Rect("Flood Layers", cast));
             var layers = root.gameObject.AddComponent<FloodLayers>();
@@ -3211,7 +3313,7 @@ namespace DisasterSafety.EditorTools
             layers.opacity.blocksRaycasts = false;
             layers.opacity.interactable = false;
             layers.movingFrames = Frames(frames, 4);
-            layers.moving = ArtImage(root, "Moving Water", layers.movingFrames[0], 0, 0).GetComponent<Image>();
+            layers.moving = ArtImage(root, "Moving Water", layers.movingFrames[0], artX, artY).GetComponent<Image>();
             return layers;
         }
 

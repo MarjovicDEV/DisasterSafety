@@ -1669,6 +1669,8 @@ All positions are art pixels from the upper left. The creek background is bottom
 
 There is no flat indoor floor line. The dry dirt path slopes from the left foreground toward the houses. Safe walking line runs through (177,227), (212,218), (279,204) and (332,188). Mom holds mom_idle facing left at (352,180). Actor coordinates mark the feet: Student local (16,49), Mom (18,61). Happy Reaction top left (299,107), 67×26.
 
+In the game (Flood ticket 09, `BuildCreekV2`), the creek uses the floor line at row 230, as every v2 Setting does, so an actor's height is 230 minus its foot row: Student start 3, Safe walk 12, 26 and 42, Swim 8, Fish 13, Stones -2, and Mom 50. The Happy Reaction moves to top left (246,140), left of the Student. At (299,107) it would cover Mom's head, and on a 2400 × 1080 screen the Caption reaches row 114 and the Hint button rows 118 to 137. The Unsafe Reactions sit centred over the Student, 5 rows above the head. The Stones stop moves 2 columns right, to (84,232): at (82,232) the boy's left shoe touched the small stone at (76,229). At x 84 both Students stand 1 column clear of the stones, and the hand stays clear.
+
 | Step | Student pose | Feet | Facing | Student gap | Mom gap |
 |---|---|---|---|---:|---:|
 | Start on the dirt path | idle | (177,227) | right | 83.0 px | 65.7 px |
