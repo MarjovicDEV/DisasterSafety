@@ -1845,5 +1845,198 @@ namespace DisasterSafety.Tests
                 yield return ActionBarShown(c);
             }
         }
+
+        // Flood Normal 3 (design N3) in the kitchen: heavy Rain fades in in the kitchen window only, then the Student is
+        // surprised and the Action Bar slides up. Nobody speaks before the Choices, and nobody is shown drinking. Flood
+        // Batch 2's places (ArtSource/README-rollout.md, normal-3) as the centre x of the feet and the height 230 minus the
+        // foot row; the rain-drum stop is at (128,221) (user, 2026-12-10).
+        static readonly LevelId NormalThree = new LevelId(Episode.Flood, Difficulty.Normal, 3);
+        const float N3StartX = 243f, N3StartY = 230f - 232f, N3JugX = 455f, N3ReachY = 230f - 209f, N3EndY = 230f - 211f;
+        const float N3DrumX = 128f, N3DrumY = 230f - 221f, N3TapX = 187f, N3TapY = 230f - 216f;
+
+        [UnityTest]
+        public IEnumerator FloodNormal3_WindowRainFadesIn_ThenTheSurprisedPose_ThenTheActionBar()
+        {
+            yield return StartLevel(NormalThree);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("kitchen_v2"));
+            var flood = c.ActiveSetting.ActiveFlood;
+            Assert.That(flood, Is.Not.Null, "Flood Normal 3 starts the Flood effect");
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(flood.water, Is.Null, "no Floodwater in the kitchen");
+            Assert.That(flood.sky.window.gameObject.activeInHierarchy, Is.True, "the Rain shows in the kitchen window");
+            Assert.That(flood.sky.rain, Is.Null, "no Rain over the room");
+            Assert.That(flood.sky.opacity.alpha, Is.LessThan(1f), "the window Rain fades in");
+            Assert.That((c.Student.X, c.Student.Y, c.Student.FacingLeft), Is.EqualTo((N3StartX, N3StartY, false)),
+                "the Student starts at (243,232) facing right");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                if (c.Student.CurrentSprite.name.Contains("surprised"))
+                {
+                    if (!surprised)
+                    {
+                        Assert.That(flood.sky.opacity.alpha, Is.EqualTo(1f), "the window Rain is in before the surprised pose");
+                        Assert.That(flood.sky.Elapsed, Is.GreaterThanOrEqualTo(TyphoonLayers.FadeSeconds));
+                    }
+                    surprised = true;
+                }
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning: the Caption tells the situation");
+                yield return null;
+            }
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            yield return ActionBarShown(c);
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True, "the kitchen never shakes");
+            Assert.That(AudioManager.HeavyRainPlaying, Is.True, "the heavy rain loop plays");
+            Assert.That(AudioManager.WindLoopPlaying || AudioManager.FireBellRinging, Is.False);
+            Assert.That(flood.sky.window.sprite.name, Does.StartWith("kitchen_window_rain_"));
+        }
+
+        [UnityTest]
+        public IEnumerator FloodNormal3_WindowRainStopsOnPause_AndContinuesOnResume()
+        {
+            yield return StartLevel(NormalThree);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var sky = c.ActiveSetting.ActiveFlood.sky;
+            var seen = new System.Collections.Generic.HashSet<string>();
+            for (var t = 0f; t < 1f; t += Time.unscaledDeltaTime)
+            {
+                seen.Add(sky.window.sprite.name);
+                yield return null;
+            }
+            Assert.That(seen.Count, Is.GreaterThan(1), "the window Rain runs on its frames");
+
+            c.pauseButton.onClick.Invoke();
+            Assert.That(c.IsPaused, Is.True);
+            var elapsed = sky.Elapsed;
+            var sprite = sky.window.sprite;
+            yield return Wait(0.6f);
+            Assert.That(sky.Elapsed, Is.EqualTo(elapsed), "Pause stops the window Rain");
+            Assert.That(sky.window.sprite, Is.SameAs(sprite), "Pause holds the window frame");
+            Assert.That(AudioManager.RainLoopPlaying, Is.False, "Pause stops the loop");
+
+            c.resumeButton.onClick.Invoke();
+            Assert.That(AudioManager.RainLoopPlaying, Is.True, "Resume continues the loop");
+            yield return Wait(0.6f);
+            Assert.That(sky.Elapsed, Is.GreaterThan(elapsed), "Resume continues the window Rain");
+            // Four frames make a 0.72 s cycle, so a fixed wait can land on the paused frame again: wait for a change.
+            yield return WaitFor(() => sky.window.sprite != sprite, "the window Rain runs again", 2f);
+        }
+
+        [UnityTest]
+        public IEnumerator FloodNormal3_SafeChoice_ReachesTowardTheJug_ThenIsHappy_Boy() => PlayNormalThreeSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodNormal3_SafeChoice_ReachesTowardTheJug_ThenIsHappy_Girl() => PlayNormalThreeSafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalThreeSafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var jug = Prop(c, "flood_kitchen_jug");
+            var cup = Prop(c, "flood_kitchen_cup");
+            Tap(c, "drink_boiled");
+            yield return WaitFor(() => c.Student.IsWalking, "the walk to the counter", 5f);
+            Assert.That(c.Student.FacingLeft, Is.False, "the Student walks right, to the counter");
+            yield return WaitFor(() => c.Student.CurrentSprite.name.Contains("_reach_"), "the reach toward the jug", 15f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((N3JugX, N3ReachY)), "the reach at (455,209)");
+            Assert.That(c.Student.FacingLeft, Is.True, "the reach faces the jug and the cup");
+            Assert.That(jug.AtStart && cup.AtStart, Is.True, "nobody picks up the jug or the cup");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe && c.Student.bubble.gameObject.activeSelf,
+                "I'm safe!", 10f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((N3JugX, N3EndY)), "the ending at (455,211)");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            Assert.That(jug.AtStart && cup.AtStart, Is.True, "the jug and the cup stay on the counter");
+            Assert.That(jug.gameObject.activeInHierarchy && cup.gameObject.activeInHierarchy, Is.True);
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Normal 3 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodNormal3_UnsafeChoices_StopShortOfTheDrumAndTheTap_AndTryAgainResets_Boy() =>
+            PlayNormalThreeUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodNormal3_UnsafeChoices_StopShortOfTheDrumAndTheTap_AndTryAgainResets_Girl() =>
+            PlayNormalThreeUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalThreeUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var sky = c.ActiveSetting.ActiveFlood.sky;
+            var jug = Prop(c, "flood_kitchen_jug");
+            var cup = Prop(c, "flood_kitchen_cup");
+            var jugPlace = ((RectTransform)jug.transform).anchoredPosition;
+            var cupPlace = ((RectTransform)cup.transform).anchoredPosition;
+
+            foreach (var (action, stopX, stopY, heading) in new[]
+            {
+                ("drink_drum", N3DrumX, N3DrumY, UIStrings.UnsafeHeading), ("drink_tap", N3TapX, N3TapY, "Pick boiled water"),
+            })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.feedbackHeading.text, Is.EqualTo(heading), action + " heading");
+                Assert.That(c.feedbackText.text, Is.EqualTo(c.Attempt.Scenario.choices[c.Attempt.LastChoice].feedback), action);
+                Assert.That(c.Student.CurrentSprite.name, Does.Contain("_reach_"), action + " stop pose");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((stopX, stopY)), action + " stops short");
+                Assert.That(c.Student.FacingLeft, Is.True, action + " faces left");
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                Assert.That(jug.AtStart && cup.AtStart, Is.True, action + ": the jug and the cup stay on the counter");
+
+                // No Unsafe Act-out moves the jug or the cup, so move them here, with the Student: Try Again must bring
+                // all three back.
+                c.Student.PlaceAt(300f, 0f);
+                c.Student.Face(true);
+                jug.Place(jugPlace + new Vector2(40f, 0f));
+                cup.Place(cupPlace + new Vector2(40f, 0f));
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((N3StartX, N3StartY)), action);
+                Assert.That(c.Student.FacingLeft, Is.False, action + ": back at the start, facing right");
+                Assert.That(((RectTransform)jug.transform).anchoredPosition, Is.EqualTo(jugPlace), action + ": the jug is back");
+                Assert.That(((RectTransform)cup.transform).anchoredPosition, Is.EqualTo(cupPlace), action + ": the cup is back");
+                Assert.That(jug.gameObject.activeInHierarchy && cup.gameObject.activeInHierarchy, Is.True, action);
+                Assert.That(sky.opacity.alpha, Is.EqualTo(1f), action + ": the window Rain stays");
+                Assert.That(AudioManager.HeavyRainPlaying, Is.True, action + ": the rain goes on");
+            }
+            Tap(c, "drink_boiled");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 25f);
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Fire Easy 3 and Fire Normal 4 share the kitchen and never show the Flood Normal 3 cast.
+        [UnityTest]
+        public IEnumerator FireKitchenLevels_ShowNoFloodCast()
+        {
+            foreach (var level in new[] { new LevelId(Episode.Fire, Difficulty.Easy, 3), new LevelId(Episode.Fire, Difficulty.Normal, 4) })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("kitchen_v2"), level.Key);
+                Assert.That(c.ActiveSetting.ActiveFlood, Is.Null, level.Key);
+                var floodCast = c.ActiveSetting.GetComponentsInChildren<Transform>(true)
+                    .FirstOrDefault(t => t.name == "Flood Normal 3 Cast");
+                Assert.That(floodCast, Is.Not.Null, "the kitchen has the Flood Normal 3 cast");
+                Assert.That(floodCast.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Flood cast");
+                foreach (var layers in c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(true))
+                    Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + " shows no window Rain");
+                Assert.That(c.ActiveSetting.ActiveProps.Any(p => p != null && p.transform.IsChildOf(floodCast)), Is.False,
+                    level.Key + " has no Flood prop");
+                yield return ActionBarShown(c);
+                Assert.That(AudioManager.RainLoopPlaying, Is.False, level.Key + " plays no rain loop");
+            }
+        }
     }
 }
