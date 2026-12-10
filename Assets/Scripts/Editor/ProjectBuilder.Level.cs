@@ -3656,7 +3656,46 @@ namespace DisasterSafety.EditorTools
             var pen = BuildProp(leavingCast, "pen", "Level/v2/home_after_pen", 245, 181, Vector2.zero);
             var note = BuildProp(leavingCast, "note", "Level/v2/home_after_note", 232, 180, Vector2.zero);
 
+            // Flood Hard 5 ("after", design H5, FL-14): the water reached the low cupboard and the bread got wet. The flood
+            // left mud by the door, shown from the first frame; there is no Rain, no Dark Sky, no Floodwater and no Flood
+            // effect, so the Level starts still. The cat (street_cat) sits in the doorway at (34,190), and Mom stands at
+            // (280,230) facing right and never moves. The bread is in its own front layer (below). Placements are in
+            // ArtSource/README-rollout.md (Flood Batch 6, hard-5).
+            var breadCast = Stretch(Rect("Flood Hard 5 Cast", group));
+            var breadMud = BuildProp(breadCast, "home_after_mud", "Level/v2/home_after_mud", 0, 184, Vector2.zero);
+            var cat = BuildProp(breadCast, "street_cat", "Level/v2/street_cat", 34, 190, Vector2.zero);
+            var breadMom = BuildMom(breadCast, 280f);
+            breadMom.startY = floorY - 230f;
+            breadMom.PlaceAtStart();
+            breadCast.gameObject.SetActive(false);
+
+            // Flood Hard 6 ("after", design H6, FL-15): the power is off and the floor is wet. The same mud from the first
+            // frame; the switch box, the low outlet and the fan held still on its first frame, at Flood Normal 2's places.
+            // The TV painted into the room stays dark: no TV picture is added. Mom sits at (314,220) facing right and never
+            // moves. Placements are in ArtSource/README-rollout.md (Flood Batch 6, hard-6).
+            var powerCast = Stretch(Rect("Flood Hard 6 Cast", group));
+            var powerMud = BuildProp(powerCast, "home_after_mud", "Level/v2/home_after_mud", 0, 184, Vector2.zero);
+            var switchBox = BuildProp(powerCast, "home_switch_box", "Level/v2/home_switch_box", 148, 161, Vector2.zero);
+            var outlet = BuildProp(powerCast, "home_outlet_low", "Level/v2/home_outlet_low", 72, 188, Vector2.zero);
+            var fanOff = BuildProp(powerCast, "home_fan_off", "Level/v2/home_fan_0", 89, 173, Vector2.zero);
+            var powerMom = BuildMom(powerCast, 314f);
+            powerMom.startY = floorY - 220f;
+            powerMom.startPose = GrownUpPose.Sit;
+            powerMom.PlaceAtStart();
+            powerCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(group, withBubble: true);
+
+            // Flood Hard 5's bread lies on the floor by the cabinet at (380,221). It is in a front layer, shown only in
+            // Hard 5, so that when it is lifted, handed over and held (PropPlace) it is drawn over the Student and Mom, as
+            // Batch 6 shows it. Carried facing left it follows the feet at (-21,-32): the hold offset is in the Student's
+            // body, which mirrors at the feet, so (17,19) from the body's lower left lands the 20 x 13 bread at feet - 21
+            // facing left. The one carry facing right (the Eat stop) places the bread at (-2,-32) instead.
+            var breadFront = Stretch(Rect("Flood Hard 5 Front", group));
+            var bread = BuildProp(breadFront, "home_after_bread", "Level/v2/home_after_bread", 380, 221,
+                new Vector2(17f, 19f) * Px);
+            breadFront.gameObject.SetActive(false);
+
             // Dad crosses the foreground while the Student stays in the doorway.
             injuredCast.SetAsLastSibling();
             ((RectTransform)setting.student.bubble.transform).sizeDelta = new Vector2(268f, 104f);
@@ -3676,12 +3715,40 @@ namespace DisasterSafety.EditorTools
                     props = new[] { bag, pen, note },
                     grownUps = new[] { leavingMom },
                 },
+                new LevelStart
+                {
+                    // The bubble is 96 x 26, not Batch 6's 67 x 26, so "Mom, the bread got wet." fits in two lines. It
+                    // starts 41 columns right of the Student's centre, so at the reach (302,232) it starts at column 295,
+                    // just right of Mom's head (columns 268 to 291), on rows 151 to 176 (user, 2026-12-10). The Unsafe
+                    // Reactions use the same place: clear of Mom, the Caption and the Hint.
+                    level = "Flood/Hard/5", x = 354f, y = floorY - 233f, cast = breadCast.gameObject,
+                    reactionPosition = new Vector2(41f, 5f) * Px, reactionSize = new Vector2(96f, 26f) * Px,
+                    shownOnlyHere = new[] { breadFront.gameObject },
+                    props = new[] { breadMud, cat, bread },
+                    grownUps = new[] { breadMom },
+                },
+                new LevelStart
+                {
+                    // Batch 6's 67 x 26 Reaction, centred on the Student 5 rows above the frame.
+                    level = "Flood/Hard/6", x = 236f, y = floorY - 233f, cast = powerCast.gameObject,
+                    reactionPosition = new Vector2(0.5f, 5f) * Px, reactionSize = new Vector2(67f, 26f) * Px,
+                    props = new[] { powerMud, switchBox, outlet, fanOff },
+                    grownUps = new[] { powerMom },
+                },
             };
             // Walk below the table legs before turning toward the bag.
             var crossRoom = new[]
             {
                 ActOutStep.Walk(282f, floorY - 236f),
                 ActOutStep.Walk(162f, floorY - 236f),
+            };
+            // Flood Hard 5: Eat, Give and Cat start by crouching at (374,232) and lifting the bread to (+5,-12) from the feet.
+            var liftBread = new[]
+            {
+                ActOutStep.Walk(374f, floorY - 232f),
+                ActOutStep.Pose(StudentPose.Crouch, 0.4f),
+                ActOutStep.PropPlace(bread.gameObject, PropPlace(379, 220, 13)),
+                ActOutStep.Wait(0.3f),
             };
             var pickUpBag = new[]
             {
@@ -3770,6 +3837,113 @@ namespace DisasterSafety.EditorTools
                     key = "push_past_mom", stopPose = StudentPose.Carry,
                     steps = crossRoom.Append(ActOutStep.Walk(106f, floorY - 225f)).Concat(pickUpBag)
                             .Append(ActOutStep.CarryTo(91f, floorY - 232f)).ToArray(),
+                },
+                // Flood Hard 5 (design H5, FL-14): each Choice crouches and lifts the bread to (+5,-12) from the feet, at
+                // (374,232) or, for Wipe, at (364,232). Nobody eats or wipes the bread: "Eat it" stops holding it, and
+                // "Wipe it and eat it" stops before wiping. Mom stands at (280,230) and never moves. Eat: carry to (377,233)
+                // facing right, with the bread at (-2,-32) from the feet.
+                new ActOut
+                {
+                    key = "eat_bread", stopAfter = 5, stopPose = StudentPose.Carry,
+                    steps = liftBread.Concat(new[]
+                    {
+                        ActOutStep.PropPlace(bread.gameObject, PropPlace(375, 201, 13)),
+                        ActOutStep.CarryTo(377f, floorY - 233f),
+                    }).ToArray(),
+                },
+                // Wipe: crouch at (364,232) with the bread lifted, before any wiping.
+                new ActOut
+                {
+                    key = "wipe_bread", stopAfter = 2, stopPose = StudentPose.Crouch,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(364f, floorY - 232f),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.4f),
+                        ActOutStep.PropPlace(bread.gameObject, PropPlace(369, 220, 13)),
+                    },
+                },
+                // The Safe Choice: crouch and lift the bread, carry it left to Mom through (339,232), reach to her at
+                // (302,232) with the bread at (-24,-32) and say the line, then Mom holds the bread at (286,204). The ending
+                // steps back to (305,232) facing right, its Happy Reaction from column 295, right of Mom's head (rows 151 to
+                // 176, user, 2026-12-10), clear of the Caption and the Hint on a 2400 x 1080 screen.
+                new ActOut
+                {
+                    key = "give_bread",
+                    placeReaction = true, reactionPosition = new Vector2(38f, 5f) * Px,
+                    steps = liftBread.Concat(new[]
+                    {
+                        ActOutStep.Face(left: true),
+                        ActOutStep.PropPickUp(bread.gameObject),
+                        ActOutStep.CarryTo(339f, floorY - 232f),
+                        ActOutStep.CarryTo(302f, floorY - 232f),
+                        ActOutStep.PropPlace(bread.gameObject, PropPlace(278, 200, 13)),
+                        ActOutStep.Pose(StudentPose.Reach),
+                        ActOutStep.Say(UIStrings.ActOutMomBreadWet, 1.2f),
+                        ActOutStep.PropPlace(bread.gameObject, PropPlace(286, 204, 13)),
+                        ActOutStep.Walk(305f, floorY - 232f),
+                        ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    }).ToArray(),
+                },
+                // Cat: carry the bread left to (115,235), inside the room and well short of the cat in the doorway.
+                new ActOut
+                {
+                    key = "feed_cat", stopAfter = 6, stopPose = StudentPose.Carry,
+                    steps = liftBread.Concat(new[]
+                    {
+                        ActOutStep.Face(left: true),
+                        ActOutStep.PropPickUp(bread.gameObject),
+                        ActOutStep.CarryTo(115f, floorY - 235f),
+                    }).ToArray(),
+                },
+                // Flood Hard 6 (design H6, FL-15): each Unsafe Choice walks left and reaches short of the thing; no hand
+                // touches the TV, the outlet, the fan or the switch box, and nothing turns on. Mom sits at (314,220) and
+                // never moves. The TV and Fan bubbles rise to rows 134 to 159, and the Switch bubble starts at column 172,
+                // so the switch box and the fan stay in view (user, 2026-12-10). TV: reach at (136,229).
+                new ActOut
+                {
+                    key = "tv_on", stopAfter = 2, stopPose = StudentPose.Reach,
+                    placeReaction = true, reactionPosition = new Vector2(0f, 19f) * Px,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(136f, floorY - 229f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Reach),
+                    },
+                },
+                // Fan: reach at (125,236), short of the outlet and the fan's plug.
+                new ActOut
+                {
+                    key = "plug_fan", stopAfter = 2, stopPose = StudentPose.Reach,
+                    placeReaction = true, reactionPosition = new Vector2(0f, 26f) * Px,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(125f, floorY - 236f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Reach),
+                    },
+                },
+                // Switch: reach up at (193,231). Batch 6's x 177 put the reach-up over the switch box; at 193 it keeps an
+                // 8-pixel gap (user, 2026-12-10).
+                new ActOut
+                {
+                    key = "flip_switch", stopAfter = 2, stopPose = StudentPose.ReachUp,
+                    placeReaction = true, reactionPosition = new Vector2(12.5f, 5f) * Px,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(193f, floorY - 231f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.ReachUp),
+                    },
+                },
+                // The Safe Choice: walk to (273,232), sit beside Mom at (338,223) and wait, then stand for the ending at
+                // (340,227) facing right, its Happy Reaction at Batch 6's (307,146), clear of Mom's head.
+                new ActOut
+                {
+                    key = "wait_electrician",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(273f, floorY - 232f),
+                        ActOutStep.Walk(338f, floorY - 223f),
+                        ActOutStep.Pose(StudentPose.Sit, 0.8f),
+                        ActOutStep.Walk(340f, floorY - 227f),
+                        ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
                 },
             };
             return setting;
