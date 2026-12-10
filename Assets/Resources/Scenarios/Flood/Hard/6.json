@@ -1,0 +1,50 @@
+{
+    "level": "Flood/Hard/6",
+    "phase": "after",
+    "setting": "home_after",
+    "goal": { "text": "Keep the power off until it is checked.", "sources": ["FL-15"] },
+    "intro": { "text": "The power is off and the floor is wet. You want TV." },
+    "hint": { "text": "Who must check the power after a flood?", "sources": ["FL-15"] },
+    "lesson": {
+        "text": "After a flood, keep the power off until an electrician checks it.",
+        "sources": ["FL-15"]
+    },
+    "choices": [
+        {
+            "id": "tv_on",
+            "label": "Turn on the TV",
+            "icon": "icon_flood_turn_on_tv",
+            "action": "tv_on",
+            "safe": false,
+            "feedback": "Do not use the TV yet. An electrician must check it first.",
+            "sources": ["FL-15"]
+        },
+        {
+            "id": "plug_fan",
+            "label": "Plug in the fan",
+            "icon": "icon_flood_plug_fan",
+            "action": "plug_fan",
+            "safe": false,
+            "feedback": "Do not plug anything in yet. Wait for the electrician.",
+            "sources": ["FL-15"]
+        },
+        {
+            "id": "flip_switch",
+            "label": "Flip the switch box",
+            "icon": "icon_flood_switch_box",
+            "action": "flip_switch",
+            "safe": false,
+            "feedback": "The switch box is a Grown-up's job. Wait for the electrician.",
+            "sources": ["FL-15", "TY-43"]
+        },
+        {
+            "id": "wait_electrician",
+            "label": "Wait for the electrician's check",
+            "icon": "icon_flood_wait_check",
+            "action": "wait_electrician",
+            "safe": true,
+            "feedback": "You waited with Mom. The electrician checks the power first.",
+            "sources": ["FL-15"]
+        }
+    ]
+}

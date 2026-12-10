@@ -1,0 +1,50 @@
+{
+    "level": "Flood/Hard/5",
+    "phase": "after",
+    "setting": "home_after",
+    "goal": { "text": "Do not eat food that floodwater touched.", "sources": ["FL-14"] },
+    "intro": { "text": "The water reached the low cupboard. The bread got wet." },
+    "hint": { "text": "Floodwater touched the bread. Who should check it?", "sources": ["FL-14"] },
+    "lesson": {
+        "text": "Do not eat food floodwater touched until a Grown-up checks it.",
+        "sources": ["FL-14"]
+    },
+    "choices": [
+        {
+            "id": "eat_bread",
+            "label": "Eat it",
+            "icon": "icon_flood_eat_bread",
+            "action": "eat_bread",
+            "safe": false,
+            "feedback": "Floodwater touched this bread. Do not eat it. Give it to Mom.",
+            "sources": ["FL-14"]
+        },
+        {
+            "id": "wipe_bread",
+            "label": "Wipe it and eat it",
+            "icon": "icon_flood_wipe_bread",
+            "action": "wipe_bread",
+            "safe": false,
+            "feedback": "Wiping does not make it clean. Give it to Mom.",
+            "sources": ["FL-14"]
+        },
+        {
+            "id": "give_bread",
+            "label": "Give it to Mom",
+            "icon": "icon_flood_give_bread",
+            "action": "give_bread",
+            "safe": true,
+            "feedback": "You did not eat it. Mom will check the food.",
+            "sources": ["FL-14"]
+        },
+        {
+            "id": "feed_cat",
+            "label": "Feed it to the cat",
+            "icon": "icon_flood_feed_cat",
+            "action": "feed_cat",
+            "safe": false,
+            "feedback": "Do not share food floodwater touched. Give it to Mom.",
+            "sources": ["FL-14"]
+        }
+    ]
+}
