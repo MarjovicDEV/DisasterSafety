@@ -170,15 +170,17 @@ namespace DisasterSafety.Tests
         // Fire Hard 4 keeps its four keys, Typhoon Easy 2 adds its own two, and Typhoon Hard 7 its own four after them:
         // one key names one Act-out.
         [Test]
-        public void Yard_IsAKnownSettingWithFireHard4AndTyphoonEasy2AndHard7SpotsAndNeverShakes()
+        public void Yard_IsAKnownSettingWithFireHard4TyphoonEasy2Hard7AndFloodNormal1SpotsAndNeverShakes()
         {
             Assert.That(ScenarioSettings.IsKnown("yard"), Is.True);
             Assert.That(ScenarioSettings.ActionArtKey("yard"), Is.EqualTo("yard_v2"));
+            // Flood Normal 1 adds its own three keys last; Typhoon Easy 2's play_ball is a different Act-out.
             Assert.That(ScenarioSettings.ActionSpots("yard"), Is.EqualTo(new[]
             {
                 "run_help", "stop_drop_roll", "beat_hands", "wave_arms",
                 "bring_inside", "play_ball",
                 "stay_mom", "roof_sheet", "enter_shed", "sweep_glass",
+                "leave_ball", "wade_ball", "splash_water",
             }));
             Assert.That(ScenarioSettings.CanShake("yard"), Is.False);
         }
@@ -1458,8 +1460,74 @@ namespace DisasterSafety.Tests
                 Assert.That(glyphs, Does.Contain(ch), "'" + ch + "'");
         }
 
+        // Flood Normal 1 (design N1, the ball in the still Floodwater in the yard): the Normal text approved on 2026-12-08
+        // (ticket 01 evidence, "Normal 1: yard, during"). A "during" Level with three Choices and the Safe Choice in slot 1.
+        // Every safety line cites FL-10, and the Intro is story.
+        [Test]
+        public void FloodNormal1_LoadsFromTheFloodFolder_WithThreeChoices_AndItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Normal/1.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Normal/1"));
+            Assert.That(s.setting, Is.EqualTo("yard"));
+            Assert.That(s.phase, Is.EqualTo("during"));
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect || s.Shakes, Is.False);
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "leave_ball", "wade_ball", "splash_water" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("leave_ball"));
+            Assert.That(s.choices[0].safe, Is.True, "the Safe Choice is in slot 1");
+            Assert.That(s.goal.text, Is.EqualTo("Stay out of the floodwater."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FL-10" }));
+            Assert.That(s.intro.text, Is.EqualTo("Your ball floated into the floodwater! What will you do?"));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo("Floodwater is not for children. Who should know about the ball?"));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FL-10" }));
+            Assert.That(s.lesson.text, Is.EqualTo("Floodwater is not a place to play. Children should stay out of it."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FL-10" }));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            foreach (var icon in s.choices.Select(c => c.icon))
+            {
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png.meta"), Is.True, icon + " is imported");
+            }
+        }
+
+        // The Safe Choice reuses Fire's icon_fire_tell_mom (Flood Batch 3). Each id is also its yard action key.
+        [TestCase("leave_ball", "Leave it and tell Mom", "icon_fire_tell_mom",
+            "You stayed out of the floodwater. The ball can wait.", "FL-10")]
+        [TestCase("wade_ball", "Wade in for the ball", "icon_flood_wade_ball",
+            "Children should not wade in floodwater. Leave the ball and tell Mom.", "FL-10")]
+        [TestCase("splash_water", "Splash in the water", "icon_flood_splash",
+            "Do not play in floodwater. Stay on dry ground.", "FL-10")]
+        public void FloodNormal1Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Normal/1", id, label, icon, feedback, sources);
+
+        // The Student's call to Mom in Normal 1's Safe Act-out (FL-10): the approved Act-out line, which cites FL-10 in a
+        // comment on its UIStrings line and follows the Flood text rules.
+        [Test]
+        public void FloodNormal1ActOutLine_IsTheApprovedUIStringsLine_WithItsFinding()
+        {
+            var value = Strings()?.GetField("ActOutMomMyBall")?.GetRawConstantValue() as string;
+            Assert.That(value, Is.EqualTo("Mom, my ball!"));
+            foreach (var sentence in Regex.Split(value, @"(?<=[.!?])\s+"))
+                Assert.That(sentence.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length,
+                    Is.LessThanOrEqualTo(MaxWordsPerSentence), sentence);
+            Assert.That(ScenarioRules.NamesForbiddenInFlood(value), Is.False);
+            Assert.That(value, Does.Not.Match(@"(?i)\bdrops?\b"));
+            var line = File.ReadAllLines("Assets/Scripts/Game/UIStrings.cs")
+                .SingleOrDefault(l => l.Contains("ActOutMomMyBall ="));
+            Assert.That(line, Does.Match(@"//.*\bFL-10\b"), "the line cites FL-10 in a comment");
+            var glyphs = new HashSet<char>(Regex.Matches(File.ReadAllText(FontScript), "def\\(\"(\\\\.|[^\"\\\\])\"")
+                .Cast<Match>().Select(m => m.Groups[1].Value[m.Groups[1].Value.Length - 1]));
+            foreach (var ch in value)
+                Assert.That(glyphs, Does.Contain(ch), "'" + ch + "'");
+        }
+
         // The Flood text in UIStrings follows the same rules as the Scenario files.
         [TestCase("ActOutDadWater", "Dad, water!")]
+        [TestCase("ActOutMomMyBall", "Mom, my ball!")]
         public void FloodLines_MatchTheDraft_AndNameNoTyphoonWarning(string name, string line)
         {
             var strings = System.Type.GetType("DisasterSafety.Game.UIStrings, DisasterSafety.Game");
