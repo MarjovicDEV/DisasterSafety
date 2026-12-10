@@ -150,6 +150,29 @@ namespace DisasterSafety.EditorTools
             CaptureFloodEasyOne(c, scenarios, Shot);
             CaptureFloodNormalFive(c, scenarios, Shot);
             CaptureFloodHardOne(c, scenarios, Shot);
+            CaptureFloodNormalFour(c, scenarios, Shot);
+        }
+
+        // Flood Normal 4 in the schoolyard (flood-n4-*): the Rain, the Dark Sky and the moving water fading in, the
+        // Teacher's Orange warning, the surprised Student, the Action Bar, the wait under the roof, the Safe ending at the
+        // doorway and both stops before the flooded exit, for the boy and the girl.
+        static void CaptureFloodNormalFour(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Normal, 4);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var flood = c.ActiveSetting.ActiveFlood;
+            var student = c.ActiveSetting.student;
+            flood.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("flood-n4-fade", Array.Empty<ScreenPanel>());
+            flood.ShowAt(2f);
+            flood.warner.bubble.Say(flood.warning);
+            shot("flood-n4-warning", Array.Empty<ScreenPanel>());
+            flood.warner.bubble.Hide();
+            student.ShowFrame(StudentPose.Surprised, 0);
+            shot("flood-n4-start", Array.Empty<ScreenPanel>());
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-n4", "cross_water", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-n4-girl", "cross_water", StudentKind.Girl);
         }
 
         // Flood Hard 1 in the home (flood-h1-*): the still start with the TV's Red Rainfall Warning and the high water in
@@ -905,6 +928,15 @@ namespace DisasterSafety.EditorTools
                         student.ShowFrame(step.pose, 0);
                         shot(prefix + (act.key == "unplug_fan" ? "-reach" : "-crouch"), Array.Empty<ScreenPanel>());
                     }
+                    // Flood Normal 4: the Student waits under the roof beside the Teacher, before turning to the front.
+                    if (level.Episode == Episode.Flood && act.key == "wait_teacher" && step.kind == ActOutStepKind.Pose
+                        && step.pose == StudentPose.Wait)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(true);
+                        student.ShowFrame(StudentPose.Wait, 0);
+                        shot(prefix + "-under-roof", Array.Empty<ScreenPanel>());
+                    }
                     if (step.kind == ActOutStepKind.StormReturns)
                     {
                         setting.ActiveTyphoon.layers.SetStorm(0.5f);
@@ -1247,6 +1279,8 @@ namespace DisasterSafety.EditorTools
                 Outcome("-wipe-stop", setting.ActOutFor("wipe_water"), false);
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "stay_home")
                 Outcome("-bridge-stop", setting.ActOutFor("go_bridge"), false);
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "wait_teacher")
+                Outcome("-wade-stop", setting.ActOutFor("shoes_off"), false);
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
             {
                 Outcome("-toy-stop", setting.ActOutFor("back_for_toy"), false);

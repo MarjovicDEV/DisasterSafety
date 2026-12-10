@@ -2966,6 +2966,27 @@ namespace DisasterSafety.EditorTools
             countingTeacher.startPose = GrownUpPose.Idle;
             countingTeacher.frames.count = Frames("GrownUp/teacher_count", 2);
             headcount.gameObject.SetActive(false);
+
+            // Flood Normal 4 ("during", heavy Rain, Dark Sky and the moving Floodwater on the road past the gate): the
+            // Teacher stands at the doorway under the roof and says the Orange warning once the layers are in (design N4,
+            // F4). Nothing shakes. Placements are in ArtSource/README-rollout.md (Flood Batch 3, normal-4); every stop is
+            // on the dry forecourt, at least 24 art pixels from the water.
+            var gateCast = Stretch(Rect("Flood Normal 4 Cast", shaking));
+            var gateFlood = gateCast.gameObject.AddComponent<FloodEffect>();
+            gateFlood.water = BuildMovingFloodwater(gateCast, "Level/v2/flood_schoolyard");
+            gateFlood.sky = BuildSchoolyardTyphoonLayers(gateCast);
+            var gateTeacher = BuildTeacher(gateCast, 211f);
+            gateTeacher.startY = floorY - 220f;
+            gateTeacher.startPose = GrownUpPose.Idle;
+            gateTeacher.PlaceAtStart();
+            // Above the Teacher, the bubble would sit under the Hint at 2400 x 1080 (Hint rows to 138). It sits left of her
+            // head instead, at art x 76 to 196 and rows 140 to 166: clear of the Caption, the Hint, the sign and the water.
+            gateTeacher.bubble = BuildGrownUpBubble(gateTeacher, 480f);
+            ((RectTransform)gateTeacher.bubble.transform).anchoredPosition = new Vector2((136f - gateTeacher.startX) * Px, -8f * Px);
+            gateFlood.warner = gateTeacher;
+            gateFlood.warning = UIStrings.WarningTeacherOrange;
+            gateCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(shaking, withBubble: true);
             // Keep Reactions clear of the sign and Teacher, including at the post end of the yard.
             ((RectTransform)setting.student.bubble.transform).sizeDelta = new Vector2(268f, 104f);
@@ -2987,6 +3008,14 @@ namespace DisasterSafety.EditorTools
                     level = "Earthquake/Hard/2", x = 306f, cast = drill.gameObject,
                     reactionPosition = new Vector2(96f, 8f),
                     grownUps = new[] { teacher },
+                },
+                new LevelStart
+                {
+                    // The Student faces the gate. The 67 x 26 Reaction's top left is at (198,140) at the doorway ending.
+                    level = "Flood/Normal/4", x = 273f, y = floorY - 238f, facingLeft = true, cast = gateCast.gameObject,
+                    reactionPosition = new Vector2(0.5f * Px, 5f * Px), reactionSize = new Vector2(67f, 26f) * Px,
+                    flood = gateFlood, rain = TyphoonRain.Heavy, darkSky = true, floodwater = Floodwater.Moving,
+                    grownUps = new[] { gateTeacher },
                 },
             };
 
@@ -3065,8 +3094,71 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "route_later", stopAfter = 0, steps = new[] { ActOutStep.Walk(260f) },
                 },
+                // Flood Normal 4's Safe Choice (design N4, TY-14): the Student walks to the Teacher at the doorway, waits
+                // under the roof beside her, then turns to the front. The Teacher stays where she is.
+                new ActOut
+                {
+                    key = "wait_teacher",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(246f, floorY - 232f), ActOutStep.Walk(231f, floorY - 221f),
+                        ActOutStep.Pose(StudentPose.Wait, 0.8f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Flood Normal 4's Unsafe Choices stop on the dry forecourt before the flooded exit, at least 24 art pixels
+                // from the water. Nobody reaches the water's edge, and the Wade stop shows only the reach for the shoes.
+                new ActOut
+                {
+                    key = "cross_water", stopAfter = 2, stopPose = StudentPose.Wait,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(151f, floorY - 238f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Wait),
+                    },
+                },
+                new ActOut
+                {
+                    // The Reaction sits 12 art pixels left of the Level's place, so it leaves the Teacher's head in view.
+                    key = "shoes_off", stopAfter = 2, stopPose = StudentPose.Crouch,
+                    placeReaction = true, reactionPosition = new Vector2(-12f * Px, 5f * Px),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(173f, floorY - 236f), ActOutStep.Face(left: true),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.4f),
+                    },
+                },
             };
             return setting;
+        }
+
+        // The moving Floodwater outdoors (design F3): full-size frames whose ripple lines run with the current, behind
+        // the cast. Flood Batch 3 draws four frames at 180 ms (FloodLayers.MovingFrameSeconds).
+        static FloodLayers BuildMovingFloodwater(RectTransform cast, string frames)
+        {
+            var root = Stretch(Rect("Flood Layers", cast));
+            var layers = root.gameObject.AddComponent<FloodLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.movingFrames = Frames(frames, 4);
+            layers.moving = ArtImage(root, "Moving Water", layers.movingFrames[0], 0, 0).GetComponent<Image>();
+            return layers;
+        }
+
+        // The Rain and Dark Sky of the schoolyard (Flood Normal 4): the Dark Sky tints only the open sky and its clouds
+        // (typhoon_dark_sky_schoolyard, drawn for ticket 07), and the Rain covers the view behind the cast, so it never
+        // hides a person. The schoolyard has no window view and no Wind.
+        static TyphoonLayers BuildSchoolyardTyphoonLayers(RectTransform cast)
+        {
+            var root = Stretch(Rect("Typhoon Layers", cast));
+            var layers = root.gameObject.AddComponent<TyphoonLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.lightRainFrames = Frames("Level/v2/typhoon_rain_light", 3);
+            layers.heavyRainFrames = Frames("Level/v2/typhoon_rain_heavy", 3);
+            layers.darkSky = ArtImage(root, "Dark Sky", S("Level/v2/typhoon_dark_sky_schoolyard"), 0, 0).GetComponent<Image>();
+            layers.rain = ArtImage(root, "Rain", layers.heavyRainFrames[0], 0, 0).GetComponent<Image>();
+            return layers;
         }
 
         static LevelSetting BuildBeachV2(RectTransform world)
