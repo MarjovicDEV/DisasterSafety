@@ -98,12 +98,14 @@ namespace DisasterSafety.Core
         // Fire Easy 3 uses call_mom and move_pot. Fire Normal 4 uses shout_out, water and carry_pan.
         static readonly string[] KitchenSpots = { "call_mom", "move_pot", "shout_out", "water", "carry_pan" };
         // Fire Hard 4 uses the first four keys. Typhoon Easy 2 adds bring_inside and play_ball. Typhoon Hard 7 (design
-        // H7, the broken shed) adds its own four after them.
+        // H7, the broken shed) adds its own four after them. Flood Normal 1 (the ball in the still Floodwater) adds
+        // leave_ball, wade_ball and splash_water; Typhoon Easy 2's play_ball is a different Act-out, so it is not reused.
         static readonly string[] YardSpots =
         {
             "run_help", "stop_drop_roll", "beat_hands", "wave_arms",
             "bring_inside", "play_ball",
             "stay_mom", "roof_sheet", "enter_shed", "sweep_glass",
+            "leave_ball", "wade_ball", "splash_water",
         };
         // Typhoon Easy 1 adds tell_news and cartoons, and Easy 3 adds flashlight_bag and play_flashlight. Fire
         // Easy 1's tell_mom is a different Act-out (around the lighter), so it is not reused. Typhoon Normal 5 adds

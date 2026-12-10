@@ -4,22 +4,24 @@ using UnityEngine.UI;
 namespace DisasterSafety.Game.UI
 {
     /// <summary>
-    /// Which Floodwater a Flood Level shows: none, the seep under the closed front door, or the moving water outdoors
-    /// (design F3).
+    /// Which Floodwater a Flood Level shows: none, the seep under the closed front door, the moving water outdoors, or
+    /// the still water over the low part of the yard (design F3).
     /// </summary>
     public enum Floodwater
     {
         None,
         DoorSeep,
         Moving,
+        Still,
     }
 
     /// <summary>
     /// The selected Level's Floodwater (see CONTEXT.md). The door seep spreads through its three steps while it fades
     /// in, then stays at step 3 and shimmers. The moving water, such as on the road past the schoolyard gate, shows at
     /// its full extent while it fades in, and its ripple lines run with the current on their own frames. The creek after
-    /// the rain (fullFromStart) shows at full opacity from the first frame instead. Both follow the scaled Level clock, so
-    /// Pause stops them.
+    /// the rain (fullFromStart) shows at full opacity from the first frame instead. The still water, such as over the low
+    /// part of the yard, also shows at its full extent while it fades in, with a slow sheen on its own frames. All follow
+    /// the scaled Level clock, so Pause stops them.
     /// </summary>
     public sealed class FloodLayers : MonoBehaviour
     {
@@ -28,6 +30,8 @@ namespace DisasterSafety.Game.UI
         const float SeepFrameSeconds = 0.3f;
         /// <summary>How long each frame of the moving water shows (Flood Batch 3: four frames at 180 ms).</summary>
         public const float MovingFrameSeconds = 0.18f;
+        /// <summary>How long each sheen frame of the still water shows (Flood Batch 3: two frames at 400 ms).</summary>
+        public const float StillFrameSeconds = 0.4f;
 
         public CanvasGroup opacity;
         [Tooltip("The seep under the closed front door, or empty.")]
@@ -38,6 +42,10 @@ namespace DisasterSafety.Game.UI
         public Image moving;
         [Tooltip("The full-size frames of the moving water, whose ripple lines run with the current.")]
         public Sprite[] movingFrames;
+        [Tooltip("The still water outdoors, or empty.")]
+        public Image still;
+        [Tooltip("The full-size frames of the still water, whose sheen shifts slowly.")]
+        public Sprite[] stillFrames;
         [Tooltip("The water shows at its full extent from the first frame of a \"during\" Level instead of fading in, as the creek after the rain (Flood Hard 3), whose channel is never empty.")]
         public bool fullFromStart;
 
@@ -53,7 +61,11 @@ namespace DisasterSafety.Game.UI
         public int MovingFrame =>
             movingFrames == null || movingFrames.Length == 0 ? 0 : Mathf.FloorToInt(elapsed / MovingFrameSeconds) % movingFrames.Length;
 
-        public bool HasLayers => Shown(seep) || Shown(moving);
+        /// <summary>The sheen frame of the still water that shows now.</summary>
+        public int StillFrame =>
+            stillFrames == null || stillFrames.Length == 0 ? 0 : Mathf.FloorToInt(elapsed / StillFrameSeconds) % stillFrames.Length;
+
+        public bool HasLayers => Shown(seep) || Shown(moving) || Shown(still);
 
         static bool Shown(Image image) => image != null && image.gameObject.activeSelf;
 
@@ -61,6 +73,7 @@ namespace DisasterSafety.Game.UI
         {
             if (seep != null) seep.gameObject.SetActive(water == Floodwater.DoorSeep);
             if (moving != null) moving.gameObject.SetActive(water == Floodwater.Moving);
+            if (still != null) still.gameObject.SetActive(water == Floodwater.Still);
             ShowAt(0f);
         }
 
@@ -83,6 +96,7 @@ namespace DisasterSafety.Game.UI
                 seep.sprite = seepFrames[(SeepStep - 1) * shimmer + Mathf.FloorToInt(seconds / SeepFrameSeconds) % shimmer];
             }
             if (Shown(moving) && movingFrames != null && movingFrames.Length > 0) moving.sprite = movingFrames[MovingFrame];
+            if (Shown(still) && stillFrames != null && stillFrames.Length > 0) still.sprite = stillFrames[StillFrame];
         }
     }
 }
