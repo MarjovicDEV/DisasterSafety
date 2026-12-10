@@ -1,0 +1,42 @@
+{
+    "level": "Flood/Normal/3",
+    "phase": "during",
+    "setting": "kitchen",
+    "goal": { "text": "Drink safe water during a flood.", "sources": ["FL-13", "TY-58"] },
+    "intro": { "text": "It is raining hard. You are thirsty." },
+    "hint": { "text": "What makes water safe to drink?", "sources": ["FL-13", "TY-58"] },
+    "lesson": {
+        "text": "During a flood, drink only clean or boiled water.",
+        "sources": ["FL-13", "TY-58"]
+    },
+    "choices": [
+        {
+            "id": "drink_drum",
+            "label": "Drink from the rain drum",
+            "icon": "icon_flood_rain_drum",
+            "action": "drink_drum",
+            "safe": false,
+            "feedback": "The water in the drum is not boiled. Drink boiled water.",
+            "sources": ["FL-13", "TY-58"]
+        },
+        {
+            "id": "drink_tap",
+            "label": "Drink from the tap",
+            "icon": "icon_flood_tap",
+            "action": "drink_tap",
+            "safe": false,
+            "heading": "Pick boiled water",
+            "feedback": "The jug has boiled water. Boiled water is safe to drink.",
+            "sources": ["FL-13", "TY-58"]
+        },
+        {
+            "id": "drink_boiled",
+            "label": "Drink from the boiled-water jug",
+            "icon": "icon_flood_boiled_water",
+            "action": "drink_boiled",
+            "safe": true,
+            "feedback": "The water in the jug was boiled. It is safe to drink.",
+            "sources": ["FL-13", "TY-58"]
+        }
+    ]
+}
