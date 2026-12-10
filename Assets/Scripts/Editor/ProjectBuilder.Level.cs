@@ -3849,8 +3849,25 @@ namespace DisasterSafety.EditorTools
             tanod.bubble = tanodBubble;
             afterCast.gameObject.SetActive(false);
 
+            // Flood Hard 4 ("during", design H4, FL-18): the Student's feet got wet in floodwater on the way here. The court is
+            // dry: no Rain, no Dark Sky and no Floodwater, so the Flood effect has no layer to fade in, and the Student is
+            // surprised before the Action Bar. The basin of clean water stands at (293,216) with the dipper stored on its rim
+            // at (298,213); the Student holds the dipper while washing, so the stored one hides then. Mom sits on the mat at
+            // (118,236) facing right and never moves. Placements are in ArtSource/README-rollout.md (Flood Batch 6, hard-4).
+            var washCast = Stretch(Rect("Flood Hard 4 Cast", group));
+            var washFlood = washCast.gameObject.AddComponent<FloodEffect>();
+            var basin = BuildProp(washCast, "evacuation_area_basin", "Level/v2/evacuation_area_basin", 293, 216, Vector2.zero);
+            var dipper = BuildProp(washCast, "evacuation_area_dipper", "Level/v2/evacuation_area_dipper", 298, 213, Vector2.zero);
+            var washMom = BuildMom(washCast, 118f);
+            washMom.startY = floorY - 236f;
+            washMom.startPose = GrownUpPose.Sit;
+            washMom.PlaceAtStart();
+            washCast.gameObject.SetActive(false);
+
             setting.startX = 228f;
             setting.student = BuildStudent(group, withBubble: true);
+            setting.student.boy.wash = Frames("Student/boy_wash", 2);
+            setting.student.girl.wash = Frames("Student/girl_wash", 2);
             ((RectTransform)setting.student.bubble.transform).sizeDelta = new Vector2(268f, 104f);
             const float afterY = floorY - 236f;
             setting.levelStarts = new[]
@@ -3869,6 +3886,17 @@ namespace DisasterSafety.EditorTools
                     typhoon = afterTyphoon, rain = TyphoonRain.None, wind = false, darkSky = true,
                     props = new[] { family },
                     grownUps = new[] { matMom },
+                },
+                new LevelStart
+                {
+                    // The Unsafe Reactions and the line to Mom sit centred over the Student, their bottom 5 rows above
+                    // the Student's head, as on the creek. The bubble is 96 x 26, not Batch 6's 67 x 26: in 67 columns
+                    // "Mom, my feet got wet." wraps to three lines and spills out of the top (user, 2026-12-10).
+                    level = "Flood/Hard/4", x = 224f, y = floorY - 232f, cast = washCast.gameObject,
+                    reactionPosition = new Vector2(0f, 5f * Px), reactionSize = new Vector2(96f, 26f) * Px,
+                    flood = washFlood, rain = TyphoonRain.None, darkSky = false, floodwater = Floodwater.None,
+                    props = new[] { basin, dipper },
+                    grownUps = new[] { washMom },
                 },
             };
             setting.actOuts = new[]
@@ -3960,6 +3988,52 @@ namespace DisasterSafety.EditorTools
                     key = "find_friend", stopAfter = 0,
                     placeReaction = true, reactionPosition = new Vector2(51f * Px, -176f),
                     steps = new[] { ActOutStep.Walk(190f, floorY - 175f) },
+                },
+                // Flood Hard 4's Unsafe Choices stop on the dry slab, away from the basin, while Mom sits on the mat. No hand
+                // touches the basin or the dipper. Wiping on the shirt crouches at (235,232).
+                new ActOut
+                {
+                    key = "wipe_shirt", stopAfter = 1, stopPose = StudentPose.Crouch,
+                    steps = new[] { ActOutStep.Walk(235f, floorY - 232f), ActOutStep.Pose(StudentPose.Crouch, 0.4f) },
+                },
+                // Flood Hard 4's Safe Choice (design H4, FL-18): the Student walks to the basin, takes the dipper and pours
+                // clean water over the feet (the wash pose, two frames at 300 ms), puts the dipper back, then walks to Mom on
+                // the mat and tells her. There is no soap or doctor line (the GAP row). The ending faces right beside Mom,
+                // with the Happy Reaction on Batch 6's rows 154 to 179 but 96 columns wide (see the start), centred on the
+                // Student at top left (97,154): clear of Mom's head (from row 191), of the Caption and the Hint on a
+                // 2400 x 1080 screen, and above the Student's frame (from row 185).
+                new ActOut
+                {
+                    key = "wash_feet",
+                    placeReaction = true, reactionPosition = new Vector2(0f, 5f * Px),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(267f, floorY - 231f),
+                        ActOutStep.Walk(278f, floorY - 231f),
+                        ActOutStep.PropHide(dipper.gameObject),
+                        ActOutStep.Pose(StudentPose.Wash, 1.2f),
+                        ActOutStep.PropShow(dipper.gameObject),
+                        ActOutStep.Walk(189f, floorY - 235f),
+                        ActOutStep.Walk(145f, floorY - 235f),
+                        ActOutStep.Face(left: true),
+                        ActOutStep.Pose(StudentPose.Call),
+                        ActOutStep.Say(UIStrings.ActOutMomFeetWet, 1.2f),
+                        ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Keep playing walks off toward the open court and waits at (357,232), well past the basin. Batch 6 lists the
+                // walk pose there, but a stop pose keeps animating, so the Student waits instead (user, 2026-12-10).
+                new ActOut
+                {
+                    key = "keep_playing", stopAfter = 0, stopPose = StudentPose.Wait,
+                    steps = new[] { ActOutStep.Walk(357f, floorY - 232f) },
+                },
+                // Letting them dry sits alone at the mat's edge, (205,237).
+                new ActOut
+                {
+                    key = "let_dry", stopAfter = 1, stopPose = StudentPose.Sit,
+                    steps = new[] { ActOutStep.Walk(205f, floorY - 237f), ActOutStep.Pose(StudentPose.Sit, 0.3f) },
                 },
             };
             return setting;

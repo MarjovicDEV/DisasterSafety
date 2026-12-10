@@ -1793,6 +1793,8 @@ Mom: mom_sit at (118,236), facing right.
 
 Happy Reaction top left (112,154), 67×26. Minimum including walks: no Floodwater.
 
+In code (ticket 11), each height is 230 minus the foot row: start y=-2, wash walk y=-1, call and ending y=-5, Shirt and Play y=-2, Dry y=-7, Mom y=-6. Hard 4's bubble is 96×26, not 67×26, so "Mom, my feet got wet." fits in two lines; the Happy Reaction keeps rows 154–179, centred on the Student at top left (97,154). The Play stop waits at (357,232) instead of holding the walk pose, which would walk on the spot.
+
 ### hard-5
 
 Mom: mom_idle at (280,230), facing right.
