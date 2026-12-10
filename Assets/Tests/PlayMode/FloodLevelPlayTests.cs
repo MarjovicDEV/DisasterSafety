@@ -1610,5 +1610,240 @@ namespace DisasterSafety.Tests
                 yield return ActionBarShown(c);
             }
         }
+
+        // Flood Normal 1 (design N1) in the yard: heavy Rain, the Dark Sky and the still Floodwater with the floating ball fade
+        // in, then the Student is surprised and the Action Bar slides up. Nobody speaks before the Choices. Flood Batch 3's
+        // places (ArtSource/README-rollout.md, normal-1) as the centre x of the feet; the Student's feet are on row 231 and
+        // Mom's on row 226.
+        static readonly LevelId NormalOne = new LevelId(Episode.Flood, Difficulty.Normal, 1);
+        const float N1StartX = 135f, N1CallX = 117f, N1WadeX = 186f, N1SplashX = 163f, N1Y = 230f - 231f;
+        const float N1MomStartX = -18f, N1MomEndX = 89f, N1MomY = 230f - 226f;
+
+        static SpriteAnimator Ball(LevelController c)
+        {
+            var ball = c.ActiveSetting.ActiveFlood.water.GetComponentsInChildren<SpriteAnimator>(true).SingleOrDefault();
+            Assert.That(ball, Is.Not.Null, "the ball floats on the still Floodwater");
+            return ball;
+        }
+
+        [UnityTest]
+        public IEnumerator FloodNormal1_LayersFadeIn_ThenTheSurprisedPose_ThenTheActionBar()
+        {
+            yield return StartLevel(NormalOne);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("yard_v2"));
+            var flood = c.ActiveSetting.ActiveFlood;
+            Assert.That(flood, Is.Not.Null, "Flood Normal 1 starts the Flood effect");
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(flood.water.still.gameObject.activeInHierarchy, Is.True, "the still Floodwater shows");
+            Assert.That(Ball(c).gameObject.activeInHierarchy, Is.True, "the ball shows on the water");
+            Assert.That(flood.sky.darkSky.gameObject.activeInHierarchy, Is.True, "the Dark Sky shows");
+            Assert.That(flood.water.opacity.alpha, Is.LessThan(1f), "the Floodwater and the ball fade in");
+            Assert.That(flood.sky.opacity.alpha, Is.LessThan(1f), "the Rain and the Dark Sky fade in");
+            Assert.That((c.Student.X, c.Student.Y, c.Student.FacingLeft), Is.EqualTo((N1StartX, N1Y, false)),
+                "the Student starts at (135,231) facing right");
+            Assert.That((Mom(c).X, Mom(c).Y), Is.EqualTo((N1MomStartX, N1MomY)), "Mom waits off-screen left");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                if (c.Student.CurrentSprite.name.Contains("surprised"))
+                {
+                    if (!surprised)
+                    {
+                        Assert.That(flood.water.opacity.alpha, Is.EqualTo(1f), "the Floodwater is in before the surprised pose");
+                        Assert.That(flood.sky.opacity.alpha, Is.EqualTo(1f), "the Rain is in before the surprised pose");
+                        Assert.That(flood.water.Elapsed, Is.GreaterThanOrEqualTo(FloodLayers.FadeSeconds));
+                    }
+                    surprised = true;
+                }
+                Assert.That(c.Student.bubble.gameObject.activeSelf, Is.False, "no warning: the Caption tells the situation");
+                yield return null;
+            }
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            yield return ActionBarShown(c);
+            Assert.That(FloodLayers.FadeSeconds, Is.EqualTo(1.5f).Within(0.25f), "the layers fade in over about 1.5 s");
+            Assert.That(c.ActiveSetting.shaker, Is.Null, "the yard never shakes");
+            Assert.That(AudioManager.HeavyRainPlaying, Is.True, "the heavy rain loop plays");
+            Assert.That(AudioManager.WindLoopPlaying || AudioManager.FireBellRinging, Is.False);
+            Assert.That(flood.water.still.sprite.name, Does.StartWith("flood_yard_"));
+        }
+
+        [UnityTest]
+        public IEnumerator FloodNormal1_StillWaterAndBallStopOnPause_AndContinueOnResume()
+        {
+            yield return StartLevel(NormalOne);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var water = c.ActiveSetting.ActiveFlood.water;
+            var ball = Ball(c).GetComponent<UnityEngine.UI.Image>();
+            var seen = new System.Collections.Generic.HashSet<int>();
+            var balls = new System.Collections.Generic.HashSet<string>();
+            for (var t = 0f; t < 1.2f; t += Time.unscaledDeltaTime)
+            {
+                seen.Add(water.StillFrame);
+                balls.Add(ball.sprite.name);
+                yield return null;
+            }
+            Assert.That(seen.Count, Is.EqualTo(2), "the still water shows both sheen frames");
+            Assert.That(balls, Is.EquivalentTo(new[] { "flood_ball_0", "flood_ball_1" }), "the ball bobs on its two frames");
+            Assert.That(water.still.sprite.name, Is.EqualTo("flood_yard_" + water.StillFrame));
+
+            c.pauseButton.onClick.Invoke();
+            Assert.That(c.IsPaused, Is.True);
+            var elapsed = water.Elapsed;
+            var sprite = water.still.sprite;
+            var ballSprite = ball.sprite;
+            yield return Wait(0.9f);
+            Assert.That(water.Elapsed, Is.EqualTo(elapsed), "Pause stops the still water");
+            Assert.That(water.still.sprite, Is.SameAs(sprite), "Pause holds the sheen frame");
+            Assert.That(ball.sprite, Is.SameAs(ballSprite), "Pause holds the ball's frame");
+            Assert.That(AudioManager.RainLoopPlaying, Is.False, "Pause stops the loop");
+
+            c.resumeButton.onClick.Invoke();
+            Assert.That(AudioManager.RainLoopPlaying, Is.True, "Resume continues the loop");
+            yield return Wait(0.6f);
+            Assert.That(water.Elapsed, Is.GreaterThan(elapsed), "Resume continues the still water");
+            // Two frames make a 0.8 s cycle, so a fixed wait can land on the paused frame again: wait for a change.
+            yield return WaitFor(() => water.still.sprite != sprite, "the sheen runs again", 2f);
+            yield return WaitFor(() => ball.sprite != ballSprite, "the ball bobs again", 2f);
+        }
+
+        [UnityTest]
+        public IEnumerator FloodNormal1_SafeChoice_CallsMom_WhoWalksIn_Boy() => PlayNormalOneSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodNormal1_SafeChoice_CallsMom_WhoWalksIn_Girl() => PlayNormalOneSafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalOneSafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalOne, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var mom = Mom(c);
+            Tap(c, "leave_ball");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ActOutMomMyBall && c.Student.bubble.gameObject.activeSelf,
+                "Mom, my ball!", 15f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_call_"), "the line is said in the call");
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((N1CallX, N1Y)), "the Student turned away from the water");
+            Assert.That(c.Student.FacingLeft, Is.True, "the call faces left, toward Mom");
+            Assert.That(mom.X, Is.EqualTo(N1MomStartX), "Mom comes only after the call");
+
+            yield return WaitFor(() => mom.IsWalking, "Mom walks in", 10f);
+            Assert.That(mom.FacingLeft, Is.False, "Mom walks in facing right");
+            yield return WaitFor(() => mom.X == N1MomEndX && !mom.IsWalking, "Mom joins the Student", 15f);
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 10f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((N1CallX, N1Y)), "the ending beside Mom");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            Assert.That((mom.X, mom.Y, mom.FacingLeft), Is.EqualTo((N1MomEndX, N1MomY, false)), "Mom stands at (89,226) facing right");
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_idle"));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Normal 1 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodNormal1_UnsafeChoices_StopOnTheGrass_AndTryAgainReturnsTheStudentAndMom_Boy() =>
+            PlayNormalOneUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodNormal1_UnsafeChoices_StopOnTheGrass_AndTryAgainReturnsTheStudentAndMom_Girl() =>
+            PlayNormalOneUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayNormalOneUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(NormalOne, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var water = c.ActiveSetting.ActiveFlood.water;
+            var ball = Ball(c);
+            var ballPlace = ((RectTransform)ball.transform).anchoredPosition;
+
+            foreach (var (action, stopX, pose) in new[] { ("wade_ball", N1WadeX, "_reach_"), ("splash_water", N1SplashX, "_wait_") })
+            {
+                Tap(c, action);
+                // Splash starts with a run (a fast walk, as there is no Run pose); Wade walks. The speed is averaged over
+                // 0.15 s of game time so frame timing does not count.
+                var fastest = 0f;
+                float windowDistance = 0f, windowSeconds = 0f, lastX = c.Student.X;
+                while (!c.feedbackPanel.IsVisible)
+                {
+                    windowDistance += Mathf.Abs(c.Student.X - lastX);
+                    windowSeconds += Time.deltaTime;
+                    lastX = c.Student.X;
+                    if (windowSeconds >= 0.15f)
+                    {
+                        fastest = Mathf.Max(fastest, windowDistance / windowSeconds);
+                        windowDistance = windowSeconds = 0f;
+                    }
+                    yield return null;
+                }
+                if (action == "splash_water")
+                    Assert.That(fastest, Is.GreaterThan(PoseActor.WalkSpeed + 10f), "Splash starts with a run, faster than a walk");
+                else
+                    Assert.That(fastest, Is.LessThanOrEqualTo(PoseActor.WalkSpeed + 5f), "Wade walks");
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.feedbackText.text, Is.EqualTo(c.Attempt.Scenario.choices[c.Attempt.LastChoice].feedback), action);
+                Assert.That(c.Student.CurrentSprite.name, Does.Contain(pose), action + " stop pose");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((stopX, N1Y)), action + " stops on the grass");
+                Assert.That(c.Student.FacingLeft, Is.False, action + " faces the water");
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                Assert.That(Mom(c).AtStart, Is.True, action + ": Mom stays off-screen");
+
+                // No Unsafe Act-out moves Mom, so move her here: Try Again must bring her back.
+                Mom(c).PlaceAt(60f, N1MomY);
+                Mom(c).Play(GrownUpPose.Happy);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((N1StartX, N1Y)), action);
+                Assert.That(c.Student.FacingLeft, Is.False, action + ": back at the start, facing right");
+                Assert.That(Mom(c).AtStart, Is.True, action + ": Mom is back off-screen");
+                Assert.That(water.opacity.alpha, Is.EqualTo(1f), action + ": the Floodwater stays");
+                Assert.That(water.still.gameObject.activeInHierarchy, Is.True, action + ": the still water stays");
+                Assert.That(ball.gameObject.activeInHierarchy, Is.True, action + ": the ball stays on the water");
+                Assert.That(((RectTransform)ball.transform).anchoredPosition, Is.EqualTo(ballPlace), action + ": the ball stays put");
+                Assert.That(c.ActiveSetting.ActiveFlood.sky.opacity.alpha, Is.EqualTo(1f), action + ": the Rain stays");
+                Assert.That(AudioManager.HeavyRainPlaying, Is.True, action + ": the rain goes on");
+            }
+            yield return PlayNormalOneSafeAfterRetry(c);
+        }
+
+        IEnumerator PlayNormalOneSafeAfterRetry(LevelController c)
+        {
+            Tap(c, "leave_ball");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 25f);
+            Assert.That((Mom(c).X, Mom(c).Y), Is.EqualTo((N1MomEndX, N1MomY)));
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+        }
+
+        // Fire Hard 4, Typhoon Easy 2 and Typhoon Hard 7 share the yard and never show the Flood Normal 1 cast.
+        [UnityTest]
+        public IEnumerator FireAndTyphoonYardLevels_ShowNoFloodCast()
+        {
+            foreach (var level in new[]
+            {
+                new LevelId(Episode.Fire, Difficulty.Hard, 4), new LevelId(Episode.Typhoon, Difficulty.Easy, 2),
+                new LevelId(Episode.Typhoon, Difficulty.Hard, 7),
+            })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("yard_v2"), level.Key);
+                Assert.That(c.ActiveSetting.ActiveFlood, Is.Null, level.Key);
+                foreach (var layers in c.ActiveSetting.GetComponentsInChildren<FloodLayers>(true))
+                    Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Floodwater");
+                var floodCast = c.ActiveSetting.GetComponentsInChildren<Transform>(true)
+                    .FirstOrDefault(t => t.name == "Flood Normal 1 Cast");
+                Assert.That(floodCast, Is.Not.Null, "the yard has the Flood Normal 1 cast");
+                Assert.That(floodCast.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Flood cast");
+                Assert.That(c.ActiveSetting.ActiveGrownUps.Any(g => g != null && g.transform.IsChildOf(floodCast)), Is.False,
+                    level.Key + " has no Flood Mom");
+                yield return ActionBarShown(c);
+            }
+        }
     }
 }
