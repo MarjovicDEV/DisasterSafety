@@ -154,6 +154,29 @@ namespace DisasterSafety.EditorTools
             CaptureFloodHardTwo(c, scenarios, Shot);
             CaptureFloodHardThree(c, scenarios, Shot);
             CaptureFloodHardFour(c, scenarios, Shot);
+            CaptureFloodHardFiveAndSix(c, scenarios, Shot);
+        }
+
+        // Flood Hard 5 and Hard 6 in home_after (flood-h5-*, flood-h6-*): "after" Levels with the mud by the door from the
+        // first frame, no Rain, no Dark Sky and no Floodwater. Hard 5: the start, the Action Bar, the crouch and lift, the
+        // carry to Mom, the reach with the line, Mom holding the bread, the Safe ending, and the Eat, Wipe and Cat stops.
+        // Hard 6: the start, the Action Bar, the walk to Mom, sitting beside her, the Safe ending, and the TV, Fan and Switch
+        // stops, with the TV off throughout. For the boy and the girl.
+        static void CaptureFloodHardFiveAndSix(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            foreach (var (number, stopKey) in new[] { (5, "eat_bread"), (6, "tv_on") })
+            {
+                var level = new LevelId(Episode.Flood, Difficulty.Hard, number);
+                foreach (var (kind, prefix) in new[]
+                {
+                    (StudentKind.Boy, "flood-h" + number), (StudentKind.Girl, "flood-h" + number + "-girl"),
+                })
+                {
+                    StartStudentLevel(c, scenarios, level, kind);
+                    shot(prefix + "-start", Array.Empty<ScreenPanel>());
+                    CaptureSharedSettingLevel(c, scenarios, shot, level, prefix, stopKey, kind);
+                }
+            }
         }
 
         // Flood Hard 4 at the evacuation area (flood-h4-*): no Rain, no Dark Sky and no Floodwater, the surprised Student
@@ -992,6 +1015,50 @@ namespace DisasterSafety.EditorTools
                         student.ShowFrame(StudentPose.Wash, 0);
                         shot(prefix + "-wash", Array.Empty<ScreenPanel>());
                     }
+                    // Flood Hard 5: crouching by the bread as it is lifted, then carrying it toward Mom at (339,232).
+                    if (level.Episode == Episode.Flood && act.key == "give_bread" && step.kind == ActOutStepKind.Wait)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Crouch, 0);
+                        shot(prefix + "-crouch", Array.Empty<ScreenPanel>());
+                    }
+                    if (level.Episode == Episode.Flood && act.key == "give_bread" && step.kind == ActOutStepKind.CarryTo
+                        && step.x == 339f)
+                    {
+                        student.PlaceAt(step.x, step.y);
+                        student.Face(true);
+                        student.ShowFrame(StudentPose.Carry, 1);
+                        shot(prefix + "-carry", Array.Empty<ScreenPanel>());
+                    }
+                    // Flood Hard 5: the reach to Mom with the line, then Mom holding the bread.
+                    if (level.Episode == Episode.Flood && act.key == "give_bread" && step.kind == ActOutStepKind.Say)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(true);
+                        student.ShowFrame(StudentPose.Reach, 0);
+                        setting.PositionReaction();
+                        student.bubble.Say(step.line);
+                        shot(prefix + "-call", Array.Empty<ScreenPanel>());
+                        student.bubble.Hide();
+                    }
+                    if (level.Episode == Episode.Flood && act.key == "give_bread" && step.kind == ActOutStepKind.PropPlace
+                        && i == act.steps.Length - 4)
+                    {
+                        step.target.GetComponent<LevelProp>().Place(step.place);
+                        student.PlaceAt(x, y);
+                        student.Face(true);
+                        student.ShowFrame(StudentPose.Reach, 0);
+                        shot(prefix + "-mom-holds", Array.Empty<ScreenPanel>());
+                    }
+                    // Flood Hard 6: walking to Mom at (273,232).
+                    if (level.Episode == Episode.Flood && act.key == "wait_electrician" && step.kind == ActOutStepKind.Walk && i == 0)
+                    {
+                        student.PlaceAt(step.x, step.y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Walk, 1);
+                        shot(prefix + "-walk", Array.Empty<ScreenPanel>());
+                    }
                     // Flood Normal 4: the Student waits under the roof beside the Teacher, before turning to the front.
                     if (level.Episode == Episode.Flood && act.key == "wait_teacher" && step.kind == ActOutStepKind.Pose
                         && step.pose == StudentPose.Wait)
@@ -1235,7 +1302,7 @@ namespace DisasterSafety.EditorTools
                     // Normal 2: the Student sits at the table before writing in the module. Flood Normal 5: the Student
                     // sits beside Mom once the bag is up.
                     if ((act.key == "stay_teacher" || act.key == "do_module" || act.key == "wait_tanod"
-                         || FloodBagUp(act))
+                         || FloodBagUp(act) || level.Episode == Episode.Flood && act.key == "wait_electrician")
                         && step.kind == ActOutStepKind.Pose
                         && step.pose == StudentPose.Sit)
                     {
@@ -1325,7 +1392,9 @@ namespace DisasterSafety.EditorTools
                 : s.SafeChoice.action == "wait_tanod" ? "-neighbors-stop"
                 : s.SafeChoice.action == "tell_dad_wire" ? "-stick-stop"
                 : s.SafeChoice.action == "stay_mom" ? "-sheet-stop"
-                : level.Episode == Episode.Flood && s.SafeChoice.action == "wash_feet" ? "-shirt-stop" : "-stop",
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "wash_feet" ? "-shirt-stop"
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "give_bread" ? "-eat-stop"
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "wait_electrician" ? "-tv-stop" : "-stop",
                 setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
@@ -1363,6 +1432,16 @@ namespace DisasterSafety.EditorTools
             {
                 Outcome("-play-stop", setting.ActOutFor("keep_playing"), false);
                 Outcome("-dry-stop", setting.ActOutFor("let_dry"), false);
+            }
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "give_bread")
+            {
+                Outcome("-wipe-stop", setting.ActOutFor("wipe_bread"), false);
+                Outcome("-cat-stop", setting.ActOutFor("feed_cat"), false);
+            }
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "wait_electrician")
+            {
+                Outcome("-fan-stop", setting.ActOutFor("plug_fan"), false);
+                Outcome("-switch-stop", setting.ActOutFor("flip_switch"), false);
             }
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
             {
