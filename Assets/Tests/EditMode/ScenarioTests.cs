@@ -211,6 +211,27 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioRules.Problems(s), Has.None.Contains("is not an action spot"), action + " is a yard action key");
         }
 
+        // Flood Normal 3 (design N3): boiled water in the kitchen. The kitchen is a known Setting that cannot shake, and a
+        // Flood "during" Scenario there starts the Flood effect, not the Typhoon or Fire effect.
+        [TestCase("drink_drum")]
+        [TestCase("drink_tap")]
+        [TestCase("drink_boiled")]
+        public void FloodDuringScenario_OnTheKitchen_StartsTheFloodEffect_AndNeverShakes(string action)
+        {
+            Assert.That(ScenarioSettings.IsKnown(ScenarioSettings.Kitchen), Is.True);
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.Kitchen), Is.False);
+            var s = TestScenarios.Classroom("Flood/Normal/3");
+            s.phase = ScenarioPhases.During;
+            s.setting = ScenarioSettings.Kitchen;
+            foreach (var choice in s.choices) choice.action = action;
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect, Is.False);
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("cannot shake"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("has no scene art"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("is not an action spot"), action + " is a kitchen action key");
+        }
+
         // Flood Hard 5 and Hard 6 (designs H5 and H6): after the flood, at home. home_after is a known Setting that cannot
         // shake, and a Flood "after" Scenario starts still: no shake and no Flood effect, so nothing fades in.
         [TestCase("Flood/Hard/5", "give_bread")]

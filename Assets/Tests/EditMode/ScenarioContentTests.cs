@@ -157,13 +157,18 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("home_night"), Is.False);
         }
 
+        // Fire Easy 3 and Normal 4 keep their five keys first, and Flood Normal 3 adds its own three after them, in the
+        // order of its Choices: one key names one Act-out.
         [Test]
-        public void Kitchen_IsAKnownSettingWithFiveSpotsAndNeverShakes()
+        public void Kitchen_IsAKnownSettingWithFireAndFloodNormal3SpotsAndNeverShakes()
         {
             Assert.That(ScenarioSettings.IsKnown("kitchen"), Is.True);
             Assert.That(ScenarioSettings.ActionArtKey("kitchen"), Is.EqualTo("kitchen_v2"));
-            Assert.That(ScenarioSettings.ActionSpots("kitchen"),
-                Is.EquivalentTo(new[] { "call_mom", "move_pot", "shout_out", "water", "carry_pan" }));
+            Assert.That(ScenarioSettings.ActionSpots("kitchen"), Is.EqualTo(new[]
+            {
+                "call_mom", "move_pot", "shout_out", "water", "carry_pan",
+                "drink_drum", "drink_tap", "drink_boiled",
+            }));
             Assert.That(ScenarioSettings.CanShake("kitchen"), Is.False);
         }
 
@@ -1523,6 +1528,92 @@ namespace DisasterSafety.Tests
                 .Cast<Match>().Select(m => m.Groups[1].Value[m.Groups[1].Value.Length - 1]));
             foreach (var ch in value)
                 Assert.That(glyphs, Does.Contain(ch), "'" + ch + "'");
+        }
+
+        // Flood Normal 3 (design N3, boiled water in the kitchen): the Normal text approved on 2026-12-08 (ticket 01 evidence,
+        // "Normal 3: kitchen, during"). A "during" Level with three Choices in the draft's order and the Safe Choice in slot 3.
+        // Every safety line cites FL-13 and TY-58, and the Intro is story. It has no Act-out line.
+        [Test]
+        public void FloodNormal3_LoadsFromTheFloodFolder_WithThreeChoices_AndItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Normal/3.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Normal/3"));
+            Assert.That(s.setting, Is.EqualTo("kitchen"));
+            Assert.That(s.phase, Is.EqualTo("during"));
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect || s.Shakes, Is.False);
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "drink_drum", "drink_tap", "drink_boiled" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("drink_boiled"));
+            Assert.That(s.choices.Select(c => c.safe), Is.EqualTo(new[] { false, false, true }), "the Safe Choice is in slot 3");
+            Assert.That(s.goal.text, Is.EqualTo("Drink safe water during a flood."));
+            Assert.That(s.intro.text, Is.EqualTo("It is raining hard. You are thirsty."));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo("What makes water safe to drink?"));
+            Assert.That(s.lesson.text, Is.EqualTo("During a flood, drink only clean or boiled water."));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            foreach (var text in AllText(s).Where(t => !string.IsNullOrEmpty(t)))
+            {
+                Assert.That(ScenarioRules.NamesForbiddenInFlood(text), Is.False, text);
+                Assert.That(text, Does.Not.Match(@"(?i)\bdrops?\b"), text);
+            }
+            foreach (var icon in s.choices.Select(c => c.icon))
+            {
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png.meta"), Is.True, icon + " is imported");
+            }
+        }
+
+        // Each id is also its kitchen action key. The tap Choice's heading is "Pick boiled water", not "Not safe": the approved
+        // text does not say tap water is unsafe during the flood, so the heading must not say it either (the draft's GAP note). The other two keep the usual headings.
+        [TestCase("drink_drum", "Drink from the rain drum", "icon_flood_rain_drum", "",
+            "The water in the drum is not boiled. Drink boiled water.", "FL-13 TY-58")]
+        [TestCase("drink_tap", "Drink from the tap", "icon_flood_tap", "Pick boiled water",
+            "The jug has boiled water. Boiled water is safe to drink.", "FL-13 TY-58")]
+        [TestCase("drink_boiled", "Drink from the boiled-water jug", "icon_flood_boiled_water", "",
+            "The water in the jug was boiled. It is safe to drink.", "FL-13 TY-58")]
+        public void FloodNormal3Choices_KeepTheirWordingIconActionHeadingAndSources(
+            string id, string label, string icon, string heading, string feedback, string sources)
+        {
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Normal/3", id, label, icon, feedback, sources);
+            var choice = Load(Path.Combine(ScenarioFolder, "Flood/Normal/3.json")).choices.Single(row => row.id == id);
+            Assert.That(choice.heading ?? "", Is.EqualTo(heading), id + " heading");
+        }
+
+        // The GAP row: no Normal 3 line says that tap water is unsafe, and the tap Choice never shows the "Not safe" heading.
+        [Test]
+        public void FloodNormal3_NoLineSaysTapWaterIsUnsafe()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Normal/3.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            foreach (var text in AllText(s).Where(t => !string.IsNullOrEmpty(t)))
+            {
+                if (!Regex.IsMatch(text, @"(?i)\btap\b")) continue;
+                Assert.That(text, Does.Not.Match(@"(?i)\b(not safe|unsafe|dirty|not clean|bad|sick)\b"), text);
+            }
+            var tap = s.choices.Single(c => c.id == "drink_tap");
+            Assert.That(tap.heading, Is.Not.Null.And.Not.Empty, "the tap Choice has its own heading");
+            Assert.That(tap.heading, Does.Not.Match(@"(?i)not safe|unsafe"));
+            Assert.That(tap.feedback, Does.Not.Match(@"(?i)\btap\b"), "the tap Feedback speaks of boiled water only");
+        }
+
+        // Every water line of Normal 3 (the Goal, the Hint, the Lesson and each Feedback) cites FL-13 and TY-58, and nothing
+        // else.
+        [Test]
+        public void FloodNormal3_EveryWaterLine_CitesOnlyFL13AndTY58()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Normal/3.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            var expected = new[] { "FL-13", "TY-58" };
+            Assert.That(s.goal.sources, Is.EquivalentTo(expected), "the Goal");
+            Assert.That(s.hint.sources, Is.EquivalentTo(expected), "the Hint");
+            Assert.That(s.lesson.sources, Is.EquivalentTo(expected), "the Lesson");
+            foreach (var c in s.choices)
+                Assert.That(c.sources, Is.EquivalentTo(expected), c.id);
+            Assert.That(AllSources(s).Distinct(), Is.EquivalentTo(expected));
         }
 
         // The Flood text in UIStrings follows the same rules as the Scenario files.
