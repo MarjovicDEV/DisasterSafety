@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 (the Hard text) and 07 (moving Floodwater). Art Batch 4 (creek) must be approved and imported.
 
-**Status:** ready-for-agent
+**Status:** done on 2026-12-10. The approved Hard 3 text is used word for word, with the Batch 4 icons and the Safe Choice in slot 4. `creek` is a new Setting that cannot shake. One small new seam, approved by the user: `FloodLayers.fullFromStart`, so the creek runs at full from the first frame with no Rain or Dark Sky. The Happy Reaction sits at (246,140), left of the Student, to keep Mom's head and the 2400 x 1080 Caption and Hint clear. The Stones stop moved from (82,232) to (84,232), so the boy's shoe is off the stones. Red runs failed on assertions before the build (EditMode 13, PlayMode 6). BuildAllBatch, EditMode (750/750), PlayMode (335/335) and the screenshot batch pass. All 1152 earlier screenshots are byte-identical, and the only new files are 28 flood-h3 shots. Evidence is in `D:/GameDEV/flood-episode-scratch/09-hard-3-creek/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 
