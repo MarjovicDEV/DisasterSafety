@@ -1610,6 +1610,8 @@ aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param onl
 
 Minimum including walks: 35.4 art pixels. Happy Reaction top left (84,150), 67×26.
 
+In code (ticket 06), each height is 230 minus the foot row: the Student y=-1 at every place, Mom y=4. The table's (84,150) Reaction covered Mom's head at the ending (columns 84–100, rows 164–175), so every Normal 1 bubble sits right of her head: top left (104,150) at x 117, and at the same offset from the Student at the Wade (173,150) and Splash (150,150) stops (user, 2026-12-10). The Splash run-start is a fast walk, and the stop holds the Wait pose instead of the walk pose, which would walk on the spot (user, 2026-12-10). Measured against the opaque pixels of flood_yard and flood_ball over both frames of every pose: Wade reach 34.0 (the smallest gap, below the table's 42.2), Splash wait 55.6, walks 35.2 art pixels. The ball floats in the Flood layers, so it fades in with the water and stops on Pause.
+
 ### normal-4
 
 | Step | Student pose and feet | Grown-up pose and feet | Smallest gap (px) |

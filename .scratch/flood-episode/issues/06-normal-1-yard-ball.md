@@ -4,7 +4,7 @@
 
 **Blocked by:** 01. Art Batch 3 (outdoor Floodwater) must be approved and imported, and Fire ticket 10 (`yard`) must be built first.
 
-**Status:** ready-for-agent
+**Status:** done on 2026-12-10. The approved Normal 1 text is used word for word, all citing FL-10, with the line "Mom, my ball!" in UIStrings. FloodLayers gains a still form (no new fade rule, phase path or FloodEffect change); the ball is a SpriteAnimator in the Flood layers, so it fades in with the water and stops on Pause. The "Flood Normal 1 Cast" has its own Mom. User choices: every bubble sits right of Mom's head, (104,150) at the call place; the Splash stop holds Wait. Fire Hard 4 and Typhoon Easy 2 and Hard 7 are fingerprinted unchanged and never show the Flood cast. Red runs failed on assertions (EditMode 27, PlayMode 7). BuildAllBatch, EditMode (837/837), PlayMode (358/358) and the screenshot batch pass. All 1284 earlier screenshots are byte-identical, and the only new files are 28 flood-n1 shots. Evidence is in `D:/GameDEV/flood-episode-scratch/06-normal-1-yard-ball/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 

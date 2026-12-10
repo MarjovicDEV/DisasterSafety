@@ -155,6 +155,23 @@ namespace DisasterSafety.EditorTools
             CaptureFloodHardThree(c, scenarios, Shot);
             CaptureFloodHardFour(c, scenarios, Shot);
             CaptureFloodHardFiveAndSix(c, scenarios, Shot);
+            CaptureFloodNormalOne(c, scenarios, Shot);
+        }
+
+        // Flood Normal 1 in the yard (flood-n1-*): heavy Rain, the Dark Sky and the still Floodwater with the ball in, the
+        // surprised Student, the Action Bar, the call to Mom with the line, Mom walking in from the left, the Safe ending
+        // beside her and the Wade and Splash stops on the grass, for the boy and the girl.
+        static void CaptureFloodNormalOne(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Normal, 1);
+            foreach (var (kind, prefix) in new[] { (StudentKind.Boy, "flood-n1"), (StudentKind.Girl, "flood-n1-girl") })
+            {
+                StartStudentLevel(c, scenarios, level, kind);
+                c.ActiveSetting.ActiveFlood.ShowAt(2f);
+                c.ActiveSetting.student.ShowFrame(StudentPose.Surprised, 0);
+                shot(prefix + "-start", Array.Empty<ScreenPanel>());
+                CaptureSharedSettingLevel(c, scenarios, shot, level, prefix, "wade_ball", kind);
+            }
         }
 
         // Flood Hard 5 and Hard 6 in home_after (flood-h5-*, flood-h6-*): "after" Levels with the mud by the door from the
@@ -1256,6 +1273,7 @@ namespace DisasterSafety.EditorTools
                         (step.line == UIStrings.ActOutSparks || step.line == UIStrings.ActOutCall911
                          || step.line == UIStrings.ActOutTellMomTyphoon || step.line == UIStrings.ActOutTellMomTanod
                          || step.line == UIStrings.ActOutDadWater || step.line == UIStrings.ActOutMomFeetWet
+                         || level.Episode == Episode.Flood && step.line == UIStrings.ActOutMomMyBall
                          || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
                     {
                         student.PlaceAt(x, y);
@@ -1296,6 +1314,23 @@ namespace DisasterSafety.EditorTools
                         capturedDadEntry = true;
                         step.grownUp.Play(GrownUpPose.Walk);
                         shot("h5-dad-entry", Array.Empty<ScreenPanel>());
+                    }
+
+                    // Flood Normal 1: Mom walks in from the left, halfway from (20,226) to (89,226), while the Student waits
+                    // facing her after the call. The step above has already put her at (89,226), so she stands idle there
+                    // again after the shot.
+                    if (level.Episode == Episode.Flood && act.key == "leave_ball" && step.kind == ActOutStepKind.GrownUp
+                        && step.grownUpAction == GrownUpAction.Walk && step.x == 89f)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(true);
+                        student.ShowFrame(StudentPose.Idle, 0);
+                        step.grownUp.PlaceAt((act.steps[i - 1].x + step.x) * 0.5f, step.y);
+                        step.grownUp.Face(false);
+                        step.grownUp.Play(GrownUpPose.Walk);
+                        shot(prefix + "-mom-walks", Array.Empty<ScreenPanel>());
+                        step.grownUp.PlaceAt(step.x, step.y);
+                        step.grownUp.Play(GrownUpPose.Idle);
                     }
 
                     // Typhoon Normal 1: the Student sits at the desk and waits, then Mom comes in at the door. Typhoon
@@ -1394,7 +1429,8 @@ namespace DisasterSafety.EditorTools
                 : s.SafeChoice.action == "stay_mom" ? "-sheet-stop"
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "wash_feet" ? "-shirt-stop"
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "give_bread" ? "-eat-stop"
-                : level.Episode == Episode.Flood && s.SafeChoice.action == "wait_electrician" ? "-tv-stop" : "-stop",
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "wait_electrician" ? "-tv-stop"
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "leave_ball" ? "-wade-stop" : "-stop",
                 setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
@@ -1443,6 +1479,8 @@ namespace DisasterSafety.EditorTools
                 Outcome("-fan-stop", setting.ActOutFor("plug_fan"), false);
                 Outcome("-switch-stop", setting.ActOutFor("flip_switch"), false);
             }
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_ball")
+                Outcome("-splash-stop", setting.ActOutFor("splash_water"), false);
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
             {
                 Outcome("-toy-stop", setting.ActOutFor("back_for_toy"), false);
