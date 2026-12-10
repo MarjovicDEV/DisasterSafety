@@ -82,6 +82,36 @@ return function(L, root, only)
     L.save(bridge,"Level/v2/street_storm_bridge","Level/v2/street_storm_bridge")
   end
 
+  -- Flood Normal 4's Dark Sky over the schoolyard (ticket 07). It tints only the open sky and its clouds, found by a
+  -- fill from the top row over the sky colours, so the roof, the hills and the trees keep their own colours. The
+  -- shade is the yard's Dark Sky shade (typhoon_fx.lua).
+  if only.flood_schoolyard_sky then
+    local pc=app.pixelColor
+    local base=Image{fromFile=root.."/Assets/Art/Level/v2/bg_schoolyard.png"}
+    local isSky={[P.sky4]=true,[P.sky5]=true,[P.white]=true}
+    local shade=pc.rgba(110,124,140,170)
+    local img=L.newImage(480,270)
+    local seen={}
+    local stack={}
+    for x=0,479 do stack[#stack+1]={x,0} end
+    while #stack>0 do
+      local p=table.remove(stack)
+      local x,y=p[1],p[2]
+      local k=y*480+x
+      if x>=0 and x<480 and y>=0 and y<270 and not seen[k] then
+        seen[k]=true
+        if isSky[base:getPixel(x,y)] then
+          L.px(img,x,y,shade)
+          stack[#stack+1]={x+1,y}
+          stack[#stack+1]={x-1,y}
+          stack[#stack+1]={x,y+1}
+          stack[#stack+1]={x,y-1}
+        end
+      end
+    end
+    L.save(img,"Level/v2/typhoon_dark_sky_schoolyard","Level/v2/typhoon_dark_sky_schoolyard")
+  end
+
   if only.icons_flood_outdoor then
     local selected={}
     for name in (app.params.icons or ""):gmatch("[^,%s]+") do selected[name]=true end

@@ -1590,6 +1590,12 @@ Storm street: road y=148–187; near pavement y=188 onward. Walking lines Studen
 
 Overlay timing: yard two frames at 400 ms. Schoolyard and street four frames at 180 ms; current runs left. Light Rain covers each view, three frames at 120 ms, using the source alpha. Yard and storm street reuse their own Dark Sky layers. Reused Choice icon: icon_fire_tell_mom for Normal 1.
 
+Schoolyard Dark Sky (added with ticket 07, approved 2026-12-10): Normal 4 plays with heavy Rain and a Dark Sky, so `typhoon_dark_sky_schoolyard` tints only the open sky and its clouds of `bg_schoolyard` (a fill from the top row over sky4, sky5 and the cloud white) with the yard's shade, rgba(110,124,140,170). Full-size, top left (0,0), still. Review: D:/GameDEV/flood-episode-scratch/07-normal-4-schoolyard-gate/art/dark-sky-review.png. Run from the project root:
+
+~~~text
+aseprite.exe -b --script-param root=D:/GameDEV/DisasterSafety --script-param only=flood_schoolyard_sky --script ArtSource/scripts/build.lua
+~~~
+
 ### normal-1
 
 | Step | Student pose and feet | Grown-up pose and feet | Smallest gap (px) |
@@ -1640,6 +1646,7 @@ Minimum including walks: 36.0 art pixels. Happy Reaction top left (344,153), 67�
 | Level/v2/flood_street_storm.aseprite | flood_street_storm_0.png, flood_street_storm_1.png, flood_street_storm_2.png, flood_street_storm_3.png | 480×270 | 4 | 180 |
 | Level/v2/flood_yard.aseprite | flood_yard_0.png, flood_yard_1.png | 480×270 | 2 | 400 |
 | Level/v2/street_storm_bridge.aseprite | street_storm_bridge.png | 60×24 | 1 | Still |
+| Level/v2/typhoon_dark_sky_schoolyard.aseprite | typhoon_dark_sky_schoolyard.png | 480×270 | 1 | Still |
 | UI/icon_flood_cross_water.aseprite | icon_flood_cross_water.png | 16×16 | 1 | Still |
 | UI/icon_flood_flooded_bridge.aseprite | icon_flood_flooded_bridge.png | 16×16 | 1 | Still |
 | UI/icon_flood_high_road.aseprite | icon_flood_high_road.png | 16×16 | 1 | Still |

@@ -689,7 +689,7 @@ if only.flood_home_more or only.flood_kitchen or only.icons_flood_home then
   dofile(here .. "flood_home_more.lua")(L, root, only)
 end
 
-if only.flood_outdoor or only.icons_flood_outdoor then
+if only.flood_outdoor or only.icons_flood_outdoor or only.flood_schoolyard_sky then
   dofile(here .. "flood_outdoor_v2.lua")(L, root, only)
 end
 
