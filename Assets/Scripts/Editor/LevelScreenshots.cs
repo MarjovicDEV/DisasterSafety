@@ -152,6 +152,23 @@ namespace DisasterSafety.EditorTools
             CaptureFloodHardOne(c, scenarios, Shot);
             CaptureFloodNormalFour(c, scenarios, Shot);
             CaptureFloodHardTwo(c, scenarios, Shot);
+            CaptureFloodHardThree(c, scenarios, Shot);
+        }
+
+        // Flood Hard 3 on the creek (flood-h3-*): the creek runs at its full extent from the first frame, with no Rain and
+        // no Dark Sky, the surprised Student on the dirt path with Mom up the path, the Action Bar, the walk home to Mom,
+        // the Safe ending and the stops for swimming, fishing and throwing stones, for the boy and the girl.
+        static void CaptureFloodHardThree(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Hard, 3);
+            foreach (var (kind, prefix) in new[] { (StudentKind.Boy, "flood-h3"), (StudentKind.Girl, "flood-h3-girl") })
+            {
+                StartStudentLevel(c, scenarios, level, kind);
+                c.ActiveSetting.ActiveFlood.ShowAt(0f);
+                c.ActiveSetting.student.ShowFrame(StudentPose.Surprised, 0);
+                shot(prefix + "-start", Array.Empty<ScreenPanel>());
+                CaptureSharedSettingLevel(c, scenarios, shot, level, prefix, "swim_creek", kind);
+            }
         }
 
         // Flood Hard 2 on the storm street (flood-h2-*): the Rain, the Dark Sky and the moving water with the flooded
@@ -1306,6 +1323,12 @@ namespace DisasterSafety.EditorTools
                 Outcome("-cross-stop", setting.ActOutFor("cross_water"), false);
                 Outcome("-bridge-stop", setting.ActOutFor("flooded_bridge"), false);
                 Outcome("-barefoot-stop", setting.ActOutFor("wade_barefoot"), false);
+            }
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "walk_home")
+            {
+                Outcome("-swim-stop", setting.ActOutFor("swim_creek"), false);
+                Outcome("-fish-stop", setting.ActOutFor("fish_edge"), false);
+                Outcome("-stones-stop", setting.ActOutFor("throw_stones"), false);
             }
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
             {
