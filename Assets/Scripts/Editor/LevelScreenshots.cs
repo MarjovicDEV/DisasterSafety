@@ -151,6 +151,26 @@ namespace DisasterSafety.EditorTools
             CaptureFloodNormalFive(c, scenarios, Shot);
             CaptureFloodHardOne(c, scenarios, Shot);
             CaptureFloodNormalFour(c, scenarios, Shot);
+            CaptureFloodHardTwo(c, scenarios, Shot);
+        }
+
+        // Flood Hard 2 on the storm street (flood-h2-*): the Rain, the Dark Sky and the moving water with the flooded
+        // bridge fading in, the surprised Student beside Dad, the Action Bar, the walk east with Dad, the Safe ending by
+        // the route sign and the stops for crossing, the bridge and wading barefoot, for the boy and the girl.
+        static void CaptureFloodHardTwo(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Hard, 2);
+            StartStudentLevel(c, scenarios, level, StudentKind.Boy);
+            var flood = c.ActiveSetting.ActiveFlood;
+            var student = c.ActiveSetting.student;
+            flood.ShowAt(TyphoonLayers.FadeSeconds * 0.5f);
+            shot("flood-h2-fade", Array.Empty<ScreenPanel>());
+            flood.ShowAt(2f);
+            student.ShowFrame(StudentPose.Surprised, 0);
+            shot("flood-h2-start", Array.Empty<ScreenPanel>());
+
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-h2", "cross_water", StudentKind.Boy);
+            CaptureSharedSettingLevel(c, scenarios, shot, level, "flood-h2-girl", "cross_water", StudentKind.Girl);
         }
 
         // Flood Normal 4 in the schoolyard (flood-n4-*): the Rain, the Dark Sky and the moving water fading in, the
@@ -1281,6 +1301,12 @@ namespace DisasterSafety.EditorTools
                 Outcome("-bridge-stop", setting.ActOutFor("go_bridge"), false);
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "wait_teacher")
                 Outcome("-wade-stop", setting.ActOutFor("shoes_off"), false);
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "high_road")
+            {
+                Outcome("-cross-stop", setting.ActOutFor("cross_water"), false);
+                Outcome("-bridge-stop", setting.ActOutFor("flooded_bridge"), false);
+                Outcome("-barefoot-stop", setting.ActOutFor("wade_barefoot"), false);
+            }
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
             {
                 Outcome("-toy-stop", setting.ActOutFor("back_for_toy"), false);
