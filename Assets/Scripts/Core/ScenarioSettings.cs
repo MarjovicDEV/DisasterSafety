@@ -152,10 +152,14 @@ namespace DisasterSafety.Core
 
         static readonly string[] MallBSpots = { "stairs", "elevator", "run_push", "mall_wall" };
 
+        // Earthquake Hard 5 and Hard 6 use the first eight. Flood Hard 5 (design H5, wet bread) and Hard 6 (design H6, power
+        // after the flood) add their own keys last, in the order of their Choices: one key names one Act-out.
         static readonly string[] HomeAfterSpots =
         {
             "pull_up", "call_adult", "wait_for_mom", "leave",
             "no_go_bag", "toys", "push_past_mom", "go_bag",
+            "eat_bread", "wipe_bread", "give_bread", "feed_cat",
+            "tv_on", "plug_fan", "flip_switch", "wait_electrician",
         };
 
         // Earthquake Hard 7 uses the first four. Typhoon Hard 5 (design H5, waiting for the all-clear) adds its own four
