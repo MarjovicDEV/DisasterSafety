@@ -1812,6 +1812,8 @@ Mom: mom_idle at (280,230), facing right.
 
 Happy Reaction top left (272,151), 67×26. Minimum including walks: no Floodwater.
 
+In code (ticket 12), each height is 230 minus the foot row: start y=-3, crouch, carry, reach and ending y=-2, Eat y=-3, Wipe y=-2, Cat y=-5, Mom y=0. The table's (272,151) Reaction covered Mom's head (columns 268–291, rows 168–188), so Hard 5's bubble is 96×26 and starts at column 295, rows 151–176 (user, 2026-12-10); "Mom, the bread got wet." uses the same place. The bread is drawn over the actors. Carried facing left it sits at (-21,-32) from the feet; the Eat stop places it at (-2,-32) facing right, the lift at (+5,-12), the handoff at (-24,-32), and Mom holds it at (286,204).
+
 ### hard-6
 
 Mom: mom_sit at (314,220), facing right.
@@ -1827,6 +1829,8 @@ Mom: mom_sit at (314,220), facing right.
 | Switch: stop before the box | reachup | (177,231) | left | default | No Floodwater |
 
 Happy Reaction top left (307,146), 67×26. Minimum including walks: no Floodwater.
+
+In code (ticket 12), each height is 230 minus the foot row: start y=-3, walk y=-2, sit y=7, ending y=3, TV y=1, Fan y=-6, Switch y=-1, Mom y=10. At x 177 the Switch reach-up overlapped the switch box, so the Switch stop is at x 193, 8 pixels clear (user, 2026-12-10). The Unsafe Reactions move so the TV, the fan and the switch box stay in view: TV and Fan on rows 134–159, Switch from column 172 (user, 2026-12-10). The TV is the one painted into bg_home_after and stays dark; no TV picture is added.
 
 ### hard-7
 
