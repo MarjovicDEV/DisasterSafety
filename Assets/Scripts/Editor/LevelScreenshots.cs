@@ -156,6 +156,53 @@ namespace DisasterSafety.EditorTools
             CaptureFloodHardFour(c, scenarios, Shot);
             CaptureFloodHardFiveAndSix(c, scenarios, Shot);
             CaptureFloodNormalOne(c, scenarios, Shot);
+            CaptureFloodNormalThree(c, scenarios, Shot);
+        }
+
+        // Flood Normal 3 in the kitchen (flood-n3-*): the window Rain in and the surprised Student, the Action Bar, the reach
+        // toward the jug and the cup, the Safe ending beside the counter, and the rain-drum and tap stops, then the tap stop
+        // under its Feedback with its own heading, "Pick boiled water", for the boy and the girl. Nobody is shown drinking.
+        static void CaptureFloodNormalThree(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Normal, 3);
+            foreach (var (kind, prefix) in new[] { (StudentKind.Boy, "flood-n3"), (StudentKind.Girl, "flood-n3-girl") })
+            {
+                var s = StartStudentLevel(c, scenarios, level, kind);
+                c.ActiveSetting.ActiveFlood.ShowAt(2f);
+                c.ActiveSetting.student.ShowFrame(StudentPose.Surprised, 0);
+                shot(prefix + "-start", Array.Empty<ScreenPanel>());
+                CaptureSharedSettingLevel(c, scenarios, shot, level, prefix, "drink_drum", kind);
+
+                // The tap stop under its Feedback. The Feedback panel's state is put back after the shot.
+                var setting = c.ActiveSetting;
+                var student = setting.student;
+                var tap = Array.Find(s.choices, choice => choice.action == "drink_tap");
+                var act = setting.ActOutFor("drink_tap");
+                student.PlaceAt(act.StopX(setting.StartX), act.steps[0].y);
+                student.Face(true);
+                student.ShowFrame(act.stopPose, 0);
+                setting.PositionReaction(act);
+                student.bubble.Say(UIStrings.ReactionWait);
+                var banner = c.feedbackBanner.sprite;
+                var heading = c.feedbackHeading.text;
+                var text = c.feedbackText.text;
+                var tryAgain = c.tryAgainButton.gameObject.activeSelf;
+                var finish = c.finishButton.gameObject.activeSelf;
+                c.feedbackBanner.sprite = c.unsafeBanner;
+                c.feedbackHeading.text = tap.heading;
+                c.feedbackText.text = tap.feedback;
+                c.tryAgainButton.gameObject.SetActive(true);
+                c.finishButton.gameObject.SetActive(false);
+                shot(prefix + "-tap-feedback", new[] { c.dimmer, c.feedbackPanel });
+                c.feedbackBanner.sprite = banner;
+                c.feedbackHeading.text = heading;
+                c.feedbackText.text = text;
+                c.tryAgainButton.gameObject.SetActive(tryAgain);
+                c.finishButton.gameObject.SetActive(finish);
+                student.bubble.Hide();
+                student.PlaceAt(setting.StartX, setting.StartY);
+                student.Face(false);
+            }
         }
 
         // Flood Normal 1 in the yard (flood-n1-*): heavy Rain, the Dark Sky and the still Floodwater with the ball in, the
@@ -1023,6 +1070,16 @@ namespace DisasterSafety.EditorTools
                         student.ShowFrame(step.pose, 0);
                         shot(prefix + (act.key == "unplug_fan" ? "-reach" : "-crouch"), Array.Empty<ScreenPanel>());
                     }
+                    // Flood Normal 3: the reach toward the covered jug and the cup on the counter, facing left. Nobody
+                    // drinks: the jug and the cup stay where they are.
+                    if (level.Episode == Episode.Flood && act.key == "drink_boiled" && step.kind == ActOutStepKind.Pose
+                        && step.pose == StudentPose.Reach)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(facingLeft);
+                        student.ShowFrame(StudentPose.Reach, 0);
+                        shot(prefix + "-reach", Array.Empty<ScreenPanel>());
+                    }
                     // Flood Hard 4: pouring clean water over the feet at the basin, the stored dipper hidden in the hand.
                     if (level.Episode == Episode.Flood && act.key == "wash_feet" && step.kind == ActOutStepKind.Pose
                         && step.pose == StudentPose.Wash)
@@ -1430,7 +1487,8 @@ namespace DisasterSafety.EditorTools
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "wash_feet" ? "-shirt-stop"
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "give_bread" ? "-eat-stop"
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "wait_electrician" ? "-tv-stop"
-                : level.Episode == Episode.Flood && s.SafeChoice.action == "leave_ball" ? "-wade-stop" : "-stop",
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "leave_ball" ? "-wade-stop"
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "drink_boiled" ? "-drum-stop" : "-stop",
                 setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
@@ -1481,6 +1539,8 @@ namespace DisasterSafety.EditorTools
             }
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_ball")
                 Outcome("-splash-stop", setting.ActOutFor("splash_water"), false);
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "drink_boiled")
+                Outcome("-tap-stop", setting.ActOutFor("drink_tap"), false);
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
             {
                 Outcome("-toy-stop", setting.ActOutFor("back_for_toy"), false);

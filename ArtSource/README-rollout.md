@@ -1538,6 +1538,8 @@ Level minimum: no Floodwater.
 
 Level minimum: no Floodwater.
 
+In code (ticket 04), each height is 230 minus the foot row: start and counter walk y=-2, the reach at the jug y=21, the ending y=19 (placed, not walked, two rows lower), the drum stop y=9 and the tap stop y=14. The table's rain-drum stop (112,221) put the reach hand on the drum and its dipper (gap 0), so the stop is at (128,221) instead: 9 to 10 art pixels from the drum over both reach frames (user, 2026-12-10). The tap stop keeps 29.7 (boy) and 31.4 (girl) art pixels from the tap and 2 (boy) and 5 (girl) from the sink basin's edge; no hand touches either. The Safe reach stays 3.2 (boy) and 5.7 (girl) from the cup and 13.6 and 15.6 from the jug. The jug (422,145) and the cup (437,151, the existing kitchen_cup) stay on the counter throughout, so nobody is shown drinking (user, 2026-12-10); the note under hard-1 about the cup leaving the counter is not used. Reactions use the default 85×26 bubble, top left: Safe ending (382,119), drum stop (55,137), tap stop (165,140), all clear of the Caption, Hint and Pause at 1920×1080 and 2400×1080 and of the jug, the cup, the tap and the drum (user, 2026-12-10). The window Rain is the Flood effect's window view: it fades in over 1.5 s with the rain loop, and there is no Dark Sky layer.
+
 ### normal-5
 
 | Act-out | Pose | Feet | Facing | Bag | Minimum water gap |
