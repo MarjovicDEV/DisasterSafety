@@ -190,6 +190,26 @@ namespace DisasterSafety.Tests
                 "wash_feet is an evacuation_area action key");
         }
 
+        // Flood Hard 5 and Hard 6 (designs H5 and H6): after the flood, at home. home_after is a known Setting that cannot
+        // shake, and a Flood "after" Scenario starts still: no shake and no Flood effect, so nothing fades in.
+        [TestCase("Flood/Hard/5", "give_bread")]
+        [TestCase("Flood/Hard/6", "wait_electrician")]
+        public void FloodAfterScenario_OnHomeAfter_StartsStill_AndNeverShakes(string level, string action)
+        {
+            Assert.That(ScenarioSettings.IsKnown(ScenarioSettings.HomeAfter), Is.True);
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.HomeAfter), Is.False);
+            var s = TestScenarios.Classroom(level);
+            s.phase = ScenarioPhases.After;
+            s.setting = ScenarioSettings.HomeAfter;
+            foreach (var choice in s.choices) choice.action = action;
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFloodEffect || s.StartsTyphoonEffect || s.StartsFireEffect, Is.False, "it starts still");
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("cannot shake"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("has no scene art"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("is not an action spot"),
+                action + " is a home_after action key");
+        }
+
         [Test]
         public void FireDuringScenario_StartsTheFireEffect_NotTheTyphoonEffect()
         {

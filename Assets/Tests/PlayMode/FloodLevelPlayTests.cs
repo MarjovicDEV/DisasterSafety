@@ -1283,6 +1283,308 @@ namespace DisasterSafety.Tests
             }
         }
 
+        // Flood Hard 5 (design H5, wet bread) and Hard 6 (design H6, power after the flood) in home_after: "after" Levels.
+        // There is no Rain, no Dark Sky and no Floodwater, and no Flood effect: the mud shows from the first frame, nothing
+        // fades in, nobody is surprised, and the Action Bar slides up after 1 second. Flood Batch 6's places
+        // (ArtSource/README-rollout.md), as the centre x of the feet and the height above the floor line; the Switch stop is
+        // at x 193 (user, 2026-12-10).
+        static readonly LevelId HardFive = new LevelId(Episode.Flood, Difficulty.Hard, 5);
+        static readonly LevelId HardSix = new LevelId(Episode.Flood, Difficulty.Hard, 6);
+        const float H5StartX = 354f, H5StartY = 230f - 233f, H5CrouchX = 374f, H5CrouchY = 230f - 232f;
+        const float H5ReachX = 302f, H5ReachY = 230f - 232f, H5EndX = 305f, H5EndY = 230f - 232f;
+        const float H5EatX = 377f, H5EatY = 230f - 233f, H5WipeX = 364f, H5WipeY = 230f - 232f;
+        const float H5CatX = 115f, H5CatY = 230f - 235f, H5MomX = 280f, H5MomY = 230f - 230f;
+        const float H6StartX = 236f, H6StartY = 230f - 233f, H6SitX = 338f, H6SitY = 230f - 223f;
+        const float H6EndX = 340f, H6EndY = 230f - 227f, H6MomX = 314f, H6MomY = 230f - 220f;
+        const float H6TvX = 136f, H6TvY = 230f - 229f, H6FanX = 125f, H6FanY = 230f - 236f;
+        const float H6SwitchX = 193f, H6SwitchY = 230f - 231f;
+
+        // A PropPlace place: the bottom-left corner in UI units of a prop h art pixels tall with its top left at (x,y).
+        static Vector2 ArtPlace(float x, float y, float h) => new Vector2(x * 4f, 1080f - y * 4f - h * 4f);
+
+        static readonly Vector2 BreadAtStart = ArtPlace(380f, 221f, 13f);
+        static readonly Vector2 BreadHandedOver = ArtPlace(302f - 24f, 232f - 32f, 13f);
+        static readonly Vector2 BreadMomHolds = ArtPlace(286f, 204f, 13f);
+        static readonly Vector2 BreadEatStop = ArtPlace(377f - 2f, 233f - 32f, 13f);
+        static readonly Vector2 BreadWipeLift = ArtPlace(364f + 5f, 232f - 12f, 13f);
+
+        static Vector2 Place(LevelProp prop) => ((RectTransform)prop.transform).anchoredPosition;
+
+        static void AssertMomAtStart(LevelController c, float x, float y, string sprite, string when)
+        {
+            var mom = Mom(c);
+            Assert.That(mom, Is.Not.Null, when + ": Mom is in the cast");
+            Assert.That(mom.AtStart, Is.True, when + ": Mom is at her start");
+            Assert.That((mom.X, mom.Y, mom.FacingLeft), Is.EqualTo((x, y, false)), when + ": Mom faces right at her place");
+            Assert.That(mom.CurrentSprite.name, Does.StartWith(sprite), when);
+        }
+
+        // The TV painted into the room is the only TV: no TV picture shows, so it stays off.
+        static void AssertTvOff(LevelController c, string when)
+        {
+            foreach (var image in c.ActiveSetting.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                if (image.sprite != null && image.sprite.name.StartsWith("home_tv"))
+                    Assert.That(image.gameObject.activeInHierarchy, Is.False, when + ": the TV stays off");
+        }
+
+        static void AssertHardSixPowerOff(LevelController c, string when)
+        {
+            AssertTvOff(c, when);
+            foreach (var key in new[] { "home_switch_box", "home_outlet_low", "home_fan_off" })
+            {
+                Assert.That(PropVisible(c, key), Is.True, when + ": " + key);
+                Assert.That(Prop(c, key).AtStart, Is.True, when + ": " + key + " is untouched");
+            }
+            Assert.That(Prop(c, "home_fan_off").image.sprite.name, Is.EqualTo("home_fan_0"), when + ": the fan is still");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard5And6_StartStill_WithTheMud_ThenTheActionBarAfterOneSecond()
+        {
+            foreach (var (level, x, y, momX, momY, momSprite) in new[]
+            {
+                (HardFive, H5StartX, H5StartY, H5MomX, H5MomY, "mom_idle"), (HardSix, H6StartX, H6StartY, H6MomX, H6MomY, "mom_sit"),
+            })
+            {
+                yield return StartLevel(level);
+                var started = Time.unscaledTime;
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("home_after_v2"), level.Key);
+                Assert.That(c.ActiveSetting.ActiveFlood, Is.Null, level.Key + " starts no Flood effect");
+                Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null, level.Key);
+                Assert.That(c.ActiveSetting.ActiveFire, Is.Null, level.Key);
+                Assert.That(c.ActiveSetting.shaker, Is.Null, "home_after never shakes");
+                Assert.That(PropVisible(c, "home_after_mud"), Is.True, level.Key + ": the mud shows from the first frame");
+                foreach (var layers in c.ActiveSetting.GetComponentsInChildren<FloodLayers>(true))
+                    Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + ": no Floodwater shows");
+                foreach (var layers in c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(true))
+                    Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + ": no Rain or Dark Sky shows");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((x, y)), level.Key);
+                Assert.That(c.Student.FacingLeft, Is.False, level.Key + ": the Student faces right");
+                AssertMomAtStart(c, momX, momY, momSprite, level.Key + " start");
+                AssertTvOff(c, level.Key + " start");
+
+                var surprised = false;
+                for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+                {
+                    surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                    yield return null;
+                }
+                Assert.That(surprised, Is.False, level.Key + ": an \"after\" Level starts still");
+                // As in Typhoon: the Action Bar waits 1 second (0.9 at the test play speed), and comes within 3.
+                Assert.That(Time.unscaledTime - started, Is.InRange(0.9f / TestPlaySpeed.Value, 3f),
+                    level.Key + ": the Action Bar after 1 second");
+                yield return ActionBarShown(c);
+                Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying || AudioManager.FireBellRinging, Is.False,
+                    level.Key + ": no rain loop");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((x, y)), level.Key + ": the Student stays at the start");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard5_SafeChoice_GivesTheWetBreadToMom_Boy() => PlayHardFiveSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard5_SafeChoice_GivesTheWetBreadToMom_Girl() => PlayHardFiveSafe(StudentKind.Girl);
+
+        IEnumerator PlayHardFiveSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardFive, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayHardFiveSafeChoice(c, kind);
+        }
+
+        IEnumerator PlayHardFiveSafeChoice(LevelController c, StudentKind kind)
+        {
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+            var bread = Prop(c, "home_after_bread");
+            Assert.That(bread.AtStart, Is.True, "the bread is on the floor");
+            Tap(c, "give_bread");
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "crouch_"), "the crouch by the bread", 15f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H5CrouchX, H5CrouchY)), "the Student crouches by the bread");
+            yield return WaitFor(() => bread.transform.IsChildOf(c.Student.transform), "the Student picks up the bread", 10f);
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "carry_") && c.Student.X < H5CrouchX,
+                "the carry to Mom", 10f);
+            Assert.That(c.Student.FacingLeft, Is.True, "the carry faces Mom");
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ActOutMomBreadWet, UIStrings.ActOutMomBreadWet, 15f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H5ReachX, H5ReachY)), "the Student hands the bread to Mom");
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "reach_"));
+            Assert.That(c.Student.FacingLeft, Is.True, "the reach faces Mom");
+            Assert.That(bread.transform.IsChildOf(c.Student.transform), Is.False, "the bread is handed over");
+            Assert.That(Place(bread), Is.EqualTo(BreadHandedOver), "the bread at the handoff");
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H5EndX, H5EndY)), "the ending beside Mom");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            Assert.That(Place(bread), Is.EqualTo(BreadMomHolds), "Mom holds the bread");
+            Assert.That(bread.gameObject.activeInHierarchy, Is.True);
+            AssertMomAtStart(c, H5MomX, H5MomY, "mom_idle", "the ending");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Hard 5 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard5_UnsafeChoices_Stop_AndTryAgainReturnsTheStudentMomAndTheBread_Boy() =>
+            PlayHardFiveUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard5_UnsafeChoices_Stop_AndTryAgainReturnsTheStudentMomAndTheBread_Girl() =>
+            PlayHardFiveUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardFiveUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardFive, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var bread = Prop(c, "home_after_bread");
+
+            foreach (var (action, stopX, stopY, pose, left) in new[]
+            {
+                ("eat_bread", H5EatX, H5EatY, "_carry_", false), ("wipe_bread", H5WipeX, H5WipeY, "_crouch_", false),
+                ("feed_cat", H5CatX, H5CatY, "_carry_", true),
+            })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.feedbackText.text, Is.EqualTo(c.Attempt.Scenario.choices[c.Attempt.LastChoice].feedback), action);
+                Assert.That(c.Student.CurrentSprite.name, Does.Contain(pose), action + " stop pose");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((stopX, stopY)), action + " stops at its Batch 6 place");
+                Assert.That(c.Student.FacingLeft, Is.EqualTo(left), action + " facing");
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                AssertMomAtStart(c, H5MomX, H5MomY, "mom_idle", action);
+                Assert.That(bread.gameObject.activeInHierarchy, Is.True, action + ": the bread stays in view");
+                Assert.That(bread.AtStart, Is.False, action + ": the bread was picked up");
+                if (action == "eat_bread")
+                    Assert.That(Place(bread), Is.EqualTo(BreadEatStop), "Eat stops with the bread in hand, not eaten");
+                if (action == "wipe_bread")
+                    Assert.That(Place(bread), Is.EqualTo(BreadWipeLift), "Wipe stops before wiping");
+                if (action == "feed_cat")
+                    Assert.That(bread.transform.IsChildOf(c.Student.transform), Is.True, "the bread is still in hand");
+                // No Unsafe Act-out moves Mom, so move her here: Try Again must bring her back.
+                Mom(c).PlaceAt(H5MomX + 20f, H5MomY);
+                Mom(c).Face(true);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H5StartX, H5StartY)), action);
+                Assert.That(c.Student.FacingLeft, Is.False, action + ": back at the start, facing right");
+                AssertMomAtStart(c, H5MomX, H5MomY, "mom_idle", action + ", Try Again");
+                yield return WaitFor(() => bread.AtStart, action + ": the bread back on the floor", 5f);
+                Assert.That(Place(bread), Is.EqualTo(BreadAtStart), action + ", Try Again");
+                Assert.That(bread.transform.IsChildOf(c.Student.transform), Is.False, action + ", Try Again");
+            }
+            yield return PlayHardFiveSafeChoice(c, kind);
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard6_SafeChoice_WaitsWithMomForTheElectrician_Boy() => PlayHardSixSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard6_SafeChoice_WaitsWithMomForTheElectrician_Girl() => PlayHardSixSafe(StudentKind.Girl);
+
+        IEnumerator PlayHardSixSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardSix, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayHardSixSafeChoice(c, kind);
+        }
+
+        IEnumerator PlayHardSixSafeChoice(LevelController c, StudentKind kind)
+        {
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+            Tap(c, "wait_electrician");
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "sit_"), "sitting beside Mom", 15f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H6SitX, H6SitY)), "the Student sits beside Mom");
+            AssertHardSixPowerOff(c, "the wait");
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H6EndX, H6EndY)), "the ending beside Mom");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            AssertMomAtStart(c, H6MomX, H6MomY, "mom_sit", "the ending");
+            AssertHardSixPowerOff(c, "the ending");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Hard 6 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard6_UnsafeChoices_StopShort_AndTryAgainReturnsTheStudentAndMom_Boy() =>
+            PlayHardSixUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard6_UnsafeChoices_StopShort_AndTryAgainReturnsTheStudentAndMom_Girl() =>
+            PlayHardSixUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardSixUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardSix, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+
+            foreach (var (action, stopX, stopY, pose) in new[]
+            {
+                ("tv_on", H6TvX, H6TvY, "_reach_"), ("plug_fan", H6FanX, H6FanY, "_reach_"),
+                ("flip_switch", H6SwitchX, H6SwitchY, "_reachup_"),
+            })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.feedbackText.text, Is.EqualTo(c.Attempt.Scenario.choices[c.Attempt.LastChoice].feedback), action);
+                Assert.That(c.Student.CurrentSprite.name, Does.Contain(pose), action + " stop pose");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((stopX, stopY)), action + " stops short");
+                Assert.That(c.Student.FacingLeft, Is.True, action + " faces left");
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                AssertMomAtStart(c, H6MomX, H6MomY, "mom_sit", action);
+                AssertHardSixPowerOff(c, action);
+                // No Unsafe Act-out moves the fan, so hide it here: Try Again must bring it back.
+                Prop(c, "home_fan_off").Hide();
+                // No Unsafe Act-out moves Mom either: move her and stand her up, so Try Again must return her.
+                Mom(c).PlaceAt(H6MomX - 20f, H6MomY);
+                Mom(c).Play(GrownUpPose.Idle);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H6StartX, H6StartY)), action);
+                Assert.That(c.Student.FacingLeft, Is.False, action + ": back at the start, facing right");
+                AssertMomAtStart(c, H6MomX, H6MomY, "mom_sit", action + ", Try Again");
+                yield return WaitFor(() => Prop(c, "home_fan_off").AtStart, action + ": the fan back in its place", 5f);
+                AssertHardSixPowerOff(c, action + ", Try Again");
+            }
+            yield return PlayHardSixSafeChoice(c, kind);
+        }
+
+        // Earthquake Hard 5 and Hard 6 play in home_after as before, with no Flood cast: no mud, no bread, no cat and no
+        // Flood Mom. No Typhoon Level uses home_after.
+        [UnityTest]
+        public IEnumerator EarthquakeHomeAfterLevels_ShowNoFloodCast()
+        {
+            foreach (var level in new[] { new LevelId(Episode.Earthquake, Difficulty.Hard, 5), new LevelId(Episode.Earthquake, Difficulty.Hard, 6) })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("home_after_v2"), level.Key);
+                Assert.That(c.ActiveSetting.ActiveFlood, Is.Null, level.Key);
+                Assert.That(c.Student.X, Is.EqualTo(286f), level.Key);
+                foreach (var name in new[] { "Flood Hard 5 Cast", "Flood Hard 5 Front", "Flood Hard 6 Cast" })
+                {
+                    var cast = c.ActiveSetting.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
+                    Assert.That(cast, Is.Not.Null, "home_after has " + name);
+                    Assert.That(cast.gameObject.activeInHierarchy, Is.False, level.Key + " shows no " + name);
+                }
+                Assert.That(Array.Exists(c.ActiveSetting.ActiveProps, p => p != null
+                    && (p.key.StartsWith("home_after_mud") || p.key.StartsWith("home_after_bread") || p.key == "street_cat")),
+                    Is.False, level.Key + " has no mud, bread or cat");
+                yield return ActionBarShown(c);
+            }
+        }
+
         // Typhoon Hard 1 and Hard 6 play on the same street as before, with no Flood cast.
         [UnityTest]
         public IEnumerator TyphoonStreetStormLevels_ShowNoFloodCast()

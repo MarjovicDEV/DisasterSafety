@@ -1289,6 +1289,141 @@ namespace DisasterSafety.Tests
                 Assert.That(glyphs, Does.Contain(ch), "'" + ch + "'");
         }
 
+        // Flood Hard 5 (design H5, wet bread) and Hard 6 (design H6, power after the flood): the Hard text approved on
+        // 2026-12-09 (ticket 05 evidence, "Hard 5: home_after, after" and "Hard 6: home_after, after"). Both are "after"
+        // Levels in home_after with four Choices: they start still, never shake and start no Flood effect.
+        [TestCase("Flood/Hard/5", "eat_bread wipe_bread give_bread feed_cat", "give_bread", 2,
+            "Do not eat food that floodwater touched.", "FL-14",
+            "The water reached the low cupboard. The bread got wet.",
+            "Floodwater touched the bread. Who should check it?", "FL-14",
+            "Do not eat food floodwater touched until a Grown-up checks it.", "FL-14")]
+        [TestCase("Flood/Hard/6", "tv_on plug_fan flip_switch wait_electrician", "wait_electrician", 3,
+            "Keep the power off until it is checked.", "FL-15",
+            "The power is off and the floor is wet. You want TV.",
+            "Who must check the power after a flood?", "FL-15",
+            "After a flood, keep the power off until an electrician checks it.", "FL-15")]
+        public void FloodHard5And6_LoadFromTheFloodFolder_InHomeAfter_WithTheirCaptionHintAndLesson(
+            string level, string ids, string safeId, int safeSlot, string goal, string goalSources, string intro,
+            string hint, string hintSources, string lesson, string lessonSources)
+        {
+            var path = Path.Combine(ScenarioFolder, level + ".json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo(level));
+            Assert.That(s.setting, Is.EqualTo(ScenarioSettings.HomeAfter));
+            Assert.That(s.phase, Is.EqualTo(ScenarioPhases.After));
+            Assert.That(s.Shakes || s.StartsFloodEffect || s.StartsTyphoonEffect || s.StartsFireEffect, Is.False,
+                "an \"after\" Level starts still");
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(ids.Split(' ')));
+            Assert.That(s.SafeChoice.id, Is.EqualTo(safeId));
+            Assert.That(s.choices[safeSlot].safe, Is.True, "the Safe Choice is in slot " + (safeSlot + 1));
+            Assert.That(s.goal.text, Is.EqualTo(goal));
+            Assert.That(s.goal.sources, Is.EqualTo(goalSources.Split(' ')));
+            Assert.That(s.intro.text, Is.EqualTo(intro));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo(hint));
+            Assert.That(s.hint.sources, Is.EqualTo(hintSources.Split(' ')));
+            Assert.That(s.lesson.text, Is.EqualTo(lesson));
+            Assert.That(s.lesson.sources, Is.EqualTo(lessonSources.Split(' ')));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            Assert.That(s.choices.Select(c => c.icon), Is.Unique);
+            foreach (var icon in s.choices.Select(c => c.icon))
+            {
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png.meta"), Is.True, icon + " is imported");
+            }
+        }
+
+        // The draft names the icons "(Batch 8)", but Flood Batch 6 already drew them (Assets/Art/UI).
+        [TestCase("eat_bread", "Eat it", "icon_flood_eat_bread",
+            "Floodwater touched this bread. Do not eat it. Give it to Mom.", "FL-14")]
+        [TestCase("wipe_bread", "Wipe it and eat it", "icon_flood_wipe_bread",
+            "Wiping does not make it clean. Give it to Mom.", "FL-14")]
+        [TestCase("give_bread", "Give it to Mom", "icon_flood_give_bread",
+            "You did not eat it. Mom will check the food.", "FL-14")]
+        [TestCase("feed_cat", "Feed it to the cat", "icon_flood_feed_cat",
+            "Do not share food floodwater touched. Give it to Mom.", "FL-14")]
+        public void FloodHard5Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/5", id, label, icon, feedback, sources);
+
+        [TestCase("tv_on", "Turn on the TV", "icon_flood_turn_on_tv",
+            "Do not use the TV yet. An electrician must check it first.", "FL-15")]
+        [TestCase("plug_fan", "Plug in the fan", "icon_flood_plug_fan",
+            "Do not plug anything in yet. Wait for the electrician.", "FL-15")]
+        [TestCase("flip_switch", "Flip the switch box", "icon_flood_switch_box",
+            "The switch box is a Grown-up's job. Wait for the electrician.", "FL-15 TY-43")]
+        [TestCase("wait_electrician", "Wait for the electrician's check", "icon_flood_wait_check",
+            "You waited with Mom. The electrician checks the power first.", "FL-15")]
+        public void FloodHard6Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/6", id, label, icon, feedback, sources);
+
+        // Hard 5's one Act-out line, said to Mom in the reach as the Student hands over the bread, cites FL-14 in a comment.
+        // It follows the Flood text rules: at most 12 words a sentence, the pixel font's characters only, never "drop",
+        // and no Tanod, radio, Wind Signal or Storm Surge. Hard 6 has no Act-out line.
+        [Test]
+        public void FloodHard5ActOutLine_FollowsTheFloodTextRules_AndCitesFL14()
+        {
+            var value = Strings()?.GetField("ActOutMomBreadWet")?.GetRawConstantValue() as string;
+            Assert.That(value, Is.EqualTo("Mom, the bread got wet."));
+            foreach (var sentence in Regex.Split(value, @"(?<=[.!?])\s+"))
+                Assert.That(sentence.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length,
+                    Is.LessThanOrEqualTo(MaxWordsPerSentence), sentence);
+            Assert.That(ScenarioRules.NamesForbiddenInFlood(value), Is.False);
+            Assert.That(value, Does.Not.Match(@"(?i)\bdrops?\b"));
+            var glyphs = new HashSet<char>(Regex.Matches(File.ReadAllText(FontScript), "def\\(\"(\\\\.|[^\"\\\\])\"")
+                .Cast<Match>().Select(m => m.Groups[1].Value[m.Groups[1].Value.Length - 1]));
+            foreach (var ch in value)
+                Assert.That(glyphs, Does.Contain(ch), "'" + ch + "'");
+            var source = File.ReadAllLines("Assets/Scripts/Game/UIStrings.cs").SingleOrDefault(l => l.Contains("ActOutMomBreadWet ="));
+            Assert.That(source, Does.Match(@"//.*\bFL-14\b"), "the Act-out line cites FL-14 in a comment");
+        }
+
+        // Hard 5 never shows or names eating the bread as something the Student does: the Act-out line does not name it,
+        // and outside the two Unsafe Choice labels ("Eat it", "Wipe it and eat it") every line names eating only to say
+        // not to ("Do not eat", "did not eat"). The Act-outs themselves are checked in HomeAfterFloodActOutTests.
+        [Test]
+        public void FloodHard5_NeverShowsOrNamesEatingTheBread_ExceptToSayNotTo()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/5.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            var eat = new Regex(@"(?i)\b(eat|eats|eating|ate|eaten|bite|bites|chew|chews)\b");
+            var notEat = new Regex(@"(?i)\b(do not|did not|not|never)\s+eat\b");
+            Assert.That(eat.IsMatch("You ate it."), Is.True, "the check finds eating");
+            Assert.That(notEat.IsMatch("Do not eat it."), Is.True, "the check finds a line saying not to eat");
+            var actOutLine = Strings()?.GetField("ActOutMomBreadWet")?.GetRawConstantValue() as string;
+            Assert.That(actOutLine, Is.EqualTo("Mom, the bread got wet."));
+            Assert.That(eat.IsMatch(actOutLine), Is.False, "the Act-out line names eating: " + actOutLine);
+            var lines = new[] { s.goal.text, s.intro.text, s.hint.text, s.lesson.text }
+                .Concat(s.choices.Select(c => c.feedback))
+                .Concat(s.choices.Where(c => c.safe).Select(c => c.label));
+            foreach (var line in lines)
+                Assert.That(eat.Matches(line).Count, Is.EqualTo(notEat.Matches(line).Count),
+                    "names eating other than to say not to: " + line);
+            Assert.That(s.choices.Where(c => eat.IsMatch(c.label)).Select(c => c.id), Is.EqualTo(new[] { "eat_bread", "wipe_bread" }),
+                "only the two Unsafe Choices are labelled with eating");
+            foreach (var choice in s.choices)
+                Assert.That(choice.sources, Does.Contain("FL-14"), choice.id);
+        }
+
+        // Hard 6 cites FL-15 on every line, and flip_switch's Feedback also cites TY-43. The Safe Choice waits: its label
+        // names no plug, switch or turning on.
+        [Test]
+        public void FloodHard6_CitesFL15OnEveryLine_AndTY43ForTheSwitchBox()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/6.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            foreach (var cited in new[] { s.goal, s.hint, s.lesson })
+                Assert.That(cited.sources, Does.Contain("FL-15"), cited.text);
+            foreach (var choice in s.choices)
+                Assert.That(choice.sources, Does.Contain("FL-15"), choice.id);
+            Assert.That(s.choices.Single(c => c.id == "flip_switch").sources, Does.Contain("TY-43"));
+            Assert.That(s.SafeChoice.label, Does.Not.Match(@"(?i)\b(plug|flip|switch|turn on)\b"));
+        }
+
         // Normal 4 adds its own three schoolyard action keys after the Earthquake and Fire ones, which stay as they were.
         [Test]
         public void Schoolyard_KeepsTheEarthquakeAndFireKeys_ThenAddsFloodNormal4s()
@@ -1985,6 +2120,9 @@ namespace DisasterSafety.Tests
                 {
                     "pull_up", "call_adult", "wait_for_mom", "leave",
                     "no_go_bag", "toys", "push_past_mom", "go_bag",
+                    // Flood Hard 5 and Hard 6 add their own keys last (HomeAfter_KeepsTheEarthquakeKeys_ThenAddsFloodHard5And6s).
+                    "eat_bread", "wipe_bread", "give_bread", "feed_cat",
+                    "tv_on", "plug_fan", "flip_switch", "wait_electrician",
                 }));
             Assert.That(s.choices.Select(c => c.id), Is.EqualTo(ids));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(ids));
@@ -2052,6 +2190,9 @@ namespace DisasterSafety.Tests
                 {
                     "pull_up", "call_adult", "wait_for_mom", "leave",
                     "no_go_bag", "toys", "push_past_mom", "go_bag",
+                    // Flood Hard 5 and Hard 6 add their own keys last (HomeAfter_KeepsTheEarthquakeKeys_ThenAddsFloodHard5And6s).
+                    "eat_bread", "wipe_bread", "give_bread", "feed_cat",
+                    "tv_on", "plug_fan", "flip_switch", "wait_electrician",
                 }));
             Assert.That(s.choices.Select(c => c.id), Is.EqualTo(ids));
             Assert.That(s.choices.Select(c => c.action), Is.EqualTo(ids));
@@ -2146,6 +2287,21 @@ namespace DisasterSafety.Tests
             Assert.That(s.choices[1].sources, Is.EqualTo(new[] { "EQ-95", "EQ-94" }));
             Assert.That(s.choices[2].sources, Is.EqualTo(new[] { "EQ-95" }));
             Assert.That(s.choices[3].sources, Is.EqualTo(new[] { "EQ-95" }));
+        }
+
+        // Earthquake Hard 5 and Hard 6 keep their eight home_after keys first. Flood Hard 5 (wet bread) and Hard 6 (power
+        // after the flood) add their own eight last, in the order of their Choices. home_after still cannot shake.
+        [Test]
+        public void HomeAfter_KeepsTheEarthquakeKeys_ThenAddsFloodHard5And6s()
+        {
+            Assert.That(ScenarioSettings.ActionSpots(ScenarioSettings.HomeAfter), Is.EqualTo(new[]
+            {
+                "pull_up", "call_adult", "wait_for_mom", "leave",
+                "no_go_bag", "toys", "push_past_mom", "go_bag",
+                "eat_bread", "wipe_bread", "give_bread", "feed_cat",
+                "tv_on", "plug_fan", "flip_switch", "wait_electrician",
+            }));
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.HomeAfter), Is.False);
         }
 
         // Earthquake Hard 7 keeps its four keys first, and Typhoon Hard 5 adds its own four after them: one key names one
