@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 (the Hard text) and 07 (moving Floodwater). Art Batch 3 (outdoor Floodwater) must be approved and imported, and Typhoon ticket 08 (`street_storm`) must be built first.
 
-**Status:** ready-for-agent
+**Status:** done on 2026-12-10. The approved Hard 2 text is used word for word, with the Batch 3 icons. No new picture and no new seam: Dad walks beside the Student with the existing `ActOutStep.WalkWith`. The Happy Reaction sits at (324,153), not (344,153), so it leaves Dad's head in view, and the bridge stop's Reaction rises above the bridge with `placeReaction`. The flooded bridge fades in with the water. Red runs failed on assertions before the build (EditMode 19, PlayMode 7). BuildAllBatch, EditMode (733/733), PlayMode (329/329) and the screenshot batch pass. All 1124 earlier screenshots are byte-identical, and the only new files are 28 flood-h2 shots. A timing flake in the Normal 4 ripple Pause test was fixed with Hard 2's. Evidence is in `D:/GameDEV/flood-episode-scratch/08-hard-2-street-storm-high-road/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 
