@@ -127,11 +127,14 @@ namespace DisasterSafety.Core
             "wait_for_water", "back_for_toy", "leave_now", "finish_game",
         };
 
+        // Flood Normal 4 adds wait_teacher, cross_water and shoes_off. Typhoon Normal 1's stay_teacher is in the classroom,
+        // so it is not reused.
         static readonly string[] SchoolyardSpots =
         {
             "tree", "field", "building",
             "route_post", "route_tree", "route_field", "route_later",
             "stay_class", "go_home", "back_bag",
+            "wait_teacher", "cross_water", "shoes_off",
         };
 
         static readonly string[] BeachSpots = { "watch", "high_ground", "wait" };

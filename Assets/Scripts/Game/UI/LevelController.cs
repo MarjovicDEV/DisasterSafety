@@ -166,7 +166,8 @@ namespace DisasterSafety.Game.UI
             else if (scenario.StartsFloodEffect && ActiveSetting.ActiveFlood != null)
             {
                 // A Flood "during" Level never shakes: the Rain and the Floodwater fade in, and the Student is
-                // surprised. The Caption tells the situation, so no one speaks.
+                // surprised. The Caption tells the situation, so no one speaks, except the Teacher's warning in
+                // Normal 4, which is the only line, so the bubbles never overlap.
                 yield return StartWeather(ActiveSetting.ActiveFlood.Begin());
             }
             else if (ActiveSetting.ActiveArrival != null)
@@ -520,6 +521,8 @@ namespace DisasterSafety.Game.UI
             }
 
             foreach (var reset in resets) yield return reset;
+            // A Level that starts facing left (Flood Normal 4, toward the gate) faces that way again.
+            if (setting.StartFacingLeft) student.Face(true);
             if (setting.StartPose != StudentPose.Idle) student.Play(setting.StartPose);
             // The Action Bar shows again in the calm of Typhoon Hard 4, not in the storm.
             setting.ActiveTyphoon?.ResetToCalm();

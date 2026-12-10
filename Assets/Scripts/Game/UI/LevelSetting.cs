@@ -14,6 +14,8 @@ namespace DisasterSafety.Game.UI
         [Tooltip("The height of the Student's feet above the floor line at the start, such as on a bed, in art pixels. 0 keeps the Setting's startY.")]
         public float y;
         public StudentPose pose = StudentPose.Idle;
+        [Tooltip("The Student starts facing left, such as toward the gate in Flood Normal 4, and faces left again after Try Again.")]
+        public bool facingLeft;
         public Vector2 reactionPosition = new Vector2(0f, 8f);
         [Tooltip("The Reaction's size in this Level, UI units, such as the 67 x 26 art-pixel frame of the Typhoon Hard home Levels. Zero keeps the built size.")]
         public Vector2 reactionSize;
@@ -82,6 +84,7 @@ namespace DisasterSafety.Game.UI
         public float StartX => selectedStart?.x ?? startX;
         public float StartY => selectedStart != null && selectedStart.y != 0f ? selectedStart.y : startY;
         public StudentPose StartPose => selectedStart?.pose ?? startPose;
+        public bool StartFacingLeft => selectedStart?.facingLeft ?? false;
         public LevelProp[] ActiveProps => selectedStart?.props ?? props;
         public GrownUpActor[] ActiveGrownUps => selectedStart?.grownUps ?? grownUps;
         public FireEffect ActiveFire => selectedStart?.fire;
@@ -130,7 +133,7 @@ namespace DisasterSafety.Game.UI
             if (selectedStart?.classmateGirl != null) selectedStart.classmateGirl.SetActive(student.Kind == StudentKind.Boy);
             student.PlaceAt(StartX, StartY);
             student.SetVisible(true);
-            student.Face(false);
+            student.Face(StartFacingLeft);
             student.Play(StartPose);
             PositionReaction();
             foreach (var prop in ActiveProps)
