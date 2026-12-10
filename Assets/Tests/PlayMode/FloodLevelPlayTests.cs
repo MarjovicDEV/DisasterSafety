@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using DisasterSafety.Core;
 using DisasterSafety.Game;
 using DisasterSafety.Game.UI;
@@ -705,7 +706,8 @@ namespace DisasterSafety.Tests
             Assert.That(AudioManager.RainLoopPlaying, Is.True, "Resume continues the loop");
             yield return Wait(0.6f);
             Assert.That(water.Elapsed, Is.GreaterThan(elapsed), "Resume continues the moving water");
-            Assert.That(water.moving.sprite, Is.Not.SameAs(sprite), "the ripples run again");
+            // Four frames make a 0.72 s cycle, so a fixed wait can land on the paused frame again: wait for a change.
+            yield return WaitFor(() => water.moving.sprite != sprite, "the ripples run again", 2f);
         }
 
         [UnityTest]
@@ -794,6 +796,190 @@ namespace DisasterSafety.Tests
                 Assert.That(c.Student.FacingLeft, Is.False, level.Key + " starts facing right");
                 foreach (var layers in c.ActiveSetting.GetComponentsInChildren<FloodLayers>(true))
                     Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Floodwater");
+            }
+        }
+
+        // Flood Hard 2 (design H2) on the storm street: heavy Rain, the Dark Sky and the moving Floodwater on the low road,
+        // with the flooded bridge, fade in; the Student is surprised, then the Action Bar slides up. No one says a warning.
+        // Flood Batch 3's places (ArtSource/README-rollout.md, hard-2) as the centre x of the feet.
+        static readonly LevelId HardTwo = new LevelId(Episode.Flood, Difficulty.Hard, 2);
+        const float H2StartX = 209f, H2EndX = 377f, H2CrossX = 175f, H2BridgeX = 123f, H2BarefootX = 152f;
+        const float H2DadStartX = 237f, H2DadEndX = 407f;
+
+        [UnityTest]
+        public IEnumerator FloodHard2_LayersFadeIn_ThenTheSurprisedPose_ThenTheActionBar()
+        {
+            yield return StartLevel(HardTwo);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("street_storm_v2"));
+            var flood = c.ActiveSetting.ActiveFlood;
+            Assert.That(flood, Is.Not.Null, "Flood Hard 2 starts the Flood effect");
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(flood.warner, Is.Null, "no one says a warning");
+            Assert.That(flood.water.moving.gameObject.activeInHierarchy, Is.True, "the moving water shows on the low road");
+            Assert.That(flood.sky.darkSky.gameObject.activeInHierarchy, Is.True, "the Dark Sky shows");
+            Assert.That(flood.water.opacity.alpha, Is.LessThan(1f), "the Floodwater fades in");
+            Assert.That(flood.sky.opacity.alpha, Is.LessThan(1f), "the Rain and the Dark Sky fade in");
+            Assert.That(c.Student.FacingLeft, Is.False, "the Student faces right");
+            Assert.That(c.Student.X, Is.EqualTo(H2StartX));
+            var dad = Dad(c);
+            Assert.That(dad, Is.Not.Null, "Dad is in the Hard 2 cast");
+            Assert.That(dad.AtStart, Is.True);
+            Assert.That(dad.X, Is.EqualTo(H2DadStartX));
+
+            var surprised = false;
+            var surprisedAfterFade = true;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                if (c.Student.CurrentSprite.name.Contains("surprised"))
+                {
+                    surprised = true;
+                    surprisedAfterFade &= flood.water.opacity.alpha >= 1f && flood.sky.opacity.alpha >= 1f;
+                }
+                yield return null;
+            }
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            Assert.That(surprisedAfterFade, Is.True, "the layers are in before the surprised pose");
+            yield return ActionBarShown(c);
+            // The storm street never shakes, so it has no shaker.
+            Assert.That(c.ActiveSetting.shaker == null || !c.ActiveSetting.shaker.IsShaking, Is.True, "a flood never shakes the scene");
+            Assert.That(AudioManager.HeavyRainPlaying, Is.True, "the heavy rain loop plays");
+            Assert.That(AudioManager.WindLoopPlaying || AudioManager.FireBellRinging, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard2_RipplesStopOnPause_AndContinueOnResume()
+        {
+            yield return StartLevel(HardTwo);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var water = c.ActiveSetting.ActiveFlood.water;
+            var seen = new System.Collections.Generic.HashSet<int>();
+            for (var t = 0f; t < 1f; t += Time.unscaledDeltaTime)
+            {
+                seen.Add(water.MovingFrame);
+                yield return null;
+            }
+            Assert.That(seen.Count, Is.GreaterThan(1), "the ripple lines run with the current");
+            Assert.That(water.moving.sprite.name, Is.EqualTo("flood_street_storm_" + water.MovingFrame));
+
+            c.pauseButton.onClick.Invoke();
+            Assert.That(c.IsPaused, Is.True);
+            var elapsed = water.Elapsed;
+            var sprite = water.moving.sprite;
+            yield return Wait(0.6f);
+            Assert.That(water.Elapsed, Is.EqualTo(elapsed), "Pause stops the moving water");
+            Assert.That(water.moving.sprite, Is.SameAs(sprite), "Pause holds the ripple frame");
+            Assert.That(AudioManager.RainLoopPlaying, Is.False, "Pause stops the loop");
+
+            c.resumeButton.onClick.Invoke();
+            Assert.That(AudioManager.RainLoopPlaying, Is.True, "Resume continues the loop");
+            yield return Wait(0.6f);
+            Assert.That(water.Elapsed, Is.GreaterThan(elapsed), "Resume continues the moving water");
+            // Four frames make a 0.72 s cycle, so a fixed wait can land on the paused frame again: wait for a change.
+            yield return WaitFor(() => water.moving.sprite != sprite, "the ripples run again", 2f);
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard2_SafeChoice_TakesTheHighRoadWithDad_Boy() => PlayHardTwoSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard2_SafeChoice_TakesTheHighRoadWithDad_Girl() => PlayHardTwoSafe(StudentKind.Girl);
+
+        IEnumerator PlayHardTwoSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayHardTwoSafeChoice(c);
+        }
+
+        IEnumerator PlayHardTwoSafeChoice(LevelController c)
+        {
+            Tap(c, "high_road");
+            var dad = Dad(c);
+            yield return WaitFor(() => dad.IsWalking, "Dad walks with the Student", 10f);
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 20f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_happy_"));
+            Assert.That(c.Student.X, Is.EqualTo(H2EndX), "the Student stands on the high road by the route sign");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            Assert.That(dad.IsWalking, Is.False);
+            Assert.That(dad.X, Is.EqualTo(H2DadEndX), "Dad stands beside the Student");
+            Assert.That(dad.Pose, Is.EqualTo(GrownUpPose.Idle), "dad_idle at the ending");
+            Assert.That(dad.FacingLeft, Is.False, "Dad faces right");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Hard 2 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard2_UnsafeChoices_StopOnThePavement_AndTryAgainReturnsTheStudentAndDad_Boy() =>
+            PlayHardTwoUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard2_UnsafeChoices_StopOnThePavement_AndTryAgainReturnsTheStudentAndDad_Girl() =>
+            PlayHardTwoUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardTwoUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var startY = c.Student.Y;
+            Assert.That(c.Student.X, Is.EqualTo(H2StartX));
+
+            foreach (var (action, stopX, pose) in new[]
+            {
+                ("cross_water", H2CrossX, "_wait_"), ("flooded_bridge", H2BridgeX, "_reach_"), ("wade_barefoot", H2BarefootX, "_crouch_"),
+            })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.feedbackText.text, Is.EqualTo(c.Attempt.Scenario.choices[c.Attempt.LastChoice].feedback), action);
+                Assert.That(c.Student.CurrentSprite.name, Does.Contain(pose), action + " stop pose");
+                Assert.That(c.Student.X, Is.EqualTo(stopX), action + " stops on the near pavement");
+                Assert.That(c.Student.FacingLeft, Is.True, action + " faces the water");
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                Assert.That(Dad(c).AtStart, Is.True, action + ": Dad waits at his start");
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That(c.Student.X, Is.EqualTo(H2StartX), action);
+                Assert.That(c.Student.Y, Is.EqualTo(startY), action);
+                Assert.That(c.Student.FacingLeft, Is.False, action + ": back at the start, facing right");
+                Assert.That(Dad(c).AtStart, Is.True, action + ": Dad is at his start");
+                var water = c.ActiveSetting.ActiveFlood.water;
+                Assert.That(water.opacity.alpha, Is.EqualTo(1f), action + ": the water stays");
+                Assert.That(AudioManager.HeavyRainPlaying, Is.True, action + ": the rain goes on");
+            }
+            yield return PlayHardTwoSafeChoice(c);
+        }
+
+        // Typhoon Hard 1 and Hard 6 play on the same street as before, with no Flood cast.
+        [UnityTest]
+        public IEnumerator TyphoonStreetStormLevels_ShowNoFloodCast()
+        {
+            foreach (var (level, x) in new[]
+            {
+                (new LevelId(Episode.Typhoon, Difficulty.Hard, 1), 210f), (new LevelId(Episode.Typhoon, Difficulty.Hard, 6), 128f),
+            })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("street_storm_v2"), level.Key);
+                Assert.That(c.ActiveSetting.ActiveFlood, Is.Null, level.Key);
+                Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Not.Null, level.Key);
+                Assert.That(c.Student.X, Is.EqualTo(x), level.Key);
+                Assert.That(c.Student.FacingLeft, Is.False, level.Key + " starts facing right");
+                foreach (var layers in c.ActiveSetting.GetComponentsInChildren<FloodLayers>(true))
+                    Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Floodwater");
+                var floodCast = c.ActiveSetting.GetComponentsInChildren<Transform>(true)
+                    .FirstOrDefault(t => t.name == "Flood Hard 2 Cast");
+                Assert.That(floodCast, Is.Not.Null, "street_storm has the Flood Hard 2 cast");
+                Assert.That(floodCast.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Flood cast");
+                yield return ActionBarShown(c);
             }
         }
     }
