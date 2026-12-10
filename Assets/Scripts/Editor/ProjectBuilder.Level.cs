@@ -2265,6 +2265,23 @@ namespace DisasterSafety.EditorTools
             shedDad.PlaceAtStart();
             shedCast.gameObject.SetActive(false);
 
+            // Flood Normal 1 ("during", design N1): heavy Rain, the yard's Dark Sky and the still Floodwater over the low
+            // part of the yard fade in, with the ball floating on the water. Nothing shakes and nobody speaks before the
+            // Choices. Flood's own Mom waits off-screen left, her 36-pixel frame wholly past the edge, and walks in only in
+            // the Safe Act-out. Placements are in ArtSource/README-rollout.md (Flood Batch 3, normal-1); every stop is on the
+            // grass, at least 24 art pixels from the water and the ball.
+            var ballCast = Stretch(Rect("Flood Normal 1 Cast", group));
+            var ballFlood = ballCast.gameObject.AddComponent<FloodEffect>();
+            ballFlood.water = BuildStillFloodwater(ballCast, "Level/v2/flood_yard");
+            // The ball floats in the Flood layers, so it fades in with the water and stops on Pause with the Level clock.
+            BuildLevelAnimation((RectTransform)ballFlood.water.transform, "Ball", Frames("Level/v2/flood_ball", 2), 309, 208,
+                1f / FloodLayers.StillFrameSeconds, onlyWhileShaking: false);
+            ballFlood.sky = BuildSchoolyardTyphoonLayers(ballCast, "Level/v2/typhoon_dark_sky_yard");
+            var ballMom = BuildMom(ballCast, -18f);
+            ballMom.startY = 230f - 226f;
+            ballMom.PlaceAtStart();
+            ballCast.gameObject.SetActive(false);
+
             var student = setting.student = BuildStudent(group, withBubble: true);
             student.boy.stopDropRoll = Frames("Student/boy_stop_drop_roll", 6);
             student.girl.stopDropRoll = Frames("Student/girl_stop_drop_roll", 6);
@@ -2294,6 +2311,15 @@ namespace DisasterSafety.EditorTools
                     reactionPosition = new Vector2(0f, 80f), reactionSize = new Vector2(67f, 26f) * Px,
                     typhoon = stillYard, rain = TyphoonRain.None, wind = false, darkSky = false,
                     props = new[] { shed, broom, roofSheet, glass }, grownUps = new[] { shedMom, shedDad },
+                },
+                new LevelStart
+                {
+                    // Batch 3's 67 x 26 Reaction at (84,150) covered Mom's head at the ending, so every Normal 1 bubble sits
+                    // right of her head: top left (104,150) at x 117 (user, 2026-12-10).
+                    level = "Flood/Normal/1", cast = ballCast.gameObject, x = 135f, y = 230f - 231f,
+                    reactionPosition = new Vector2(20.5f, 5f) * Px, reactionSize = new Vector2(67f, 26f) * Px,
+                    flood = ballFlood, rain = TyphoonRain.Heavy, darkSky = true, floodwater = Floodwater.Still,
+                    grownUps = new[] { ballMom },
                 },
             };
             setting.actOuts = new[]
@@ -2390,6 +2416,41 @@ namespace DisasterSafety.EditorTools
                 {
                     key = "sweep_glass", stopAfter = 0,
                     steps = new[] { ActOutStep.Walk(62f) },
+                },
+
+                // Flood Normal 1's Safe Choice (design N1, FL-10): the Student turns away from the water and calls Mom, who
+                // walks in from off-screen left through (20,226) to (89,226). The Student then turns to the front beside her.
+                new ActOut
+                {
+                    key = "leave_ball",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(117f, 230f - 231f), ActOutStep.Face(left: true),
+                        ActOutStep.Pose(StudentPose.Call), ActOutStep.Say(UIStrings.ActOutMomMyBall, 1.4f),
+                        ActOutStep.Pose(StudentPose.Idle),
+                        ActOutStep.GrownUpWalk(ballMom, 20f, 230f - 226f),
+                        ActOutStep.GrownUpWalk(ballMom, 89f, 230f - 226f),
+                        ActOutStep.Wait(0.4f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Flood Normal 1's Unsafe Choices stop on the grass, at least 24 art pixels from the water, and no hand
+                // reaches the water or the ball. Wade walks and reaches toward the ball. Splash starts to run (a fast walk,
+                // as there is no Run pose) and stops still, waiting, not walking on the spot (user, 2026-12-10).
+                new ActOut
+                {
+                    key = "wade_ball", stopAfter = 2, stopPose = StudentPose.Reach,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(186f, 230f - 231f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Reach, 0.4f),
+                    },
+                },
+                new ActOut
+                {
+                    key = "splash_water", stopAfter = 2, stopPose = StudentPose.Wait,
+                    steps = new[]
+                    {
+                        ActOutStep.FastWalk(163f, 230f - 231f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Wait, 0.4f),
+                    },
                 },
             };
             cast.gameObject.SetActive(false);
@@ -3302,6 +3363,20 @@ namespace DisasterSafety.EditorTools
             return setting;
         }
 
+        // The still Floodwater outdoors (design F3): two full-size frames at (0,0) whose sheen shifts slowly, behind the cast
+        // (Flood Batch 3, the yard, 400 ms each: FloodLayers.StillFrameSeconds).
+        static FloodLayers BuildStillFloodwater(RectTransform cast, string frames)
+        {
+            var root = Stretch(Rect("Flood Layers", cast));
+            var layers = root.gameObject.AddComponent<FloodLayers>();
+            layers.opacity = root.gameObject.AddComponent<CanvasGroup>();
+            layers.opacity.blocksRaycasts = false;
+            layers.opacity.interactable = false;
+            layers.stillFrames = Frames(frames, 2);
+            layers.still = ArtImage(root, "Still Water", layers.stillFrames[0], 0, 0).GetComponent<Image>();
+            return layers;
+        }
+
         // The moving Floodwater outdoors (design F3): frames whose ripple lines run with the current, behind the cast.
         // Flood Batch 3 draws full-size frames at (0,0); the creek's (Flood Batch 4) are 386 x 83 with their top left at
         // (artX, artY). Both draw four frames at 180 ms (FloodLayers.MovingFrameSeconds).
@@ -3319,8 +3394,9 @@ namespace DisasterSafety.EditorTools
 
         // The Rain and Dark Sky of the schoolyard (Flood Normal 4): the Dark Sky tints only the open sky and its clouds
         // (typhoon_dark_sky_schoolyard, drawn for ticket 07), and the Rain covers the view behind the cast, so it never
-        // hides a person. The schoolyard has no window view and no Wind.
-        static TyphoonLayers BuildSchoolyardTyphoonLayers(RectTransform cast)
+        // hides a person. The schoolyard has no window view and no Wind. The yard in Flood Normal 1 uses the same layers
+        // with its own Dark Sky (typhoon_dark_sky_yard), without the swaying tree, the clothes or the leaves of its Wind.
+        static TyphoonLayers BuildSchoolyardTyphoonLayers(RectTransform cast, string darkSky = "Level/v2/typhoon_dark_sky_schoolyard")
         {
             var root = Stretch(Rect("Typhoon Layers", cast));
             var layers = root.gameObject.AddComponent<TyphoonLayers>();
@@ -3329,7 +3405,7 @@ namespace DisasterSafety.EditorTools
             layers.opacity.interactable = false;
             layers.lightRainFrames = Frames("Level/v2/typhoon_rain_light", 3);
             layers.heavyRainFrames = Frames("Level/v2/typhoon_rain_heavy", 3);
-            layers.darkSky = ArtImage(root, "Dark Sky", S("Level/v2/typhoon_dark_sky_schoolyard"), 0, 0).GetComponent<Image>();
+            layers.darkSky = ArtImage(root, "Dark Sky", S(darkSky), 0, 0).GetComponent<Image>();
             layers.rain = ArtImage(root, "Rain", layers.heavyRainFrames[0], 0, 0).GetComponent<Image>();
             return layers;
         }
