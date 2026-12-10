@@ -224,6 +224,8 @@ namespace DisasterSafety.Game
         public const string ActOutMomFeetWet = "Mom, my feet got wet."; // FL-18
         /// <summary>The Student tells Mom that the bread got wet in the flood, as they hand it to her (Flood Hard 5).</summary>
         public const string ActOutMomBreadWet = "Mom, the bread got wet."; // FL-14
+        /// <summary>The Student calls Mom about the ball in the floodwater, instead of going in for it (Flood Normal 1).</summary>
+        public const string ActOutMomMyBall = "Mom, my ball!"; // FL-10
         /// <summary>The Teacher's Orange warning that starts Flood Normal 4, the only warning bubble in Flood (design F4).</summary>
         public const string WarningTeacherOrange = "Orange warning. Wait here with me."; // TY-14
         public const string ActOutStayStill = "Stay still, Mom.";

@@ -1,0 +1,41 @@
+{
+    "level": "Flood/Normal/1",
+    "phase": "during",
+    "setting": "yard",
+    "goal": { "text": "Stay out of the floodwater.", "sources": ["FL-10"] },
+    "intro": { "text": "Your ball floated into the floodwater! What will you do?" },
+    "hint": { "text": "Floodwater is not for children. Who should know about the ball?", "sources": ["FL-10"] },
+    "lesson": {
+        "text": "Floodwater is not a place to play. Children should stay out of it.",
+        "sources": ["FL-10"]
+    },
+    "choices": [
+        {
+            "id": "leave_ball",
+            "label": "Leave it and tell Mom",
+            "icon": "icon_fire_tell_mom",
+            "action": "leave_ball",
+            "safe": true,
+            "feedback": "You stayed out of the floodwater. The ball can wait.",
+            "sources": ["FL-10"]
+        },
+        {
+            "id": "wade_ball",
+            "label": "Wade in for the ball",
+            "icon": "icon_flood_wade_ball",
+            "action": "wade_ball",
+            "safe": false,
+            "feedback": "Children should not wade in floodwater. Leave the ball and tell Mom.",
+            "sources": ["FL-10"]
+        },
+        {
+            "id": "splash_water",
+            "label": "Splash in the water",
+            "icon": "icon_flood_splash",
+            "action": "splash_water",
+            "safe": false,
+            "feedback": "Do not play in floodwater. Stay on dry ground.",
+            "sources": ["FL-10"]
+        }
+    ]
+}
