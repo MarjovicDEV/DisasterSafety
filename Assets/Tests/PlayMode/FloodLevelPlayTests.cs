@@ -1106,6 +1106,183 @@ namespace DisasterSafety.Tests
             yield return PlayHardThreeSafeChoice(c);
         }
 
+        // Flood Hard 4 (design H4) at the evacuation area: the Student's feet got wet on the way. There is no Rain, no Dark
+        // Sky and no Floodwater, so with no layer to fade in the Student is surprised and the Action Bar slides up. Flood
+        // Batch 6's places (ArtSource/README-rollout.md) as the centre x of the feet, and the height above the floor line.
+        static readonly LevelId HardFour = new LevelId(Episode.Flood, Difficulty.Hard, 4);
+        const float H4StartX = 224f, H4StartY = 230f - 232f, H4WashX = 278f, H4WashY = 230f - 231f;
+        const float H4CallX = 145f, H4CallY = 230f - 235f, H4MomX = 118f, H4MomY = 230f - 236f;
+        const float H4ShirtX = 235f, H4ShirtY = 230f - 232f, H4PlayX = 357f, H4PlayY = 230f - 232f;
+        const float H4DryX = 205f, H4DryY = 230f - 237f;
+
+        static void AssertHardFourCastAtStart(LevelController c, string when)
+        {
+            var mom = Mom(c);
+            Assert.That(mom, Is.Not.Null, when + ": Mom is in the Hard 4 cast");
+            Assert.That(mom.AtStart, Is.True, when + ": Mom is at her start");
+            Assert.That((mom.X, mom.Y, mom.FacingLeft), Is.EqualTo((H4MomX, H4MomY, false)), when + ": Mom sits on the mat, facing right");
+            Assert.That(mom.CurrentSprite.name, Does.StartWith("mom_sit"), when + ": Mom sits");
+            Assert.That(PropVisible(c, "evacuation_area_basin"), Is.True, when + ": the basin");
+            Assert.That(PropVisible(c, "evacuation_area_dipper"), Is.True, when + ": the stored dipper");
+            Assert.That(Prop(c, "evacuation_area_dipper").AtStart, Is.True, when + ": the dipper is in its place");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard4_NoLayerFadesIn_ThenTheSurprisedPose_ThenTheActionBar()
+        {
+            yield return StartLevel(HardFour);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("evacuation_area_v2"));
+            var flood = c.ActiveSetting.ActiveFlood;
+            Assert.That(flood, Is.Not.Null, "Flood Hard 4 starts the Flood effect");
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(flood.sky, Is.Null, "no Rain and no Dark Sky");
+            Assert.That(flood.water, Is.Null, "no Floodwater");
+            Assert.That(flood.warner, Is.Null, "no one says a warning");
+            foreach (var layers in c.ActiveSetting.GetComponentsInChildren<FloodLayers>(true))
+                Assert.That(layers.gameObject.activeInHierarchy, Is.False, "no Floodwater shows");
+            foreach (var layers in c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(true))
+                Assert.That(layers.gameObject.activeInHierarchy, Is.False, "no Rain or Dark Sky shows");
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H4StartX, H4StartY)));
+            Assert.That(c.Student.FacingLeft, Is.False, "the Student faces right");
+            AssertHardFourCastAtStart(c, "the start");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                yield return null;
+            }
+            Assert.That(surprised, Is.True, "the Student is surprised before the Action Bar");
+            yield return ActionBarShown(c);
+            Assert.That(c.ActiveSetting.shaker, Is.Null, "the evacuation area never shakes");
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying || AudioManager.FireBellRinging, Is.False,
+                "no rain loop");
+            Assert.That(Mom(c).bubble == null || string.IsNullOrEmpty(Mom(c).bubble.Line), Is.True, "no warning bubble");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard4_SafeChoice_WashesWithCleanWater_AndTellsMom_Boy() => PlayHardFourSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard4_SafeChoice_WashesWithCleanWater_AndTellsMom_Girl() => PlayHardFourSafe(StudentKind.Girl);
+
+        IEnumerator PlayHardFourSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardFour, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayHardFourSafeChoice(c, kind);
+        }
+
+        IEnumerator PlayHardFourSafeChoice(LevelController c, StudentKind kind)
+        {
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+            Tap(c, "wash_feet");
+            yield return WaitFor(() => c.Student.IsWalking, "the Student walks to the basin", 10f);
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "wash_"), "the wash", 15f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H4WashX, H4WashY)), "the Student washes beside the basin");
+            Assert.That(c.Student.FacingLeft, Is.False, "the wash faces the basin");
+            Assert.That(PropVisible(c, "evacuation_area_dipper"), Is.False, "the Student holds the dipper");
+            var frames = new System.Collections.Generic.HashSet<string>();
+            var changes = 0;
+            var last = c.Student.CurrentSprite.name;
+            while (c.Student.CurrentSprite.name.StartsWith(prefix + "wash_"))
+            {
+                var name = c.Student.CurrentSprite.name;
+                frames.Add(name);
+                if (name != last) changes++;
+                last = name;
+                Assert.That(PropVisible(c, "evacuation_area_dipper"), Is.False, "the dipper stays in the Student's hand");
+                yield return null;
+            }
+            Assert.That(frames, Is.EquivalentTo(new[] { prefix + "wash_0", prefix + "wash_1" }), "both wash frames play");
+            Assert.That(changes, Is.GreaterThanOrEqualTo(2), "the wash frames alternate");
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ActOutMomFeetWet, UIStrings.ActOutMomFeetWet, 15f);
+            Assert.That(PropVisible(c, "evacuation_area_dipper"), Is.True, "the dipper is back in its place");
+            Assert.That(Prop(c, "evacuation_area_dipper").AtStart, Is.True);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H4CallX, H4CallY)), "the Student tells Mom beside her");
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_call_"));
+            Assert.That(c.Student.FacingLeft, Is.True, "the call faces Mom");
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.CurrentSprite.name, Does.Contain("_happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H4CallX, H4CallY)), "the ending beside Mom");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            AssertHardFourCastAtStart(c, "the ending");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Hard 4 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard4_UnsafeChoices_Stop_AndTryAgainReturnsTheStudentMomAndTheDipper_Boy() =>
+            PlayHardFourUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard4_UnsafeChoices_Stop_AndTryAgainReturnsTheStudentMomAndTheDipper_Girl() =>
+            PlayHardFourUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardFourUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardFour, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+
+            foreach (var (action, stopX, stopY, pose) in new[]
+            {
+                ("wipe_shirt", H4ShirtX, H4ShirtY, "_crouch_"), ("keep_playing", H4PlayX, H4PlayY, "_wait_"),
+                ("let_dry", H4DryX, H4DryY, "_sit_"),
+            })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.feedbackText.text, Is.EqualTo(c.Attempt.Scenario.choices[c.Attempt.LastChoice].feedback), action);
+                Assert.That(c.Student.CurrentSprite.name, Does.Contain(pose), action + " stop pose");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((stopX, stopY)), action + " stops at its Batch 6 place");
+                Assert.That(c.Student.FacingLeft, Is.False, action + " faces right");
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                AssertHardFourCastAtStart(c, action);
+                // No Unsafe Act-out moves the dipper, so hide it here as the wash does: Try Again must bring it back.
+                Prop(c, "evacuation_area_dipper").Hide();
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H4StartX, H4StartY)), action);
+                Assert.That(c.Student.FacingLeft, Is.False, action + ": back at the start, facing right");
+                AssertHardFourCastAtStart(c, action + ", Try Again");
+            }
+            yield return PlayHardFourSafeChoice(c, kind);
+        }
+
+        // Earthquake Hard 7 and Typhoon Hard 5 play in the evacuation area as before, with no Flood cast.
+        [UnityTest]
+        public IEnumerator EarthquakeAndTyphoonEvacuationAreaLevels_ShowNoFloodCast()
+        {
+            foreach (var (level, x) in new[]
+            {
+                (new LevelId(Episode.Earthquake, Difficulty.Hard, 7), 228f), (new LevelId(Episode.Typhoon, Difficulty.Hard, 5), 185f),
+            })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo("evacuation_area_v2"), level.Key);
+                Assert.That(c.ActiveSetting.ActiveFlood, Is.Null, level.Key);
+                Assert.That(c.Student.X, Is.EqualTo(x), level.Key);
+                Assert.That(c.Student.FacingLeft, Is.False, level.Key + " starts facing right");
+                var floodCast = c.ActiveSetting.GetComponentsInChildren<Transform>(true)
+                    .FirstOrDefault(t => t.name == "Flood Hard 4 Cast");
+                Assert.That(floodCast, Is.Not.Null, "evacuation_area has the Flood Hard 4 cast");
+                Assert.That(floodCast.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Flood cast");
+                Assert.That(Array.Exists(c.ActiveSetting.ActiveProps, p => p != null && p.key.StartsWith("evacuation_area_basin")),
+                    Is.False, level.Key + " has no basin");
+                yield return ActionBarShown(c);
+            }
+        }
+
         // Typhoon Hard 1 and Hard 6 play on the same street as before, with no Flood cast.
         [UnityTest]
         public IEnumerator TyphoonStreetStormLevels_ShowNoFloodCast()
