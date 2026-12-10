@@ -46,6 +46,8 @@ namespace DisasterSafety.Game.UI
         Signal,
         /// <summary>Stop, drop and cover the face, then roll on the ground (side view, 6 frames).</summary>
         StopDropRoll,
+        /// <summary>Pouring clean water over the feet with the dipper, beside the basin (side view, 2 frames).</summary>
+        Wash,
     }
 
     /// <summary>The pose frames of one Student (boy or girl).</summary>
@@ -75,6 +77,7 @@ namespace DisasterSafety.Game.UI
         public Sprite[] feelDoor;
         public Sprite[] signal;
         public Sprite[] stopDropRoll;
+        public Sprite[] wash;
         public Sprite portrait;
 
         public Sprite[] For(StudentPose pose)
@@ -89,6 +92,7 @@ namespace DisasterSafety.Game.UI
                 case StudentPose.FeelDoor: return feelDoor;
                 case StudentPose.Signal: return signal;
                 case StudentPose.StopDropRoll: return stopDropRoll;
+                case StudentPose.Wash: return wash;
                 case StudentPose.Duck: return duck;
                 case StudentPose.Wait: return wait;
                 case StudentPose.Happy: return happy;
@@ -121,7 +125,7 @@ namespace DisasterSafety.Game.UI
         public const float CrawlSpeed = 40f;
 
         // Frame durations in seconds, in StudentPose order, from the .aseprite files.
-        static readonly float[] FrameSeconds = { 0.5f, 0.16f, 0.14f, 0.3f, 0.45f, 0.26f, 0.18f, 0.3f, 0.14f, 0.3f, 0.3f, 0.26f, 0.3f, 0.3f, 0.3f, 0.35f, 0.5f, 0.16f, 0.35f, 0.16f, 0.3f, 0.22f, 0.24f };
+        static readonly float[] FrameSeconds = { 0.5f, 0.16f, 0.14f, 0.3f, 0.45f, 0.26f, 0.18f, 0.3f, 0.14f, 0.3f, 0.3f, 0.26f, 0.3f, 0.3f, 0.3f, 0.35f, 0.5f, 0.16f, 0.35f, 0.16f, 0.3f, 0.22f, 0.24f, 0.3f };
 
         public StudentFrames boy;
         public StudentFrames girl;
