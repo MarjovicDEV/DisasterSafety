@@ -168,11 +168,14 @@ namespace DisasterSafety.Core
         // Fire Hard 7: the Student's own street after the fire.
         static readonly string[] StreetAfterSpots = { "go_firefighter", "hide_firefighter", "back_cat", "run_home" };
         // Typhoon Hard 1: the Fire street redrawn for the storm, with the evacuation route sign.
-        // Typhoon Hard 6 (design H6, the fallen wire) adds its own four after them.
+        // Typhoon Hard 6 (design H6, the fallen wire) adds its own four after them. Flood Hard 2 (the moving water on the
+        // low road) adds high_road, cross_water, flooded_bridge and wade_barefoot last. Keys belong to one Setting, so
+        // this cross_water is the street's own Act-out, not Flood Normal 4's in the schoolyard.
         static readonly string[] StreetStormSpots =
         {
             "evac_route", "back_for_toy", "run_ahead", "stay_home",
             "poke_stick", "move_branch", "puddle", "tell_dad_wire",
+            "high_road", "cross_water", "flooded_bridge", "wade_barefoot",
         };
         // Typhoon Hard 2: a seaside road in a Storm Surge, a Setting of its own beside the Earthquake beach.
         static readonly string[] CoastSpots = { "evac_center", "watch_waves", "swim", "shells" };

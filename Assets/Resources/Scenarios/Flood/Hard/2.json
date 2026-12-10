@@ -1,0 +1,50 @@
+{
+    "level": "Flood/Hard/2",
+    "phase": "during",
+    "setting": "street_storm",
+    "goal": { "text": "Never cross moving floodwater.", "sources": ["FL-11", "TY-48"] },
+    "intro": { "text": "On the evacuation route, the low road is under moving water." },
+    "hint": { "text": "Moving water can knock you down. Which way is dry?", "sources": ["TY-48", "FL-11"] },
+    "lesson": {
+        "text": "Never cross moving water, flooded roads or bridges. Take the high road.",
+        "sources": ["FL-11", "TY-52"]
+    },
+    "choices": [
+        {
+            "id": "high_road",
+            "label": "Take the high road with Dad",
+            "icon": "icon_flood_high_road",
+            "action": "high_road",
+            "safe": true,
+            "feedback": "You and Dad took the high road, away from the water.",
+            "sources": ["FL-11", "TY-52"]
+        },
+        {
+            "id": "cross_water",
+            "label": "Cross the water",
+            "icon": "icon_flood_cross_water",
+            "action": "cross_water",
+            "safe": false,
+            "feedback": "Moving water can knock you down. Never cross it.",
+            "sources": ["TY-48", "FL-11"]
+        },
+        {
+            "id": "flooded_bridge",
+            "label": "Walk on the flooded bridge",
+            "icon": "icon_flood_flooded_bridge",
+            "action": "flooded_bridge",
+            "safe": false,
+            "feedback": "Keep off bridges under water. Take the high road.",
+            "sources": ["FL-11"]
+        },
+        {
+            "id": "wade_barefoot",
+            "label": "Wade barefoot",
+            "icon": "icon_flood_wade_barefoot",
+            "action": "wade_barefoot",
+            "safe": false,
+            "feedback": "Children stay out of floodwater, with shoes or without.",
+            "sources": ["FL-10", "FL-11"]
+        }
+    ]
+}
