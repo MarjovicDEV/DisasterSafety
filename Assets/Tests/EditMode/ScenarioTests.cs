@@ -44,6 +44,7 @@ namespace DisasterSafety.Tests
         [TestCase(ScenarioSettings.Beach, false)]
         [TestCase("street_storm", false)]
         [TestCase("coast", false)]
+        [TestCase("creek", false)]
         public void CanShake_OnlyForSettingsWithAShaker(string setting, bool shakes)
         {
             Assert.That(ScenarioSettings.CanShake(setting), Is.EqualTo(shakes));
@@ -149,6 +150,23 @@ namespace DisasterSafety.Tests
             Assert.That(s.StartsFireEffect, Is.False);
             Assert.That(s.StartsTyphoonEffect, Is.False);
             Assert.That(s.StartsFloodEffect, Is.EqualTo(flood));
+        }
+
+        // Flood Hard 3 (design H3): the creek is a known Setting that cannot shake, and a Flood "during" Scenario there
+        // starts the Flood effect, so it is not a problem that the creek has no shaker.
+        [Test]
+        public void FloodDuringScenario_OnTheCreek_StartsTheFloodEffect_AndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("creek"), Is.True);
+            Assert.That(ScenarioSettings.CanShake("creek"), Is.False);
+            var s = TestScenarios.Classroom("Flood/Hard/3");
+            s.phase = ScenarioPhases.During;
+            s.setting = "creek";
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect, Is.False);
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("cannot shake"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("has no scene art"));
         }
 
         [Test]

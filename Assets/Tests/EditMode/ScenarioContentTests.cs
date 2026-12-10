@@ -237,6 +237,18 @@ namespace DisasterSafety.Tests
                 "the Earthquake beach keeps its own keys");
         }
 
+        // Flood Hard 3 (design H3): a high, fast creek after the rain, with a grassy bank, stones and a path home. It is a
+        // Setting of its own (design F6), with its own four keys in the order of its Choices, and it never shakes.
+        [Test]
+        public void Creek_IsAKnownSettingWithFloodHard3SpotsAndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown("creek"), Is.True);
+            Assert.That(ScenarioSettings.ActionArtKey("creek"), Is.EqualTo("creek_v2"));
+            Assert.That(ScenarioSettings.ActionSpots("creek"),
+                Is.EqualTo(new[] { "swim_creek", "fish_edge", "throw_stones", "walk_home" }));
+            Assert.That(ScenarioSettings.CanShake("creek"), Is.False);
+        }
+
         // The Fire Level list the researcher approved on 2026-11-27 (design F7, Normal 1).
         [TestCase("Easy/1", "home", "before", "tell_mom light_it", "tell_mom")]
         [TestCase("Easy/2", "home_night", "before", "tell_mom play_candle", "tell_mom")]
@@ -1126,6 +1138,69 @@ namespace DisasterSafety.Tests
             }));
             Assert.That(ScenarioSettings.HasActionSpot(ScenarioSettings.StreetStorm, "cross_water"), Is.True);
             Assert.That(ScenarioSettings.HasActionSpot(ScenarioSettings.Schoolyard, "cross_water"), Is.True);
+        }
+
+        // Flood Hard 3 (design H3, GAP, the high creek after the rain): the Hard text approved on 2026-12-09 (ticket 05
+        // evidence, "Hard 3: creek, during"). A "during" Level with four Choices and the Safe Choice in slot 4. It has no
+        // warning bubble and no Act-out lines.
+        [Test]
+        public void FloodHard3_LoadsFromTheFloodFolder_WithFourChoices_AndItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/3.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Hard/3"));
+            Assert.That(s.setting, Is.EqualTo("creek"));
+            Assert.That(s.phase, Is.EqualTo("during"));
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect || s.Shakes, Is.False);
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "swim_creek", "fish_edge", "throw_stones", "walk_home" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("walk_home"));
+            Assert.That(s.choices[3].safe, Is.True, "the Safe Choice is in slot 4");
+            Assert.That(s.goal.text, Is.EqualTo("Stay away from a high, fast creek."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FL-12" }));
+            Assert.That(s.intro.text, Is.EqualTo("The rain stopped. The creek is still high and fast."));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo("A high, fast creek is not for playing. Where is safe?"));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FL-12" }));
+            Assert.That(s.lesson.text, Is.EqualTo("Stay away from swollen creeks and rivers. Go home on a safe path."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FL-12" }));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            Assert.That(s.choices.Select(c => c.icon), Is.Unique);
+            foreach (var icon in s.choices.Select(c => c.icon))
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+        }
+
+        [TestCase("swim_creek", "Swim in the creek", "icon_flood_swim",
+            "Do not swim in a high, fast creek. Stay away.", "FL-12")]
+        [TestCase("fish_edge", "Fish at the edge", "icon_flood_fish",
+            "Keep away from the edge of a high creek.", "FL-12")]
+        [TestCase("throw_stones", "Throw stones from the bank", "icon_flood_throw_stones",
+            "Keep away from the bank. Walk home on the path.", "FL-12")]
+        [TestCase("walk_home", "Walk home, away from the creek", "icon_flood_walk_home",
+            "You walked home on the path, away from the creek.", "FL-12")]
+        public void FloodHard3Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/3", id, label, icon, feedback, sources);
+
+        // The GAP row of Hard 3: no source says the creek keeps rising after the rain stops, so no line says it rises.
+        // Every line that states safety cites FL-12.
+        [Test]
+        public void FloodHard3_NeverSaysTheCreekRises_AndCitesFL12()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/3.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            var lines = new[] { s.goal.text, s.intro.text, s.hint.text, s.lesson.text }
+                .Concat(s.choices.SelectMany(c => new[] { c.label, c.feedback }));
+            // "Keep away" is the approved advice; "keeps" would say the creek keeps rising.
+            var rising = new System.Text.RegularExpressions.Regex(@"(?i)\b(rise|rises|risen|rising|rose|keeps)\b");
+            foreach (var line in lines)
+                Assert.That(rising.IsMatch(line), Is.False, "says the creek rises: " + line);
+            foreach (var cited in new[] { s.goal, s.hint, s.lesson })
+                Assert.That(cited.sources, Does.Contain("FL-12"), cited.text);
+            foreach (var choice in s.choices)
+                Assert.That(choice.sources, Does.Contain("FL-12"), choice.id);
         }
 
         // Normal 4 adds its own three schoolyard action keys after the Earthquake and Fire ones, which stay as they were.
