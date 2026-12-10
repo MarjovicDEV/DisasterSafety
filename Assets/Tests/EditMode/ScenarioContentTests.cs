@@ -976,7 +976,7 @@ namespace DisasterSafety.Tests
             "You stayed away from the river. Wait at home with Mom.", "FL-12")]
         [TestCase("Flood/Normal/5", "go_bridge", "Go to the bridge", "icon_flood_bridge",
             "Water can cover a bridge. Stay away from it.", "FL-11 FL-12")]
-        public void FloodHomeChoices_KeepTheirWordingIconActionAndSources(
+        public void FloodChoices_KeepTheirWordingIconActionAndSources(
             string level, string id, string label, string icon, string feedback, string sources)
         {
             var path = Path.Combine(ScenarioFolder, level + ".json");
@@ -1026,7 +1026,82 @@ namespace DisasterSafety.Tests
             "A game can wait. Leave with your family right away.", "TY-51")]
         public void FloodHard1Choices_KeepTheirWordingIconActionAndSources(
             string id, string label, string icon, string feedback, string sources) =>
-            FloodHomeChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/1", id, label, icon, feedback, sources);
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/1", id, label, icon, feedback, sources);
+
+        // Flood Normal 4 (design N4, the moving Floodwater at the schoolyard gate): the Normal text approved on 2026-12-08
+        // (ticket 01 evidence, "Normal 4: schoolyard, during"). A "during" Level with three Choices and the Safe Choice in
+        // slot 1. The Teacher's Orange warning is the only warning bubble in Flood (F4).
+        [Test]
+        public void FloodNormal4_LoadsFromTheFloodFolder_WithThreeChoices_AndItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Normal/4.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Normal/4"));
+            Assert.That(s.setting, Is.EqualTo("schoolyard"));
+            Assert.That(s.phase, Is.EqualTo("during"));
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect || s.Shakes, Is.False);
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "wait_teacher", "cross_water", "shoes_off" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("wait_teacher"));
+            Assert.That(s.choices[0].safe, Is.True, "the Safe Choice is in slot 1");
+            Assert.That(s.goal.text, Is.EqualTo("Stay safe when water covers the road."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FL-11" }));
+            Assert.That(s.intro.text, Is.EqualTo("Water is running over the road past the gate."));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo("The road is under moving water. Where is it dry?"));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FL-11" }));
+            Assert.That(s.lesson.text,
+                Is.EqualTo("Never cross moving water. Stay with your teacher until the way is safe."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FL-11", "TY-14" }));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            foreach (var icon in s.choices.Select(c => c.icon))
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+        }
+
+        [TestCase("wait_teacher", "Wait with the Teacher under the roof", "icon_flood_stay_teacher",
+            "Your school keeps you safe. Wait until the way is safe.", "TY-14")]
+        [TestCase("cross_water", "Cross the water", "icon_flood_cross_water",
+            "Do not cross moving water. It can knock you down.", "FL-11 TY-48")]
+        [TestCase("shoes_off", "Take off your shoes and wade", "icon_flood_shoes_off",
+            "Wading is not safe, even without shoes. Stay out of the water.", "FL-10 FL-11")]
+        public void FloodNormal4Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Normal/4", id, label, icon, feedback, sources);
+
+        // Normal 4 adds its own three schoolyard action keys after the Earthquake and Fire ones, which stay as they were.
+        [Test]
+        public void Schoolyard_KeepsTheEarthquakeAndFireKeys_ThenAddsFloodNormal4s()
+        {
+            Assert.That(ScenarioSettings.ActionSpots(ScenarioSettings.Schoolyard), Is.EqualTo(new[]
+            {
+                "tree", "field", "building",
+                "route_post", "route_tree", "route_field", "route_later",
+                "stay_class", "go_home", "back_bag",
+                "wait_teacher", "cross_water", "shoes_off",
+            }));
+        }
+
+        // The Teacher's Orange warning in Normal 4 (TY-14): the only warning bubble in Flood (F4). It cites its finding in a
+        // comment on its UIStrings line, and is said in the pixel font.
+        [Test]
+        public void FloodNormal4Warning_IsTheApprovedUIStringsLine_WithItsFinding()
+        {
+            var value = Strings()?.GetField("WarningTeacherOrange")?.GetRawConstantValue() as string;
+            Assert.That(value, Is.EqualTo("Orange warning. Wait here with me."));
+            foreach (var sentence in Regex.Split(value, @"(?<=[.!?])\s+"))
+                Assert.That(sentence.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length,
+                    Is.LessThanOrEqualTo(MaxWordsPerSentence), sentence);
+            Assert.That(ScenarioRules.NamesForbiddenInFlood(value), Is.False);
+            Assert.That(value, Does.Not.Match(@"(?i)\bdrops?\b"));
+            var line = File.ReadAllLines("Assets/Scripts/Game/UIStrings.cs")
+                .SingleOrDefault(l => l.Contains("WarningTeacherOrange ="));
+            Assert.That(line, Does.Match(@"//.*\bTY-14\b"), "the line cites TY-14 in a comment");
+            var glyphs = new HashSet<char>(Regex.Matches(File.ReadAllText(FontScript), "def\\(\"(\\\\.|[^\"\\\\])\"")
+                .Cast<Match>().Select(m => m.Groups[1].Value[m.Groups[1].Value.Length - 1]));
+            foreach (var ch in value)
+                Assert.That(glyphs, Does.Contain(ch), "'" + ch + "'");
+        }
 
         // The Flood text in UIStrings follows the same rules as the Scenario files.
         [TestCase("ActOutDadWater", "Dad, water!")]
