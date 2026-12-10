@@ -220,6 +220,8 @@ namespace DisasterSafety.Game
         public const string ActOutDadWire = "Dad, a wire!"; // TY-44, TY-56
         /// <summary>The Student tells Dad about the water under the door (Flood Normal 2).</summary>
         public const string ActOutDadWater = "Dad, water!"; // FL-09, TY-43
+        /// <summary>The Teacher's Orange warning that starts Flood Normal 4, the only warning bubble in Flood (design F4).</summary>
+        public const string WarningTeacherOrange = "Orange warning. Wait here with me."; // TY-14
         public const string ActOutStayStill = "Stay still, Mom.";
         public const string ActOutHelp = "Help!";
         /// <summary>The Student feels the closed door with the back of the hand (Fire Hard 2).</summary>

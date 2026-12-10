@@ -1,0 +1,41 @@
+{
+    "level": "Flood/Normal/4",
+    "phase": "during",
+    "setting": "schoolyard",
+    "goal": { "text": "Stay safe when water covers the road.", "sources": ["FL-11"] },
+    "intro": { "text": "Water is running over the road past the gate." },
+    "hint": { "text": "The road is under moving water. Where is it dry?", "sources": ["FL-11"] },
+    "lesson": {
+        "text": "Never cross moving water. Stay with your teacher until the way is safe.",
+        "sources": ["FL-11", "TY-14"]
+    },
+    "choices": [
+        {
+            "id": "wait_teacher",
+            "label": "Wait with the Teacher under the roof",
+            "icon": "icon_flood_stay_teacher",
+            "action": "wait_teacher",
+            "safe": true,
+            "feedback": "Your school keeps you safe. Wait until the way is safe.",
+            "sources": ["TY-14"]
+        },
+        {
+            "id": "cross_water",
+            "label": "Cross the water",
+            "icon": "icon_flood_cross_water",
+            "action": "cross_water",
+            "safe": false,
+            "feedback": "Do not cross moving water. It can knock you down.",
+            "sources": ["FL-11", "TY-48"]
+        },
+        {
+            "id": "shoes_off",
+            "label": "Take off your shoes and wade",
+            "icon": "icon_flood_shoes_off",
+            "action": "shoes_off",
+            "safe": false,
+            "feedback": "Wading is not safe, even without shoes. Stay out of the water.",
+            "sources": ["FL-10", "FL-11"]
+        }
+    ]
+}
