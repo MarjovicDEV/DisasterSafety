@@ -17,8 +17,9 @@ namespace DisasterSafety.Game.UI
     /// <summary>
     /// The selected Level's Floodwater (see CONTEXT.md). The door seep spreads through its three steps while it fades
     /// in, then stays at step 3 and shimmers. The moving water, such as on the road past the schoolyard gate, shows at
-    /// its full extent while it fades in, and its ripple lines run with the current on their own frames. Both follow the
-    /// scaled Level clock, so Pause stops them.
+    /// its full extent while it fades in, and its ripple lines run with the current on their own frames. The creek after
+    /// the rain (fullFromStart) shows at full opacity from the first frame instead. Both follow the scaled Level clock, so
+    /// Pause stops them.
     /// </summary>
     public sealed class FloodLayers : MonoBehaviour
     {
@@ -37,6 +38,8 @@ namespace DisasterSafety.Game.UI
         public Image moving;
         [Tooltip("The full-size frames of the moving water, whose ripple lines run with the current.")]
         public Sprite[] movingFrames;
+        [Tooltip("The water shows at its full extent from the first frame of a \"during\" Level instead of fading in, as the creek after the rain (Flood Hard 3), whose channel is never empty.")]
+        public bool fullFromStart;
 
         float elapsed;
 
@@ -73,7 +76,7 @@ namespace DisasterSafety.Game.UI
         public void ShowAt(float seconds)
         {
             elapsed = seconds;
-            if (opacity != null) opacity.alpha = Mathf.Clamp01(seconds / FadeSeconds);
+            if (opacity != null) opacity.alpha = fullFromStart ? 1f : Mathf.Clamp01(seconds / FadeSeconds);
             if (Shown(seep))
             {
                 var shimmer = seepFrames.Length / SeepSteps;
