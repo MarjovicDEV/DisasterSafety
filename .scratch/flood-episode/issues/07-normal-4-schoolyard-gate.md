@@ -4,7 +4,7 @@
 
 **Blocked by:** 01. Art Batch 3 (outdoor Floodwater) must be approved and imported.
 
-**Status:** ready-for-agent
+**Status:** done on 2026-12-10. The approved Normal 4 text is used word for word, with the Teacher's warning "Orange warning. Wait here with me." in UIStrings.cs (TY-14). The user approved one new picture, the schoolyard Dark Sky (`typhoon_dark_sky_schoolyard`), drawn with the Aseprite scripts. No new seam: `LevelStart` gains a `facingLeft` field so the Student starts facing the gate. The Teacher's bubble sits left of her head so the Hint never covers it at 2400 x 1080. Red runs failed on assertions before the build (EditMode 20, PlayMode 6). BuildAllBatch, EditMode (712/712), PlayMode (322/322) and the screenshot batch pass. All 1098 earlier screenshots are byte-identical, and the only new files are 26 flood-n4 shots. Evidence is in `D:/GameDEV/flood-episode-scratch/07-normal-4-schoolyard-gate/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 
