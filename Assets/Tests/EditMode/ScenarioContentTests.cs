@@ -1203,6 +1203,92 @@ namespace DisasterSafety.Tests
                 Assert.That(choice.sources, Does.Contain("FL-12"), choice.id);
         }
 
+        // Flood Hard 4 (design H4, GAP, washing feet at the evacuation area): the Hard text approved on 2026-12-09 (ticket 05
+        // evidence, "Hard 4: evacuation_area, during"). A "during" Level with four Choices and the Safe Choice in slot 2.
+        // It has no warning bubble; its one Act-out line is in UIStrings.
+        [Test]
+        public void FloodHard4_LoadsFromTheFloodFolder_WithFourChoices_AndItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/4.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Hard/4"));
+            Assert.That(s.setting, Is.EqualTo("evacuation_area"));
+            Assert.That(s.phase, Is.EqualTo("during"));
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect || s.Shakes, Is.False);
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "wipe_shirt", "wash_feet", "keep_playing", "let_dry" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("wash_feet"));
+            Assert.That(s.choices[1].safe, Is.True, "the Safe Choice is in slot 2");
+            Assert.That(s.goal.text, Is.EqualTo("Wash skin that touched floodwater."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FL-18" }));
+            Assert.That(s.intro.text, Is.EqualTo("Your feet got wet in floodwater on the way here."));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo("Floodwater is dirty. What can wash it off?"));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FL-18", "TY-49" }));
+            Assert.That(s.lesson.text, Is.EqualTo("Wash skin that touched floodwater with clean water. Then tell a Grown-up."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FL-18" }));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            Assert.That(s.choices.Select(c => c.icon), Is.Unique);
+            foreach (var icon in s.choices.Select(c => c.icon))
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+        }
+
+        // Batch 6 has no keep_playing icon, so Hard 4 reuses Typhoon's toy car, as Batch 6 plans for Flood Hard 7 (user, 2026-12-10).
+        [TestCase("wipe_shirt", "Wipe them on your shirt", "icon_flood_wipe_shirt",
+            "A shirt does not wash floodwater off. Use clean water.", "FL-18")]
+        [TestCase("wash_feet", "Wash with clean water and tell Mom", "icon_flood_wash_feet",
+            "You washed your feet with clean water and told Mom.", "FL-18")]
+        [TestCase("keep_playing", "Keep playing", "icon_typhoon_keep_playing",
+            "Wash your feet with clean water first. Then tell Mom.", "FL-18")]
+        [TestCase("let_dry", "Let them dry", "icon_flood_let_dry",
+            "Drying does not wash floodwater off. Use clean water.", "FL-18")]
+        public void FloodHard4Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/4", id, label, icon, feedback, sources);
+
+        // The GAP row of Hard 4: FL-18 says to wash with clean water and tell a Grown-up, and nothing more, so no line
+        // names soap, a doctor or medicine. Every line that states safety cites FL-18, and so does the Act-out line.
+        [Test]
+        public void FloodHard4_NamesNoSoapDoctorOrMedicine_AndCitesFL18()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/4.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            var actOutLine = Strings()?.GetField("ActOutMomFeetWet")?.GetRawConstantValue() as string;
+            Assert.That(actOutLine, Is.EqualTo("Mom, my feet got wet."), "the Safe Act-out line, said to Mom");
+            var lines = new[] { s.goal.text, s.intro.text, s.hint.text, s.lesson.text, actOutLine }
+                .Concat(s.choices.SelectMany(c => new[] { c.label, c.feedback }));
+            var gap = new Regex(@"(?i)\b(soaps?|doctors?|medicines?)\b");
+            Assert.That(gap.IsMatch("Wash with soap."), Is.True, "the check finds soap");
+            foreach (var line in lines)
+                Assert.That(gap.IsMatch(line), Is.False, "names soap, a doctor or medicine: " + line);
+            foreach (var cited in new[] { s.goal, s.hint, s.lesson })
+                Assert.That(cited.sources, Does.Contain("FL-18"), cited.text);
+            foreach (var choice in s.choices)
+                Assert.That(choice.sources, Does.Contain("FL-18"), choice.id);
+            var source = File.ReadAllLines("Assets/Scripts/Game/UIStrings.cs").SingleOrDefault(l => l.Contains("ActOutMomFeetWet ="));
+            Assert.That(source, Does.Match(@"//.*\bFL-18\b"), "the Act-out line cites FL-18 in a comment");
+        }
+
+        // The Act-out line follows the Flood text rules: at most 12 words a sentence, the pixel font's characters only,
+        // never "drop", and no Tanod, radio, Wind Signal or Storm Surge.
+        [Test]
+        public void FloodHard4ActOutLine_FollowsTheFloodTextRules()
+        {
+            var value = Strings()?.GetField("ActOutMomFeetWet")?.GetRawConstantValue() as string;
+            Assert.That(value, Is.EqualTo("Mom, my feet got wet."));
+            foreach (var sentence in Regex.Split(value, @"(?<=[.!?])\s+"))
+                Assert.That(sentence.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length,
+                    Is.LessThanOrEqualTo(MaxWordsPerSentence), sentence);
+            Assert.That(ScenarioRules.NamesForbiddenInFlood(value), Is.False);
+            Assert.That(value, Does.Not.Match(@"(?i)\bdrops?\b"));
+            var glyphs = new HashSet<char>(Regex.Matches(File.ReadAllText(FontScript), "def\\(\"(\\\\.|[^\"\\\\])\"")
+                .Cast<Match>().Select(m => m.Groups[1].Value[m.Groups[1].Value.Length - 1]));
+            foreach (var ch in value)
+                Assert.That(glyphs, Does.Contain(ch), "'" + ch + "'");
+        }
+
         // Normal 4 adds its own three schoolyard action keys after the Earthquake and Fire ones, which stay as they were.
         [Test]
         public void Schoolyard_KeepsTheEarthquakeAndFireKeys_ThenAddsFloodNormal4s()
@@ -2063,7 +2149,9 @@ namespace DisasterSafety.Tests
         }
 
         // Earthquake Hard 7 keeps its four keys first, and Typhoon Hard 5 adds its own four after them: one key names one
-        // Act-out, so Earthquake's go_home is not reused for "Go home with the neighbors".
+        // Act-out, so Earthquake's go_home is not reused for "Go home with the neighbors". Flood Hard 4 adds its own four
+        // last, in the order of its Choices. Keys belong to one Setting, so this keep_playing is the evacuation area's own
+        // Act-out, beside Typhoon Normal 5's in the home.
         [Test]
         public void EvacuationArea_KeepsEarthquakeHard7SpotsAndAddsTyphoonHard5_AndNeverShakes()
         {
@@ -2073,7 +2161,10 @@ namespace DisasterSafety.Tests
             {
                 "go_home", "radio", "rumor", "phone_all_day",
                 "follow_neighbors", "wait_tanod", "run_play", "find_friend",
+                "wipe_shirt", "wash_feet", "keep_playing", "let_dry",
             }));
+            Assert.That(ScenarioSettings.HasActionSpot(ScenarioSettings.Home, "keep_playing"), Is.True,
+                "Typhoon Normal 5 keeps its own keep_playing in the home");
             Assert.That(ScenarioSettings.CanShake("evacuation_area"), Is.False);
         }
 

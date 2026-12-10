@@ -44,6 +44,8 @@ namespace DisasterSafety.Tests
             {
                 "radio", "go_home", "rumor", "phone_all_day",
                 "follow_neighbors", "wait_tanod", "run_play", "find_friend",
+                // Flood Hard 4's own Act-outs come last (EvacuationAreaFloodActOutTests).
+                "wipe_shirt", "wash_feet", "keep_playing", "let_dry",
             }));
         }
 

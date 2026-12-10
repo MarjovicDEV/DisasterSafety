@@ -1,0 +1,50 @@
+{
+    "level": "Flood/Hard/4",
+    "phase": "during",
+    "setting": "evacuation_area",
+    "goal": { "text": "Wash skin that touched floodwater.", "sources": ["FL-18"] },
+    "intro": { "text": "Your feet got wet in floodwater on the way here." },
+    "hint": { "text": "Floodwater is dirty. What can wash it off?", "sources": ["FL-18", "TY-49"] },
+    "lesson": {
+        "text": "Wash skin that touched floodwater with clean water. Then tell a Grown-up.",
+        "sources": ["FL-18"]
+    },
+    "choices": [
+        {
+            "id": "wipe_shirt",
+            "label": "Wipe them on your shirt",
+            "icon": "icon_flood_wipe_shirt",
+            "action": "wipe_shirt",
+            "safe": false,
+            "feedback": "A shirt does not wash floodwater off. Use clean water.",
+            "sources": ["FL-18"]
+        },
+        {
+            "id": "wash_feet",
+            "label": "Wash with clean water and tell Mom",
+            "icon": "icon_flood_wash_feet",
+            "action": "wash_feet",
+            "safe": true,
+            "feedback": "You washed your feet with clean water and told Mom.",
+            "sources": ["FL-18"]
+        },
+        {
+            "id": "keep_playing",
+            "label": "Keep playing",
+            "icon": "icon_typhoon_keep_playing",
+            "action": "keep_playing",
+            "safe": false,
+            "feedback": "Wash your feet with clean water first. Then tell Mom.",
+            "sources": ["FL-18"]
+        },
+        {
+            "id": "let_dry",
+            "label": "Let them dry",
+            "icon": "icon_flood_let_dry",
+            "action": "let_dry",
+            "safe": false,
+            "feedback": "Drying does not wash floodwater off. Use clean water.",
+            "sources": ["FL-18"]
+        }
+    ]
+}

@@ -159,11 +159,15 @@ namespace DisasterSafety.Core
         };
 
         // Earthquake Hard 7 uses the first four. Typhoon Hard 5 (design H5, waiting for the all-clear) adds its own four
-        // after them: one key names one Act-out, so Earthquake's go_home is not reused.
+        // after them: one key names one Act-out, so Earthquake's go_home is not reused. Flood Hard 4 (design H4, washing
+        // feet that touched floodwater) adds wipe_shirt, wash_feet, keep_playing and let_dry last, in the order of its
+        // Choices. Keys belong to one Setting, so this keep_playing is the evacuation area's own Act-out, not Typhoon
+        // Normal 5's in the home.
         static readonly string[] EvacuationAreaSpots =
         {
             "go_home", "radio", "rumor", "phone_all_day",
             "follow_neighbors", "wait_tanod", "run_play", "find_friend",
+            "wipe_shirt", "wash_feet", "keep_playing", "let_dry",
         };
 
         // Fire Hard 6: the neighbor's house burns across the road.

@@ -169,6 +169,27 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioRules.Problems(s), Has.None.Contains("has no scene art"));
         }
 
+        // Flood Hard 4 (design H4): the Student's feet got wet on the way to the evacuation area. The evacuation area is a
+        // known Setting that cannot shake, and a Flood "during" Scenario there starts the Flood effect (with no layer to fade
+        // in), so it is not a problem that the evacuation area has no shaker.
+        [Test]
+        public void FloodDuringScenario_OnTheEvacuationArea_StartsTheFloodEffect_AndNeverShakes()
+        {
+            Assert.That(ScenarioSettings.IsKnown(ScenarioSettings.EvacuationArea), Is.True);
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.EvacuationArea), Is.False);
+            var s = TestScenarios.Classroom("Flood/Hard/4");
+            s.phase = ScenarioPhases.During;
+            s.setting = ScenarioSettings.EvacuationArea;
+            foreach (var choice in s.choices) choice.action = "wash_feet";
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect, Is.False);
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("cannot shake"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("has no scene art"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("is not an action spot"),
+                "wash_feet is an evacuation_area action key");
+        }
+
         [Test]
         public void FireDuringScenario_StartsTheFireEffect_NotTheTyphoonEffect()
         {
