@@ -2074,8 +2074,9 @@ namespace DisasterSafety.EditorTools
 
         // Fire Easy 3 and Normal 4's kitchen in the v2 art: the screen door on the left (x 25-85), the sink,
         // and the stove (left side at x 308, left knob at (310,189)). Nothing here shakes. Placements and
-        // the exit spots are in ArtSource/README-rollout.md (Fire Batch 5). The Student never passes x 250,
+        // the exit spots are in ArtSource/README-rollout.md (Fire Batch 5). In the Fire Levels the Student never passes x 250,
         // and never touches the pot, the pan or the stove. Only Mom does, as an adult action (FI-49, FI-51).
+        // Flood Normal 3 has no Flames, so its Safe Choice walks past the stove to the counter on the right.
         static LevelSetting BuildKitchenV2(RectTransform world)
         {
             var group = Stretch(Rect("Kitchen V2", world));
@@ -2127,6 +2128,20 @@ namespace DisasterSafety.EditorTools
             cook.PlaceAtStart();
             panCast.gameObject.SetActive(false);
 
+            // Flood Normal 3 ("during", design N3, boiled water): heavy Rain fades in in the kitchen window only, with the
+            // rain loop under the music. There is no Dark Sky, no Floodwater and no Grown-up; nothing shakes and nobody
+            // speaks before the Choices. The covered jug and the cup wait on the counter and the rain drum stands by the
+            // screen door. Placements are in ArtSource/README-rollout.md (Flood Batch 2, normal-3). Nobody is shown
+            // drinking, and no hand touches the drum, the tap or the sink.
+            var waterCast = Stretch(Rect("Flood Normal 3 Cast", group));
+            var waterFlood = waterCast.gameObject.AddComponent<FloodEffect>();
+            waterFlood.sky = BuildTyphoonLayers(waterCast, "Level/v2/kitchen_window_rain", 117, 72);
+            ArtImage(waterCast, "Rain Drum", S("Level/v2/kitchen_rain_drum"), 85, 180);
+            // The jug and the cup are props, so Try Again puts them back on the counter if anything moves them.
+            var jug = BuildProp(waterCast, "flood_kitchen_jug", "Level/v2/kitchen_jug", 422, 145, Vector2.zero);
+            var waterCup = BuildProp(waterCast, "flood_kitchen_cup", "Level/v2/kitchen_cup", 437, 151, Vector2.zero);
+            waterCast.gameObject.SetActive(false);
+
             const float startX = 176f;
             setting.student = BuildStudent(group, withBubble: true);
             setting.startX = startX;
@@ -2144,6 +2159,15 @@ namespace DisasterSafety.EditorTools
                     // Keep the Reaction left of the Student, clear of the stove and the pan Flames.
                     reactionPosition = new Vector2(-140f, 8f),
                     props = new[] { pan, panBurner, panFlames, lid, cup }, grownUps = new[] { cook },
+                },
+                new LevelStart
+                {
+                    // The Happy Reaction sits left of the Student at (382,119), above the jug and the cup and clear of the
+                    // Caption and the Pause button (user, 2026-12-10).
+                    level = "Flood/Normal/3", x = 243f, y = 230f - 232f, cast = waterCast.gameObject,
+                    reactionPosition = new Vector2(-30.5f, 16f) * Px,
+                    flood = waterFlood, rain = TyphoonRain.Heavy,
+                    props = new[] { jug, waterCup },
                 },
             };
             const float exitStudentX = 59f, exitStudentY = 17f, exitMomX = 41f, exitMomY = 20f;
@@ -2208,6 +2232,43 @@ namespace DisasterSafety.EditorTools
                     },
                 },
                 new ActOut { key = "carry_pan", stopAfter = 0, steps = new[] { ActOutStep.Walk(234f) } },
+
+                // Flood Normal 3's Unsafe Choices (design N3, FL-13, TY-58) reach facing left and stop short: by the rain
+                // drum beside the screen door at (128,221), where the hand stays clear of the drum and its dipper (the
+                // table's (112,221) touched it; user, 2026-12-10), and in front of the sink at (187,216), well short of the
+                // tap. Each Reaction leaves the drum and the tap in view and clears the Caption and the Hint (user,
+                // 2026-12-10).
+                new ActOut
+                {
+                    key = "drink_drum", stopAfter = 2, stopPose = StudentPose.Reach,
+                    placeReaction = true, reactionPosition = new Vector2(-30.5f, 8f) * Px,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(128f, 230f - 221f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Reach, 0.4f),
+                    },
+                },
+                new ActOut
+                {
+                    key = "drink_tap", stopAfter = 2, stopPose = StudentPose.Reach,
+                    placeReaction = true, reactionPosition = new Vector2(20.5f, 0f) * Px,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(187f, 230f - 216f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Reach, 0.4f),
+                    },
+                },
+                // Flood Normal 3's Safe Choice: the Student walks past the stove to the counter and reaches toward the
+                // covered jug and the cup without taking them (nobody is shown drinking), then turns to the front, happy,
+                // two rows lower at (455,211).
+                new ActOut
+                {
+                    key = "drink_boiled",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(381f, 230f - 232f), ActOutStep.Walk(455f, 230f - 209f),
+                        ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Reach, 0.6f),
+                        ActOutStep.StageStudent(455f, 230f - 211f), ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
             };
             return setting;
         }
