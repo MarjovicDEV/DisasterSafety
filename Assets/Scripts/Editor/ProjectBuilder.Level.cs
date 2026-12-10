@@ -2569,6 +2569,19 @@ namespace DisasterSafety.EditorTools
             var wireTanod = BuildTanod(wireCast, 435f, 230f - 219f);
             wireCast.gameObject.SetActive(false);
 
+            // Flood Hard 2 ("during", design H2, heavy Rain, the Dark Sky and the moving Floodwater on the low road): the
+            // Student and Dad are on the evacuation route, on the near pavement. The flooded bridge stands over the water
+            // and comes in with it, so no bridge stands on a dry road before the fade. No one says a warning: the Caption
+            // tells the situation. Placements are in ArtSource/README-rollout.md (Flood Batch 3, hard-2); every stop is on
+            // the near pavement, at least 24 art pixels from the water, and off the bridge.
+            var floodCast = Stretch(Rect("Flood Hard 2 Cast", group));
+            var streetFlood = floodCast.gameObject.AddComponent<FloodEffect>();
+            streetFlood.water = BuildMovingFloodwater(floodCast, "Level/v2/flood_street_storm");
+            ArtImage((RectTransform)streetFlood.water.transform, "Flooded Bridge", S("Level/v2/street_storm_bridge"), 96, 158);
+            streetFlood.sky = BuildStreetStormTyphoonLayers(floodCast);
+            var floodDad = BuildDad(floodCast, 237f, FloodStreetDadY, Frames("GrownUp/dad_idle", 2));
+            floodCast.gameObject.SetActive(false);
+
             // The Student is shared by both Levels and drawn over either cast.
             setting.student = BuildStudent(group, withBubble: true);
             setting.levelStarts = new[]
@@ -2588,6 +2601,16 @@ namespace DisasterSafety.EditorTools
                     reactionPosition = new Vector2(0f, 88f), reactionSize = new Vector2(67f, 26f) * Px,
                     typhoon = stillStreet, rain = TyphoonRain.None, wind = false, darkSky = false,
                     props = new[] { wire, branch, puddle, stick }, grownUps = new[] { wireDad, wireTanod },
+                },
+                new LevelStart
+                {
+                    // The 67 x 26 Reaction sits 19.5 art pixels left of the Student, with its bottom 5 rows above the
+                    // Student's head. Batch 3's place, top left (344,153), would cover Dad's head (columns 395 to 418,
+                    // from row 163) at the ending, so its top left is (324,153) there, 4 columns clear of Dad.
+                    level = "Flood/Hard/2", cast = floodCast.gameObject, x = 209f, y = FloodStreetY,
+                    reactionPosition = new Vector2(-19.5f * Px, 5f * Px), reactionSize = new Vector2(67f, 26f) * Px,
+                    flood = streetFlood, rain = TyphoonRain.Heavy, darkSky = true, floodwater = Floodwater.Moving,
+                    grownUps = new[] { floodDad },
                 },
             };
             setting.actOuts = new[]
@@ -2666,12 +2689,60 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.Pose(StudentPose.Happy),
                     },
                 },
+
+                // Flood Hard 2's Safe Choice (design H2, FL-11, TY-52): the Student walks east with Dad along the near
+                // pavement, away from the water, to the evacuation route sign. Dad walks beside the Student to x 323, then
+                // x 407 on his own row, and stands in dad_idle facing right at the ending.
+                new ActOut
+                {
+                    key = "high_road",
+                    steps = new[]
+                    {
+                        ActOutStep.WalkWith(floodDad, 291f, FloodStreetY, new Vector2(323f, FloodStreetDadY)),
+                        ActOutStep.WalkWith(floodDad, 377f, FloodStreetY, new Vector2(407f, FloodStreetDadY)),
+                        ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Flood Hard 2's Unsafe Choices stop on the near pavement, at least 24 art pixels from the water, and Dad
+                // waits at his start. Cross stops before the water's edge; Bridge stops on dry ground before the bridge,
+                // never on its deck, with the reach toward it; Barefoot shows only the crouch to reach for the shoes.
+                new ActOut
+                {
+                    key = "cross_water", stopAfter = 2, stopPose = StudentPose.Wait,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(175f, 230f - 229f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Wait),
+                    },
+                },
+                new ActOut
+                {
+                    // The Reaction rises 16 rows, to rows 131 to 156, so the bridge (rows 158 to 181) stays in view.
+                    key = "flooded_bridge", stopAfter = 2, stopPose = StudentPose.Reach,
+                    placeReaction = true, reactionPosition = new Vector2(-19.5f * Px, 21f * Px),
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(123f, 230f - 228f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Reach),
+                    },
+                },
+                new ActOut
+                {
+                    key = "wade_barefoot", stopAfter = 2, stopPose = StudentPose.Crouch,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(152f, 230f - 231f), ActOutStep.Face(left: true),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.4f),
+                    },
+                },
             };
             return setting;
         }
 
         // The Student's row on the storm street is 232, 2 art pixels below the floor line at row 230.
         const float StreetStormY = -2f;
+        // In Flood Hard 2 the Student walks on row 234 and Dad on row 225 (Flood Batch 3), on the near pavement.
+        const float FloodStreetY = 230f - 234f;
+        const float FloodStreetDadY = 230f - 225f;
 
         // The Typhoon layers of the storm street: the Dark Sky tint, the swaying tree drawn over it, and the Rain over
         // the whole street, all behind the cast so the Rain never hides a person. The tree sways and the leaves blow
