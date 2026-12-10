@@ -83,16 +83,18 @@ namespace DisasterSafety.Tests
         }
 
         // The storm street is its own Setting: Typhoon Hard 1 and Hard 6 play there, never on the Fire street. Hard 1's
-        // Act-outs come first, and Hard 6's four come after them.
+        // Act-outs come first, and Hard 6's four come after them. Flood Hard 2 adds its start and four Act-outs last.
         [Test]
-        public void StreetStorm_IsItsOwnSetting_WithTyphoonHard1ThenHard6()
+        public void StreetStorm_IsItsOwnSetting_WithTyphoonHard1ThenHard6_ThenFloodHard2()
         {
             Assert.That(streetStorm, Is.Not.Null, "the Level scene has the street_storm_v2 Setting");
-            Assert.That(streetStorm.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Typhoon/Hard/1", "Typhoon/Hard/6" }));
+            Assert.That(streetStorm.levelStarts.Select(s => s.level),
+                Is.EqualTo(new[] { "Typhoon/Hard/1", "Typhoon/Hard/6", "Flood/Hard/2" }));
             Assert.That(streetStorm.actOuts.Select(a => a.key), Is.EqualTo(new[]
             {
                 "evac_route", "back_for_toy", "run_ahead", "stay_home",
                 "poke_stick", "move_branch", "puddle", "tell_dad_wire",
+                "high_road", "cross_water", "flooded_bridge", "wade_barefoot",
             }));
             Assert.That(street.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/6" }));
             Assert.That(streetAfter.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/7" }));

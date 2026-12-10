@@ -207,13 +207,14 @@ namespace DisasterSafety.Tests
 
         // Typhoon Hard 1 (design H1): the Fire street redrawn for the storm, with the shutters closed, no food vendor,
         // an evacuation route sign. It has its own keys and never shakes. Typhoon Hard 6 (design
-        // H6, the fallen wire) adds its own four after Hard 1's.
+        // H6, the fallen wire) adds its own four after Hard 1's. Flood Hard 2's keys come after them
+        // (StreetStorm_KeepsTheTyphoonKeys_ThenAddsFloodHard2s).
         [Test]
         public void StreetStorm_IsAKnownSettingWithTyphoonHard1AndHard6SpotsAndNeverShakes()
         {
             Assert.That(ScenarioSettings.IsKnown("street_storm"), Is.True);
             Assert.That(ScenarioSettings.ActionArtKey("street_storm"), Is.EqualTo("street_storm_v2"));
-            Assert.That(ScenarioSettings.ActionSpots("street_storm"), Is.EqualTo(new[]
+            Assert.That(ScenarioSettings.ActionSpots("street_storm").Take(8), Is.EqualTo(new[]
             {
                 "evac_route", "back_for_toy", "run_ahead", "stay_home",
                 "poke_stick", "move_branch", "puddle", "tell_dad_wire",
@@ -1068,6 +1069,64 @@ namespace DisasterSafety.Tests
         public void FloodNormal4Choices_KeepTheirWordingIconActionAndSources(
             string id, string label, string icon, string feedback, string sources) =>
             FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Normal/4", id, label, icon, feedback, sources);
+
+        // Flood Hard 2 (design H2, the moving Floodwater on the storm street's low road): the Hard text approved on
+        // 2026-12-09 (ticket 05 evidence, "Hard 2: street_storm, during"). A "during" Level with four Choices and the Safe
+        // Choice in slot 1. It has no warning bubble and no Act-out lines.
+        [Test]
+        public void FloodHard2_LoadsFromTheFloodFolder_WithFourChoices_AndItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/2.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Hard/2"));
+            Assert.That(s.setting, Is.EqualTo("street_storm"));
+            Assert.That(s.phase, Is.EqualTo("during"));
+            Assert.That(s.StartsFloodEffect, Is.True);
+            Assert.That(s.StartsTyphoonEffect || s.StartsFireEffect || s.Shakes, Is.False);
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "high_road", "cross_water", "flooded_bridge", "wade_barefoot" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("high_road"));
+            Assert.That(s.choices[0].safe, Is.True, "the Safe Choice is in slot 1");
+            Assert.That(s.goal.text, Is.EqualTo("Never cross moving floodwater."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FL-11", "TY-48" }));
+            Assert.That(s.intro.text, Is.EqualTo("On the evacuation route, the low road is under moving water."));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo("Moving water can knock you down. Which way is dry?"));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "TY-48", "FL-11" }));
+            Assert.That(s.lesson.text, Is.EqualTo("Never cross moving water, flooded roads or bridges. Take the high road."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FL-11", "TY-52" }));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            Assert.That(s.choices.Select(c => c.icon), Is.Unique);
+            foreach (var icon in s.choices.Select(c => c.icon))
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+        }
+
+        [TestCase("high_road", "Take the high road with Dad", "icon_flood_high_road",
+            "You and Dad took the high road, away from the water.", "FL-11 TY-52")]
+        [TestCase("cross_water", "Cross the water", "icon_flood_cross_water",
+            "Moving water can knock you down. Never cross it.", "TY-48 FL-11")]
+        [TestCase("flooded_bridge", "Walk on the flooded bridge", "icon_flood_flooded_bridge",
+            "Keep off bridges under water. Take the high road.", "FL-11")]
+        [TestCase("wade_barefoot", "Wade barefoot", "icon_flood_wade_barefoot",
+            "Children stay out of floodwater, with shoes or without.", "FL-10 FL-11")]
+        public void FloodHard2Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/2", id, label, icon, feedback, sources);
+
+        // Hard 2 adds its own four street_storm keys after the Typhoon Hard 1 and Hard 6 ones, which stay in their places.
+        // Keys belong to one Setting, so the street's cross_water is its own Act-out beside the schoolyard's.
+        [Test]
+        public void StreetStorm_KeepsTheTyphoonKeys_ThenAddsFloodHard2s()
+        {
+            Assert.That(ScenarioSettings.ActionSpots(ScenarioSettings.StreetStorm), Is.EqualTo(new[]
+            {
+                "evac_route", "back_for_toy", "run_ahead", "stay_home",
+                "poke_stick", "move_branch", "puddle", "tell_dad_wire",
+                "high_road", "cross_water", "flooded_bridge", "wade_barefoot",
+            }));
+            Assert.That(ScenarioSettings.HasActionSpot(ScenarioSettings.StreetStorm, "cross_water"), Is.True);
+            Assert.That(ScenarioSettings.HasActionSpot(ScenarioSettings.Schoolyard, "cross_water"), Is.True);
+        }
 
         // Normal 4 adds its own three schoolyard action keys after the Earthquake and Fire ones, which stay as they were.
         [Test]
