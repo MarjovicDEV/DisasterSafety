@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 (the Hard text). Art Batch 6 (after the flood) must be approved and imported.
 
-**Status:** ready-for-agent
+**Status:** done on 2026-12-10. The approved Hard 4 text is used word for word, with the Safe Choice in slot 2, the Batch 6 icons and the reused icon_typhoon_keep_playing (user choice). No line names soap, a doctor or medicine. One new pose, `wash`; no new seam: an empty FloodEffect gives the surprised pose, then the Action Bar. Hard 4's bubble is 96 x 26 so "Mom, my feet got wet." fits in two lines, and the Play stop waits instead of walking on the spot (both user choices). Earthquake Hard 7 and Typhoon Hard 5 are fingerprinted unchanged. Red runs failed on assertions before the build (EditMode 23, PlayMode 6). BuildAllBatch, EditMode (776/776), PlayMode (341/341) and the screenshot batch pass. All 1180 earlier screenshots are byte-identical, and the only new files are 32 flood-h4 shots. Evidence is in `D:/GameDEV/flood-episode-scratch/11-hard-4-wash-feet/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 

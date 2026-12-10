@@ -153,6 +153,24 @@ namespace DisasterSafety.EditorTools
             CaptureFloodNormalFour(c, scenarios, Shot);
             CaptureFloodHardTwo(c, scenarios, Shot);
             CaptureFloodHardThree(c, scenarios, Shot);
+            CaptureFloodHardFour(c, scenarios, Shot);
+        }
+
+        // Flood Hard 4 at the evacuation area (flood-h4-*): no Rain, no Dark Sky and no Floodwater, the surprised Student
+        // on the slab with Mom sitting on the mat, the Action Bar, the wash at the basin with the dipper in hand, the call
+        // to Mom, the Safe ending beside her and the stops for wiping on the shirt, playing on and letting the feet dry,
+        // for the boy and the girl.
+        static void CaptureFloodHardFour(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Hard, 4);
+            foreach (var (kind, prefix) in new[] { (StudentKind.Boy, "flood-h4"), (StudentKind.Girl, "flood-h4-girl") })
+            {
+                StartStudentLevel(c, scenarios, level, kind);
+                c.ActiveSetting.ActiveFlood.ShowAt(0f);
+                c.ActiveSetting.student.ShowFrame(StudentPose.Surprised, 0);
+                shot(prefix + "-start", Array.Empty<ScreenPanel>());
+                CaptureSharedSettingLevel(c, scenarios, shot, level, prefix, "wipe_shirt", kind);
+            }
         }
 
         // Flood Hard 3 on the creek (flood-h3-*): the creek runs at its full extent from the first frame, with no Rain and
@@ -965,6 +983,15 @@ namespace DisasterSafety.EditorTools
                         student.ShowFrame(step.pose, 0);
                         shot(prefix + (act.key == "unplug_fan" ? "-reach" : "-crouch"), Array.Empty<ScreenPanel>());
                     }
+                    // Flood Hard 4: pouring clean water over the feet at the basin, the stored dipper hidden in the hand.
+                    if (level.Episode == Episode.Flood && act.key == "wash_feet" && step.kind == ActOutStepKind.Pose
+                        && step.pose == StudentPose.Wash)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Wash, 0);
+                        shot(prefix + "-wash", Array.Empty<ScreenPanel>());
+                    }
                     // Flood Normal 4: the Student waits under the roof beside the Teacher, before turning to the front.
                     if (level.Episode == Episode.Flood && act.key == "wait_teacher" && step.kind == ActOutStepKind.Pose
                         && step.pose == StudentPose.Wait)
@@ -1161,7 +1188,7 @@ namespace DisasterSafety.EditorTools
                     if (step.kind == ActOutStepKind.Say &&
                         (step.line == UIStrings.ActOutSparks || step.line == UIStrings.ActOutCall911
                          || step.line == UIStrings.ActOutTellMomTyphoon || step.line == UIStrings.ActOutTellMomTanod
-                         || step.line == UIStrings.ActOutDadWater
+                         || step.line == UIStrings.ActOutDadWater || step.line == UIStrings.ActOutMomFeetWet
                          || (act.key == "call_adult" && step.line == UIStrings.ActOutHelp)))
                     {
                         student.PlaceAt(x, y);
@@ -1297,7 +1324,9 @@ namespace DisasterSafety.EditorTools
                 : s.SafeChoice.action == "listen_radio" ? "-play-stop"
                 : s.SafeChoice.action == "wait_tanod" ? "-neighbors-stop"
                 : s.SafeChoice.action == "tell_dad_wire" ? "-stick-stop"
-                : s.SafeChoice.action == "stay_mom" ? "-sheet-stop" : "-stop", setting.ActOutFor(stopKey), false);
+                : s.SafeChoice.action == "stay_mom" ? "-sheet-stop"
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "wash_feet" ? "-shirt-stop" : "-stop",
+                setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
             if (s.SafeChoice.action == "call_adult")
@@ -1329,6 +1358,11 @@ namespace DisasterSafety.EditorTools
                 Outcome("-swim-stop", setting.ActOutFor("swim_creek"), false);
                 Outcome("-fish-stop", setting.ActOutFor("fish_edge"), false);
                 Outcome("-stones-stop", setting.ActOutFor("throw_stones"), false);
+            }
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "wash_feet")
+            {
+                Outcome("-play-stop", setting.ActOutFor("keep_playing"), false);
+                Outcome("-dry-stop", setting.ActOutFor("let_dry"), false);
             }
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
             {
