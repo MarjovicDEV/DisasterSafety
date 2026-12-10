@@ -25,12 +25,14 @@ namespace DisasterSafety.Core
         public const string StreetAfter = "street_after";
         public const string StreetStorm = "street_storm";
         public const string Coast = "coast";
+        public const string Creek = "creek";
 
         public static IReadOnlyList<string> All { get; } =
             Array.AsReadOnly(new[]
             {
                 Classroom, Corridor, ClassroomAfter, Bedroom, Home, HomeNight, Kitchen, Schoolyard, Beach,
                 MallA, MallB, HomeAfter, EvacuationArea, Yard, Street, StreetAfter, StreetStorm, Coast,
+                Creek,
             });
 
         public static bool IsKnown(string key) => All.Contains(key);
@@ -61,6 +63,7 @@ namespace DisasterSafety.Core
                 case StreetAfter: return StreetAfterSpots;
                 case StreetStorm: return StreetStormSpots;
                 case Coast: return CoastSpots;
+                case Creek: return CreekSpots;
                 default: return System.Array.Empty<string>();
             }
         }
@@ -179,6 +182,9 @@ namespace DisasterSafety.Core
         };
         // Typhoon Hard 2: a seaside road in a Storm Surge, a Setting of its own beside the Earthquake beach.
         static readonly string[] CoastSpots = { "evac_center", "watch_waves", "swim", "shells" };
+        // Flood Hard 3 (design H3): a high, fast creek after the rain, a Setting of its own. Its keys follow the order of
+        // its Choices. Typhoon Normal 1's walk_home is in the classroom, so this walk_home is the creek's own Act-out.
+        static readonly string[] CreekSpots = { "swim_creek", "fish_edge", "throw_stones", "walk_home" };
 
         public static bool CanShake(string key) =>
             key == Classroom || key == Corridor || key == Home || key == Schoolyard || key == MallA;

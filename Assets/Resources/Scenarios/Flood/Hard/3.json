@@ -1,0 +1,50 @@
+{
+    "level": "Flood/Hard/3",
+    "phase": "during",
+    "setting": "creek",
+    "goal": { "text": "Stay away from a high, fast creek.", "sources": ["FL-12"] },
+    "intro": { "text": "The rain stopped. The creek is still high and fast." },
+    "hint": { "text": "A high, fast creek is not for playing. Where is safe?", "sources": ["FL-12"] },
+    "lesson": {
+        "text": "Stay away from swollen creeks and rivers. Go home on a safe path.",
+        "sources": ["FL-12"]
+    },
+    "choices": [
+        {
+            "id": "swim_creek",
+            "label": "Swim in the creek",
+            "icon": "icon_flood_swim",
+            "action": "swim_creek",
+            "safe": false,
+            "feedback": "Do not swim in a high, fast creek. Stay away.",
+            "sources": ["FL-12"]
+        },
+        {
+            "id": "fish_edge",
+            "label": "Fish at the edge",
+            "icon": "icon_flood_fish",
+            "action": "fish_edge",
+            "safe": false,
+            "feedback": "Keep away from the edge of a high creek.",
+            "sources": ["FL-12"]
+        },
+        {
+            "id": "throw_stones",
+            "label": "Throw stones from the bank",
+            "icon": "icon_flood_throw_stones",
+            "action": "throw_stones",
+            "safe": false,
+            "feedback": "Keep away from the bank. Walk home on the path.",
+            "sources": ["FL-12"]
+        },
+        {
+            "id": "walk_home",
+            "label": "Walk home, away from the creek",
+            "icon": "icon_flood_walk_home",
+            "action": "walk_home",
+            "safe": true,
+            "feedback": "You walked home on the path, away from the creek.",
+            "sources": ["FL-12"]
+        }
+    ]
+}
