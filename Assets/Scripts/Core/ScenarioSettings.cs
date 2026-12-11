@@ -112,6 +112,8 @@ namespace DisasterSafety.Core
             "bring_inside", "play_ball",
             "stay_mom", "roof_sheet", "enter_shed", "sweep_glass",
             "leave_ball", "wade_ball", "splash_water",
+            // Flood Easy 3 (design E3, rainwater in a can and a tire, after the rain) adds its own two keys last.
+            "leave_water", "tip_water",
         };
         // Typhoon Easy 1 adds tell_news and cartoons, and Easy 3 adds flashlight_bag and play_flashlight. Fire
         // Easy 1's tell_mom is a different Act-out (around the lighter), so it is not reused. Typhoon Normal 5 adds
@@ -189,6 +191,8 @@ namespace DisasterSafety.Core
         {
             "call_911", "go_watch", "film_it", "run_inside",
             "stay_home_mom", "see_flooded", "play_mud", "pick_things",
+            // Flood Easy 2 (design E2, the wrapper by the canal, before the rain) adds its own two keys last.
+            "trash_bin", "throw_canal",
         };
         // Fire Hard 7: the Student's own street after the fire.
         static readonly string[] StreetAfterSpots = { "go_firefighter", "hide_firefighter", "back_cat", "run_home" };

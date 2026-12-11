@@ -1,0 +1,29 @@
+{
+    "level": "Flood/Easy/2",
+    "phase": "before",
+    "setting": "street",
+    "goal": { "text": "Keep the canal clear of garbage.", "sources": ["FL-05"] },
+    "intro": { "text": "You finished your snack beside the canal." },
+    "hint": { "text": "Where does a wrapper belong?", "sources": ["FL-05"] },
+    "lesson": { "text": "Garbage can block a canal. Put it in the trash bin.", "sources": ["FL-05"] },
+    "choices": [
+        {
+            "id": "trash_bin",
+            "label": "Put it in the trash bin",
+            "icon": "icon_flood_trash_bin",
+            "action": "trash_bin",
+            "safe": true,
+            "feedback": "The wrapper is in the bin. The canal stays clear.",
+            "sources": ["FL-05"]
+        },
+        {
+            "id": "throw_canal",
+            "label": "Throw it in the canal",
+            "icon": "icon_flood_canal",
+            "action": "throw_canal",
+            "safe": false,
+            "feedback": "A wrapper can block the canal. Put it in the trash bin.",
+            "sources": ["FL-05"]
+        }
+    ]
+}

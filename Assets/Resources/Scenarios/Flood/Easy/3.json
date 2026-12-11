@@ -1,0 +1,29 @@
+{
+    "level": "Flood/Easy/3",
+    "phase": "after",
+    "setting": "yard",
+    "goal": { "text": "Stop mosquitoes after the rain.", "sources": ["FL-19", "TY-60"] },
+    "intro": { "text": "The rain stopped. A can and an old tire hold rainwater." },
+    "hint": { "text": "Mosquitoes breed in still water. What can you do?", "sources": ["FL-19", "TY-60"] },
+    "lesson": { "text": "Empty things that hold rainwater, so mosquitoes cannot breed.", "sources": ["TY-60", "FL-19"] },
+    "choices": [
+        {
+            "id": "leave_water",
+            "label": "Leave it",
+            "icon": "icon_flood_leave_water",
+            "action": "leave_water",
+            "safe": false,
+            "feedback": "Mosquitoes breed in still water. Tip out the rainwater.",
+            "sources": ["FL-19", "TY-60"]
+        },
+        {
+            "id": "tip_water",
+            "label": "Tip out the water",
+            "icon": "icon_flood_tip_water",
+            "action": "tip_water",
+            "safe": true,
+            "feedback": "You tipped out the water. Mosquitoes cannot breed there now.",
+            "sources": ["TY-60", "FL-19"]
+        }
+    ]
+}
