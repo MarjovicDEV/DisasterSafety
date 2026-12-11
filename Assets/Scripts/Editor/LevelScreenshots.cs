@@ -158,6 +158,30 @@ namespace DisasterSafety.EditorTools
             CaptureFloodNormalOne(c, scenarios, Shot);
             CaptureFloodNormalThree(c, scenarios, Shot);
             CaptureFloodHardSeven(c, scenarios, Shot);
+            CaptureFloodEasyTwoAndThree(c, scenarios, Shot);
+        }
+
+        // Flood Easy 2 on the street (flood-e2-*) and Flood Easy 3 in the yard (flood-e3-*): daylight Levels with no Rain,
+        // no Dark Sky and no Floodwater, for the boy and the girl. Easy 2: the start with the wrapper in hand, the Action
+        // Bar, the walk to the bin, the reach over the slot, the wrapper's top two rows in the slot, the Safe ending and the
+        // canal stop. Easy 3: the start, the Action Bar, the crouch at the can, the can tipped, Dad kneeling with the tire
+        // on its edge, the Safe ending and the Leave it stop.
+        static void CaptureFloodEasyTwoAndThree(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            foreach (var (number, stopKey) in new[] { (2, "throw_canal"), (3, "leave_water") })
+            {
+                var level = new LevelId(Episode.Flood, Difficulty.Easy, number);
+                foreach (var (kind, prefix) in new[]
+                {
+                    (StudentKind.Boy, "flood-e" + number), (StudentKind.Girl, "flood-e" + number + "-girl"),
+                })
+                {
+                    StartStudentLevel(c, scenarios, level, kind);
+                    c.ActiveSetting.student.ShowFrame(StudentPose.Idle, 0);
+                    shot(prefix + "-start", Array.Empty<ScreenPanel>());
+                    CaptureSharedSettingLevel(c, scenarios, shot, level, prefix, stopKey, kind);
+                }
+            }
         }
 
         // Flood Normal 3 in the kitchen (flood-n3-*): the window Rain in and the surprised Student, the Action Bar, the reach
@@ -1183,6 +1207,26 @@ namespace DisasterSafety.EditorTools
                         student.ShowFrame(StudentPose.Idle, 0);
                         shot(prefix + "-storm-returns", Array.Empty<ScreenPanel>());
                     }
+                    // Flood Easy 2: halfway to (260,234) with the wrapper in hand.
+                    if (level.Episode == Episode.Flood && act.key == "trash_bin" && step.kind == ActOutStepKind.Walk && i == 0)
+                    {
+                        student.PlaceAt((x + step.x) * 0.5f, (y + step.y) * 0.5f);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Walk, 1);
+                        shot(prefix + "-walk", Array.Empty<ScreenPanel>());
+                    }
+                    // Flood Easy 2: the reach over the slot, the wrapper still in hand. Flood Easy 3: the crouch at the can,
+                    // before it tips.
+                    if (level.Episode == Episode.Flood && step.kind == ActOutStepKind.PropHide
+                        && (act.key == "trash_bin" && step.target.name == "street_wrapper"
+                            || act.key == "tip_water" && step.target.name == "yard_can_water"))
+                    {
+                        var reach = act.key == "trash_bin";
+                        student.PlaceAt(x, y);
+                        student.Face(false);
+                        student.ShowFrame(reach ? StudentPose.Reach : StudentPose.Crouch, 0);
+                        shot(prefix + (reach ? "-reach" : "-crouch"), Array.Empty<ScreenPanel>());
+                    }
                     if (step.Moves)
                     {
                         var carrying = step.kind == ActOutStepKind.Carry || step.kind == ActOutStepKind.CarryTo;
@@ -1223,6 +1267,18 @@ namespace DisasterSafety.EditorTools
                             }
                             if (shownProp.key == "home_extinguisher_discharge")
                                 shot(prefix + "-dad-extinguishes", Array.Empty<ScreenPanel>());
+                            // Flood Easy 2: the wrapper's top two rows in the slot as it leaves the hand. Flood Easy 3: the can
+                            // tipped by the crouching Student, then the tire on its edge by kneeling Dad.
+                            if (level.Episode == Episode.Flood && (shownProp.key == "street_wrapper_slot"
+                                || shownProp.key == "yard_can_tipped" || shownProp.key == "yard_tire_tipped"))
+                            {
+                                student.PlaceAt(x, y);
+                                student.Face(false);
+                                student.ShowFrame(shownProp.key == "street_wrapper_slot" ? StudentPose.Reach
+                                    : shownProp.key == "yard_can_tipped" ? StudentPose.Crouch : StudentPose.Idle, 0);
+                                shot(prefix + (shownProp.key == "street_wrapper_slot" ? "-release"
+                                    : shownProp.key == "yard_can_tipped" ? "-can-tipped" : "-dad-tips"), Array.Empty<ScreenPanel>());
+                            }
                             break;
                         case ActOutStepKind.PropPickUp:
                             step.target.GetComponent<LevelProp>().PickUp(step.PropHolder(student));
@@ -1523,7 +1579,9 @@ namespace DisasterSafety.EditorTools
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "wait_electrician" ? "-tv-stop"
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "leave_ball" ? "-wade-stop"
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "drink_boiled" ? "-drum-stop"
-                : level.Episode == Episode.Flood && s.SafeChoice.action == "stay_home_mom" ? "-see-stop" : "-stop",
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "stay_home_mom" ? "-see-stop"
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "trash_bin" ? "-canal-stop"
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "tip_water" ? "-leave-stop" : "-stop",
                 setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);

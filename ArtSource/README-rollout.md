@@ -1731,6 +1731,8 @@ Easy 3: near lawn begins at y=175; walking line y=232–233. Upright can (193,22
 
 Minimum Floodwater gap: not applicable; no Floodwater layer. The can and tire contain ordinary rainwater. Happy Reaction 67×26 at (266,151).
 
+In code (ticket 10), each height is 230 minus the foot row: start y=-3, bin walk y=-4, reach and ending y=-2, canal stop y=14. The table's walk start would walk on the spot, so the Student starts idle with the wrapper in hand at offset (23,31) for the boy and (23,34) for the girl (user, 2026-12-11). The girl's hand is 3 rows lower than the boy's in the walk and reach frames too, so her walk and reach offsets are the boy's plus 3 on y, and on the boy's row in the crouch frames, so her crouch offsets are the boy's (user, 2026-12-11). The wrapper is a child of the Student's body with a hand point for each frame of the idle, walk, reach and crouch poses (LevelProp.poseHands), so it mirrors with the body. At the release a second copy of the wrapper, a Filled image showing its top two rows, appears at (312,204) over the bin, then hides (user, 2026-12-11). The Happy Reaction (266,151) covered the vendor's head, so it sits at top left (291,151), right of the head (user, 2026-12-11); the canal stop's Reaction is centred 5 rows above the Student, at top left (118,135). Measured against the grate's opaque pixels for both Students over every pose frame and every walk: the wrapper keeps 5.0 art pixels (the walk to the canal) and the hands and feet 2.8 (the canal crouch) at the smallest. The crouching head at the canal stop is drawn over the right end of the grate (rows 187 to 197); the feet are on the near pavement, 16 rows in front of it.
+
 ### easy-3
 
 | Step | Student pose | Feet | Facing | Prop state | Floodwater gap |
@@ -1745,6 +1747,8 @@ Minimum Floodwater gap: not applicable; no Floodwater layer. The can and tire co
 | Leave it: stop past the full can | wait | (235,232) | right | full | No Floodwater |
 
 Minimum Floodwater gap: not applicable; no Floodwater layer. The can and tire contain ordinary rainwater. Happy Reaction 67×26 at (175,151).
+
+In code (ticket 10), each height is 230 minus the foot row: start y=-3, every other place y=-2, Dad y=-2. At the table's (208,232) the feet covered the tipped can's spill, so the stand and the ending are at (228,232), 2 art pixels clear (user, 2026-12-11). The Student would be drawn over the can when passing it, so the can and the tire are in their own layer, Flood Easy 3 Front, drawn after the Student and Dad (user, 2026-12-11). Flood Easy 3 has its own Dad in its cast. Reactions are 67×26, centred 5 rows above the Student: Safe ending top left (195,151) and Leave it top left (202,151), both left of Dad's head (columns 279 to 302, rows 170 to 189). Measured against the can, the tire and Dad over both frames: start 39.1, stand and ending 2.0, Leave it 19.3 art pixels from the can and tire; Dad at least 27.9.
 
 ### File inventory
 
