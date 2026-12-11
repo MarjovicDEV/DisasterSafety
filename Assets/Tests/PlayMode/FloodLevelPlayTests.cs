@@ -2234,5 +2234,330 @@ namespace DisasterSafety.Tests
             yield return ActionBarShown(c);
             Assert.That(floodCast.gameObject.activeInHierarchy, Is.False, level.Key + " still shows no Flood cast");
         }
+
+        // Flood Easy 2 (design E2, "before") on the street (bg_street): the wrapper by the canal. No Rain, no Dark Sky and no
+        // Floodwater. Flood Batch 5's easy-2 places as the centre x of the feet and the height above the floor line; the
+        // Student starts idle with the wrapper held (user, 2026-12-11).
+        static readonly LevelId EasyTwo = new LevelId(Episode.Flood, Difficulty.Easy, 2);
+        const float E2StartX = 203f, E2StartY = 230f - 233f, E2ReachX = 299f, E2ReachY = 230f - 232f;
+        const float E2CanalX = 151f, E2CanalY = 230f - 216f;
+
+        // Flood Easy 3 (design E3, "after") in the yard: rainwater in a can and a tire. The stand and ending are at
+        // (228,232), clear of the tipped can's spill (user, 2026-12-11). Dad stays at (291,232).
+        static readonly LevelId EasyThree = new LevelId(Episode.Flood, Difficulty.Easy, 3);
+        const float E3StartX = 142f, E3StartY = 230f - 233f, E3CrouchX = 187f, E3Y = 230f - 232f;
+        const float E3StandX = 228f, E3WaitX = 235f, E3DadX = 291f, E3DadY = 230f - 232f;
+
+        // The wrapper's top left in the Student's body, in art pixels from the 32 x 50 frame's upper left, before mirroring.
+        static Vector2 WrapperOffset(LevelProp wrapper)
+        {
+            var at = ((RectTransform)wrapper.transform).anchoredPosition / 4f;
+            return new Vector2(at.x, 50f - (at.y + 6f));
+        }
+
+        static bool InHand(LevelController c, LevelProp wrapper) =>
+            wrapper.transform.parent == c.Student.Hands && wrapper.gameObject.activeInHierarchy;
+
+        // The wrapper in the hand of the frame showing now: Batch 5's offsets for the boy, plus 3 on y for the girl (the
+        // idle offset is the user's, 2026-12-11).
+        static void AssertWrapperOnTheHand(LevelController c, StudentKind kind, string when)
+        {
+            var wrapper = Prop(c, "street_wrapper");
+            Assert.That(InHand(c, wrapper), Is.True, when + ": the wrapper is in the Student's hand");
+            var sprite = c.Student.CurrentSprite.name;
+            var frame = sprite[sprite.Length - 1] - '0';
+            var pose = sprite.Substring(sprite.IndexOf('_') + 1, sprite.LastIndexOf('_') - sprite.IndexOf('_') - 1);
+            var boy = pose == "idle" ? new Vector2(23f, 31f)
+                : pose == "walk" ? new[] { new Vector2(8f, 32f), new Vector2(13f, 31f), new Vector2(18f, 32f), new Vector2(13f, 31f) }[frame]
+                : pose == "reach" ? new Vector2(25f + frame, 22f - frame)
+                : pose == "crouch" ? new Vector2(23f, 42f + frame)
+                : new Vector2(float.NaN, float.NaN);
+            // The girl's hand is 3 rows lower, except in the crouch frames, where it is on the boy's row.
+            var expected = kind == StudentKind.Girl && pose != "crouch" ? boy + new Vector2(0f, 3f) : boy;
+            Assert.That(WrapperOffset(wrapper), Is.EqualTo(expected), when + ": the wrapper on the hand in " + sprite);
+        }
+
+        static void AssertEasyThreeAtStart(LevelController c, string when)
+        {
+            Assert.That(PropVisible(c, "yard_can_water"), Is.True, when + ": the can is full");
+            Assert.That(PropVisible(c, "yard_can_tipped"), Is.False, when + ": the can is upright");
+            Assert.That(PropVisible(c, "yard_tire_water"), Is.True, when + ": the tire is full");
+            Assert.That(PropVisible(c, "yard_tire_tipped"), Is.False, when + ": the tire lies flat");
+            foreach (var key in new[] { "yard_can_water", "yard_tire_water" })
+                Assert.That(Prop(c, key).AtStart, Is.True, when + ": " + key + " as it started");
+            var dad = Dad(c);
+            Assert.That(dad, Is.Not.Null, when + ": Dad is in the cast");
+            Assert.That(dad.AtStart, Is.True, when + ": Dad at his start");
+            Assert.That((dad.X, dad.Y, dad.FacingLeft), Is.EqualTo((E3DadX, E3DadY, false)), when + ": Dad faces right at (291,232)");
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_idle_"), when + ": Dad stands");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodEasy2And3_StartStill_ThenTheActionBarAfterOneSecond()
+        {
+            foreach (var (level, setting, x, y) in new[]
+            {
+                (EasyTwo, "street_v2", E2StartX, E2StartY), (EasyThree, "yard_v2", E3StartX, E3StartY),
+            })
+            {
+                yield return StartLevel(level);
+                var started = Time.unscaledTime;
+                var c = Level();
+                Assert.That(c.ActiveSetting.key, Is.EqualTo(setting), level.Key);
+                Assert.That(c.ActiveSetting.ActiveFlood, Is.Null, level.Key + " starts no Flood effect");
+                Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null, level.Key);
+                Assert.That(c.ActiveSetting.ActiveFire, Is.Null, level.Key);
+                Assert.That(c.ActiveSetting.shaker, Is.Null, setting + " never shakes");
+                foreach (var layers in c.ActiveSetting.GetComponentsInChildren<FloodLayers>(true))
+                    Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + ": no Floodwater shows");
+                foreach (var layers in c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(true))
+                    Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + ": no Rain or Dark Sky shows");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((x, y)), level.Key);
+                Assert.That(c.Student.FacingLeft, Is.False, level.Key + ": the Student faces right");
+                if (level.Equals(EasyTwo))
+                {
+                    Assert.That(PropVisible(c, "street_canal_grate") && PropVisible(c, "street_trash_bin"), Is.True);
+                    Assert.That(PropVisible(c, "street_wrapper_slot"), Is.False, "the slot is empty");
+                    AssertWrapperOnTheHand(c, StudentKind.Boy, level.Key + " start");
+                }
+                else AssertEasyThreeAtStart(c, level.Key + " start");
+
+                var surprised = false;
+                var walked = false;
+                for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+                {
+                    surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                    walked |= c.Student.CurrentSprite.name.Contains("_walk_");
+                    yield return null;
+                }
+                Assert.That(surprised, Is.False, level.Key + ": it starts still");
+                Assert.That(walked, Is.False, level.Key + ": the Student does not walk on the spot");
+                // As in Typhoon: the Action Bar waits 1 second (0.9 at the test play speed), and comes within 3.
+                Assert.That(Time.unscaledTime - started, Is.InRange(0.9f / TestPlaySpeed.Value, 3f),
+                    level.Key + ": the Action Bar after 1 second");
+                yield return ActionBarShown(c);
+                Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying || AudioManager.FireBellRinging, Is.False,
+                    level.Key + ": no rain loop");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((x, y)), level.Key + ": the Student stays at the start");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FloodEasy2_SafeChoice_PutsTheWrapperInTheBin_Boy() => PlayEasyTwoSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodEasy2_SafeChoice_PutsTheWrapperInTheBin_Girl() => PlayEasyTwoSafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyTwoSafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayEasyTwoSafeChoice(c, kind);
+        }
+
+        IEnumerator PlayEasyTwoSafeChoice(LevelController c, StudentKind kind)
+        {
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+            var wrapper = Prop(c, "street_wrapper");
+            var slot = Prop(c, "street_wrapper_slot");
+            AssertWrapperOnTheHand(c, kind, "before the Choice");
+            Tap(c, "trash_bin");
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "walk_"), "the walk to the bin", 10f);
+            var walkFrames = 0;
+            for (var t = 0f; t < 15f && !c.Student.CurrentSprite.name.StartsWith(prefix + "reach_"); t += Time.unscaledDeltaTime)
+            {
+                if (c.Student.CurrentSprite.name.StartsWith(prefix + "walk_"))
+                {
+                    AssertWrapperOnTheHand(c, kind, "the walk");
+                    Assert.That(c.Student.FacingLeft, Is.False, "the walk to the bin faces right");
+                    walkFrames++;
+                }
+                yield return null;
+            }
+            Assert.That(walkFrames, Is.GreaterThan(0), "the wrapper was carried on the walk");
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "reach_"), "the reach over the slot");
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E2ReachX, E2ReachY)), "the reach at (299,232)");
+            Assert.That(c.Student.FacingLeft, Is.False);
+            AssertWrapperOnTheHand(c, kind, "the reach");
+
+            yield return WaitFor(() => slot.gameObject.activeInHierarchy, "the wrapper in the slot", 5f);
+            Assert.That(wrapper.gameObject.activeInHierarchy, Is.False, "the wrapper left the hand");
+            Assert.That(slot.image.fillAmount, Is.EqualTo(2f / 6f).Within(1e-4f), "only the top two rows show");
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionReady, "All ready!", 15f);
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E2ReachX, E2ReachY)), "the ending at the bin");
+            Assert.That(wrapper.gameObject.activeInHierarchy || slot.gameObject.activeInHierarchy, Is.False,
+                "the wrapper is in the bin, out of sight");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Easy 2 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodEasy2_CanalStop_CrouchesOnThePavement_WithTheWrapperInHand_AndTryAgainResets_Boy() =>
+            PlayEasyTwoUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodEasy2_CanalStop_CrouchesOnThePavement_WithTheWrapperInHand_AndTryAgainResets_Girl() =>
+            PlayEasyTwoUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyTwoUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyTwo, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+            var wrapper = Prop(c, "street_wrapper");
+            var slot = Prop(c, "street_wrapper_slot");
+
+            Tap(c, "throw_canal");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.False);
+            Assert.That(c.feedbackText.text, Is.EqualTo("A wrapper can block the canal. Put it in the trash bin."));
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "crouch_"), "the canal stop crouches");
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E2CanalX, E2CanalY)), "the canal stop at (151,216), on the pavement");
+            Assert.That(c.Student.FacingLeft, Is.True, "faces the canal");
+            Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait));
+            AssertWrapperOnTheHand(c, kind, "the canal stop");
+            Assert.That(slot.gameObject.activeInHierarchy, Is.False, "nothing goes into the bin or the canal");
+            Assert.That(Prop(c, "street_canal_grate").AtStart, Is.True);
+
+            // Change the wrapper so the reset can be seen: Try Again puts it back in the Student's hand.
+            wrapper.Hide();
+            slot.Show();
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            yield return WaitFor(() => wrapper.AtStart && slot.AtStart, "the wrapper back in the hand", 5f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E2StartX, E2StartY)), "back at the start");
+            Assert.That(c.Student.FacingLeft, Is.False, "back at the start, facing right");
+            Assert.That(slot.gameObject.activeInHierarchy, Is.False, "the slot is empty again");
+            AssertWrapperOnTheHand(c, kind, "after Try Again");
+            yield return PlayEasyTwoSafeChoice(c, kind);
+        }
+
+        [UnityTest]
+        public IEnumerator FloodEasy3_SafeChoice_TipsTheCan_AndDadTipsTheTire_Boy() => PlayEasyThreeSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodEasy3_SafeChoice_TipsTheCan_AndDadTipsTheTire_Girl() => PlayEasyThreeSafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyThreeSafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayEasyThreeSafeChoice(c, kind);
+        }
+
+        IEnumerator PlayEasyThreeSafeChoice(LevelController c, StudentKind kind)
+        {
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+            AssertEasyThreeAtStart(c, "before the Choice");
+            Tap(c, "tip_water");
+            yield return WaitFor(() => c.Student.CurrentSprite.name.StartsWith(prefix + "crouch_"), "the crouch by the can", 15f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E3CrouchX, E3Y)), "the crouch beside the can at (187,232)");
+            Assert.That(c.Student.FacingLeft, Is.False);
+            yield return WaitFor(() => PropVisible(c, "yard_can_tipped"), "the can tips", 5f);
+            Assert.That(PropVisible(c, "yard_can_water"), Is.False, "the full can is gone");
+            Assert.That(PropVisible(c, "yard_tire_water"), Is.True, "the tire is still full");
+
+            var dad = Dad(c);
+            yield return WaitFor(() => dad.CurrentSprite.name.StartsWith("dad_kneel_"), "Dad kneels", 15f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E3StandX, E3Y)), "the Student stands at (228,232)");
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "idle_"), "the Student stands while Dad kneels");
+            Assert.That((dad.X, dad.Y, dad.FacingLeft), Is.EqualTo((E3DadX, E3DadY, false)), "Dad kneels in place, facing right");
+            yield return WaitFor(() => PropVisible(c, "yard_tire_tipped"), "the tire turns on its edge", 5f);
+            Assert.That(PropVisible(c, "yard_tire_water"), Is.False);
+            Assert.That(dad.CurrentSprite.name, Does.StartWith("dad_kneel_"), "Dad is kneeling as the tire turns");
+
+            yield return WaitFor(() => c.Student.bubble.Line == UIStrings.ReactionSafe, "I'm safe!", 15f);
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E3StandX, E3Y)), "the ending at (228,232)");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            Assert.That(PropVisible(c, "yard_can_tipped") && PropVisible(c, "yard_tire_tipped"), Is.True, "both drained");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Easy 3 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodEasy3_LeaveItStop_WaitsPastTheFullCan_AndTryAgainResets_Boy() => PlayEasyThreeUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodEasy3_LeaveItStop_WaitsPastTheFullCan_AndTryAgainResets_Girl() => PlayEasyThreeUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayEasyThreeUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(EasyThree, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+
+            Tap(c, "leave_water");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.False);
+            Assert.That(c.feedbackText.text, Is.EqualTo("Mosquitoes breed in still water. Tip out the rainwater."));
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "wait_"), "the Leave it stop waits");
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E3WaitX, E3Y)), "past the full can at (235,232)");
+            Assert.That(c.Student.FacingLeft, Is.False);
+            Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait));
+            AssertEasyThreeAtStart(c, "the Leave it stop");
+
+            // Change the can, the tire and Dad so the reset can be seen: Try Again puts them all back.
+            Prop(c, "yard_can_water").Hide();
+            Prop(c, "yard_can_tipped").Show();
+            Prop(c, "yard_tire_water").Hide();
+            Prop(c, "yard_tire_tipped").Show();
+            var dad = Dad(c);
+            dad.Play(GrownUpPose.Kneel);
+            dad.PlaceAt(dad.X - 20f, dad.Y);
+            Assert.That(dad.AtStart, Is.False);
+            c.tryAgainButton.onClick.Invoke();
+            yield return ActionBarShown(c);
+            yield return WaitFor(() => Prop(c, "yard_can_water").AtStart && Prop(c, "yard_can_tipped").AtStart
+                                       && Prop(c, "yard_tire_water").AtStart && Prop(c, "yard_tire_tipped").AtStart,
+                "the can and the tire full again", 5f);
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((E3StartX, E3StartY)), "back at the start");
+            Assert.That(c.Student.FacingLeft, Is.False, "back at the start, facing right");
+            AssertEasyThreeAtStart(c, "after Try Again");
+            yield return PlayEasyThreeSafeChoice(c, kind);
+        }
+
+        // Every other street and yard Level never shows a Flood Easy cast: no grate, no bin, no wrapper in the Student's
+        // hand, no can, no tire and no Flood Easy 3 Dad.
+        [UnityTest]
+        public IEnumerator OtherStreetAndYardLevels_ShowNoFloodEasyCast()
+        {
+            foreach (var level in new[]
+            {
+                new LevelId(Episode.Fire, Difficulty.Hard, 6), new LevelId(Episode.Flood, Difficulty.Hard, 7),
+                new LevelId(Episode.Fire, Difficulty.Hard, 4), new LevelId(Episode.Typhoon, Difficulty.Easy, 2),
+                new LevelId(Episode.Typhoon, Difficulty.Hard, 7), new LevelId(Episode.Flood, Difficulty.Normal, 1),
+            })
+            {
+                yield return StartLevel(level);
+                var c = Level();
+                var street = c.ActiveSetting.key == "street_v2";
+                Assert.That(street || c.ActiveSetting.key == "yard_v2", Is.True, level.Key);
+                var names = street ? new[] { "Flood Easy 2 Cast", "street_wrapper" } : new[] { "Flood Easy 3 Cast", "Flood Easy 3 Front" };
+                foreach (var name in names)
+                {
+                    var thing = c.ActiveSetting.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
+                    Assert.That(thing, Is.Not.Null, c.ActiveSetting.key + " has " + name);
+                    Assert.That(thing.gameObject.activeInHierarchy, Is.False, level.Key + " shows no " + name);
+                }
+                Assert.That(c.ActiveSetting.ActiveProps.Any(p => p != null && (street ? p.key.StartsWith("street_wrapper") : p.key.StartsWith("yard_can") || p.key.StartsWith("yard_tire"))),
+                    Is.False, level.Key + " has no Flood Easy prop");
+                Assert.That(c.Student.gameObject.activeInHierarchy, Is.True, "the Student shows in " + level.Key);
+                yield return ActionBarShown(c);
+                foreach (var name in names)
+                    Assert.That(c.ActiveSetting.GetComponentsInChildren<Transform>(true).First(t => t.name == name).gameObject.activeInHierarchy,
+                        Is.False, level.Key + " still shows no " + name);
+            }
+        }
     }
 }
