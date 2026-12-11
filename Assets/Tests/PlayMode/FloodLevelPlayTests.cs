@@ -2559,5 +2559,36 @@ namespace DisasterSafety.Tests
                         Is.False, level.Key + " still shows no " + name);
             }
         }
+
+        // Starts every Level of one Flood Difficulty for the boy and then the girl, and waits for the
+        // Action Bar. Any logged error fails the test.
+        IEnumerator EveryLevelReachesTheActionBar(Difficulty difficulty)
+        {
+            foreach (var kind in new[] { StudentKind.Boy, StudentKind.Girl })
+            {
+                for (var n = 1; n <= Curriculum.LevelCount(difficulty); n++)
+                {
+                    var id = new LevelId(Episode.Flood, difficulty, n);
+                    yield return StartLevel(id, kind);
+                    var c = Level();
+                    yield return ActionBarShown(c);
+                    Assert.That(c.Attempt.Phase, Is.EqualTo(AttemptPhase.Choosing), id + " " + kind);
+                    Assert.That(c.Student.CurrentSprite.name, Does.StartWith(kind == StudentKind.Girl ? "girl_" : "boy_"),
+                        id + " shows the chosen Student");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FloodEasy_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Easy);
+
+        [UnityTest]
+        public IEnumerator FloodNormal_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Normal);
+
+        [UnityTest]
+        public IEnumerator FloodHard_EveryLevel_ReachesTheActionBar_ForTheBoyAndTheGirl() =>
+            EveryLevelReachesTheActionBar(Difficulty.Hard);
     }
 }
