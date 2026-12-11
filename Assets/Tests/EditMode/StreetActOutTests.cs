@@ -97,7 +97,7 @@ namespace DisasterSafety.Tests
                 "poke_stick", "move_branch", "puddle", "tell_dad_wire",
                 "high_road", "cross_water", "flooded_bridge", "wade_barefoot",
             }));
-            Assert.That(street.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/6", "Flood/Hard/7" }));
+            Assert.That(street.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/6", "Flood/Hard/7", "Flood/Easy/2" }));
             Assert.That(streetAfter.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/7" }));
         }
 

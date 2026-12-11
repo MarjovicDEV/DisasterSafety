@@ -172,8 +172,8 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("kitchen"), Is.False);
         }
 
-        // Fire Hard 4 keeps its four keys, Typhoon Easy 2 adds its own two, and Typhoon Hard 7 its own four after them:
-        // one key names one Act-out.
+        // Fire Hard 4 keeps its four keys, Typhoon Easy 2 adds its own two, and Typhoon Hard 7 its own four after them;
+        // Flood Normal 1 and Flood Easy 3 follow: one key names one Act-out.
         [Test]
         public void Yard_IsAKnownSettingWithFireHard4TyphoonEasy2Hard7AndFloodNormal1SpotsAndNeverShakes()
         {
@@ -186,12 +186,14 @@ namespace DisasterSafety.Tests
                 "bring_inside", "play_ball",
                 "stay_mom", "roof_sheet", "enter_shed", "sweep_glass",
                 "leave_ball", "wade_ball", "splash_water",
+                // Flood Easy 3 adds its own two keys last.
+                "leave_water", "tip_water",
             }));
             Assert.That(ScenarioSettings.CanShake("yard"), Is.False);
         }
 
         // Fire Hard 6: the neighbor's house burns across the road. The street never shakes. Flood Hard 7 adds its own
-        // four keys after Fire Hard 6's (Street_KeepsTheFireKeys_ThenAddsFloodHard7s).
+        // four keys after Fire Hard 6's, and Flood Easy 2 its own two after them (Street_KeepsTheFireKeys_ThenAddsFloodHard7s).
         [Test]
         public void Street_IsAKnownSettingWithItsSpotsAndNeverShakes()
         {
@@ -199,6 +201,7 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.ActionArtKey("street"), Is.EqualTo("street_v2"));
             Assert.That(ScenarioSettings.ActionSpots("street").Take(4),
                 Is.EquivalentTo(new[] { "call_911", "go_watch", "film_it", "run_inside" }));
+            Assert.That(ScenarioSettings.ActionSpots("street").Count, Is.EqualTo(10), "Fire Hard 6, Flood Hard 7 and Flood Easy 2");
             Assert.That(ScenarioSettings.CanShake("street"), Is.False);
         }
 
@@ -1499,9 +1502,9 @@ namespace DisasterSafety.Tests
             string id, string label, string icon, string feedback, string sources) =>
             FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/7", id, label, icon, feedback, sources);
 
-        // Fire Hard 6 keeps its four street keys first. Flood Hard 7 adds its own four last, in the order of its Choices.
-        // Keys belong to one Setting, so stay_home_mom is the street's own Act-out, not the storm street's stay_home.
-        // The street still cannot shake.
+        // Fire Hard 6 keeps its four street keys first. Flood Hard 7 adds its own four, in the order of its Choices, and
+        // Flood Easy 2 its own two last. Keys belong to one Setting, so stay_home_mom is the street's own Act-out, not the
+        // storm street's stay_home. The street still cannot shake.
         [Test]
         public void Street_KeepsTheFireKeys_ThenAddsFloodHard7s()
         {
@@ -1509,10 +1512,85 @@ namespace DisasterSafety.Tests
             {
                 "call_911", "go_watch", "film_it", "run_inside",
                 "stay_home_mom", "see_flooded", "play_mud", "pick_things",
+                "trash_bin", "throw_canal",
             }));
             Assert.That(ScenarioSettings.CanShake(ScenarioSettings.Street), Is.False);
             Assert.That(ScenarioSettings.CanShake(ScenarioSettings.StreetAfter), Is.False);
         }
+
+        // Flood Easy 2 (design E2, the wrapper by the canal, "before", on the street) and Flood Easy 3 (design E3, rainwater
+        // in a can and a tire, "after", in the yard): the Easy text approved with "Approve all" on 2026-12-09 (ticket 03
+        // evidence, "Easy 2: street, before" and "Easy 3: yard, after"). Two Choices each; neither starts a Flood effect,
+        // so both start still. The Intro is story. Every line follows the Flood text rules: at most 12 words a sentence, the
+        // pixel font's characters only, never "drop", and no Tanod, radio, Wind Signal or Storm Surge.
+        [TestCase("Flood/Easy/2", "street", "before", "trash_bin throw_canal", 0,
+            "Keep the canal clear of garbage.", "FL-05", "You finished your snack beside the canal.",
+            "Where does a wrapper belong?", "FL-05",
+            "Garbage can block a canal. Put it in the trash bin.", "FL-05")]
+        [TestCase("Flood/Easy/3", "yard", "after", "leave_water tip_water", 1,
+            "Stop mosquitoes after the rain.", "FL-19 TY-60", "The rain stopped. A can and an old tire hold rainwater.",
+            "Mosquitoes breed in still water. What can you do?", "FL-19 TY-60",
+            "Empty things that hold rainwater, so mosquitoes cannot breed.", "TY-60 FL-19")]
+        public void FloodEasy2And3_LoadFromTheFloodFolder_WithTwoChoices_AndTheirCaptionHintAndLesson(string level,
+            string setting, string phase, string ids, int safeSlot, string goal, string goalSources, string intro,
+            string hint, string hintSources, string lesson, string lessonSources)
+        {
+            var path = Path.Combine(ScenarioFolder, level + ".json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo(level));
+            Assert.That(s.setting, Is.EqualTo(setting));
+            Assert.That(s.phase, Is.EqualTo(phase));
+            Assert.That(s.Shakes || s.StartsFloodEffect || s.StartsTyphoonEffect || s.StartsFireEffect, Is.False,
+                "it starts still");
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(ids.Split(' ')));
+            Assert.That(s.choices.Count(c => c.safe), Is.EqualTo(1));
+            Assert.That(s.choices[safeSlot].safe, Is.True, "the Safe Choice is in slot " + (safeSlot + 1));
+            Assert.That(s.goal.text, Is.EqualTo(goal));
+            Assert.That(s.goal.sources, Is.EqualTo(goalSources.Split(' ')));
+            Assert.That(s.intro.text, Is.EqualTo(intro));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo(hint));
+            Assert.That(s.hint.sources, Is.EqualTo(hintSources.Split(' ')));
+            Assert.That(s.lesson.text, Is.EqualTo(lesson));
+            Assert.That(s.lesson.sources, Is.EqualTo(lessonSources.Split(' ')));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            Assert.That(s.choices.Select(c => c.icon), Is.Unique);
+            foreach (var icon in s.choices.Select(c => c.icon))
+            {
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png.meta"), Is.True, icon + " is imported");
+            }
+
+            var glyphs = new HashSet<char>(Regex.Matches(File.ReadAllText(FontScript), "def\\(\"(\\\\.|[^\"\\\\])\"")
+                .Cast<Match>().Select(m => m.Groups[1].Value[m.Groups[1].Value.Length - 1]));
+            var lines = new[] { s.goal.text, s.intro.text, s.hint.text, s.lesson.text }
+                .Concat(s.choices.Select(c => c.label)).Concat(s.choices.Select(c => c.feedback));
+            foreach (var line in lines)
+            {
+                foreach (var sentence in Regex.Split(line, @"(?<=[.!?])\s+"))
+                    Assert.That(sentence.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length,
+                        Is.LessThanOrEqualTo(MaxWordsPerSentence), sentence);
+                Assert.That(ScenarioRules.NamesForbiddenInFlood(line), Is.False, line);
+                Assert.That(line, Does.Not.Match(@"(?i)\bdrops?\b"), line);
+                foreach (var ch in line)
+                    Assert.That(glyphs, Does.Contain(ch), line + ": '" + ch + "'");
+            }
+        }
+
+        // The draft names the icons "(Batch 8)", but Flood Batch 5 drew them (Assets/Art/UI). Each id is also its action
+        // key. "Throw it in the canal" replaced the design's "Drop it in the canal", because Flood text never says "drop".
+        [TestCase("Flood/Easy/2", "trash_bin", "Put it in the trash bin", "icon_flood_trash_bin",
+            "The wrapper is in the bin. The canal stays clear.", "FL-05")]
+        [TestCase("Flood/Easy/2", "throw_canal", "Throw it in the canal", "icon_flood_canal",
+            "A wrapper can block the canal. Put it in the trash bin.", "FL-05")]
+        [TestCase("Flood/Easy/3", "leave_water", "Leave it", "icon_flood_leave_water",
+            "Mosquitoes breed in still water. Tip out the rainwater.", "FL-19 TY-60")]
+        [TestCase("Flood/Easy/3", "tip_water", "Tip out the water", "icon_flood_tip_water",
+            "You tipped out the water. Mosquitoes cannot breed there now.", "TY-60 FL-19")]
+        public void FloodEasy2And3Choices_KeepTheirWordingIconActionAndSources(
+            string level, string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources(level, id, label, icon, feedback, sources);
 
         // Normal 4 adds its own three schoolyard action keys after the Earthquake and Fire ones, which stay as they were.
         [Test]

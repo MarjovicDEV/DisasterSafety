@@ -91,8 +91,10 @@ namespace DisasterSafety.Tests
         {
             var keys = street.actOuts.Select(a => a.key).ToArray();
             Assert.That(keys.Take(FireKeys.Length), Is.EqualTo(FireKeys));
-            Assert.That(keys.Skip(FireKeys.Length), Is.EqualTo(HardSevenKeys));
-            Assert.That(street.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/6", "Flood/Hard/7" }));
+            // Flood Easy 2 adds its own two keys after Hard 7's (StreetFloodEasyActOutTests).
+            Assert.That(keys.Skip(FireKeys.Length).Take(HardSevenKeys.Length), Is.EqualTo(HardSevenKeys));
+            Assert.That(keys.Skip(FireKeys.Length + HardSevenKeys.Length), Is.EqualTo(new[] { "trash_bin", "throw_canal" }));
+            Assert.That(street.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/6", "Flood/Hard/7", "Flood/Easy/2" }));
             Assert.That(street.shaker, Is.Null, "the street never shakes");
         }
 

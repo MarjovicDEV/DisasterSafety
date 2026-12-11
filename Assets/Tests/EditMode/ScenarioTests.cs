@@ -277,6 +277,30 @@ namespace DisasterSafety.Tests
                 action + " is a street action key");
         }
 
+        // Flood Easy 2 (design E2, "before", the wrapper by the canal) on the street and Flood Easy 3 (design E3, "after",
+        // rainwater in a can and a tire) in the yard. Neither has Rain, a Dark Sky or Floodwater, so neither has a Flood
+        // effect: both start still, with the Action Bar after 1 second, and neither Setting can shake.
+        [TestCase("Flood/Easy/2", ScenarioPhases.Before, ScenarioSettings.Street, "trash_bin")]
+        [TestCase("Flood/Easy/2", ScenarioPhases.Before, ScenarioSettings.Street, "throw_canal")]
+        [TestCase("Flood/Easy/3", ScenarioPhases.After, ScenarioSettings.Yard, "leave_water")]
+        [TestCase("Flood/Easy/3", ScenarioPhases.After, ScenarioSettings.Yard, "tip_water")]
+        public void FloodEasyScenario_OnTheStreetAndTheYard_StartsStill_AndNeverShakes(
+            string level, string phase, string setting, string action)
+        {
+            Assert.That(ScenarioSettings.IsKnown(setting), Is.True);
+            Assert.That(ScenarioSettings.CanShake(setting), Is.False, setting + " never shakes");
+            var s = TestScenarios.Classroom(level);
+            s.phase = phase;
+            s.setting = setting;
+            foreach (var choice in s.choices) choice.action = action;
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFloodEffect || s.StartsTyphoonEffect || s.StartsFireEffect, Is.False, "it starts still");
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("cannot shake"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("has no scene art"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("is not an action spot"),
+                action + " is a " + setting + " action key");
+        }
+
         [Test]
         public void FireDuringScenario_StartsTheFireEffect_NotTheTyphoonEffect()
         {

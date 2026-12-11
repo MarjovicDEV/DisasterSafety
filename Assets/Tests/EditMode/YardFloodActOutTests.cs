@@ -93,7 +93,9 @@ namespace DisasterSafety.Tests
         {
             var keys = yard.actOuts.Select(a => a.key).ToArray();
             Assert.That(keys.Take(EarlierKeys.Length), Is.EqualTo(EarlierKeys));
-            Assert.That(keys.Skip(EarlierKeys.Length), Is.EqualTo(NormalOneKeys));
+            // Flood Easy 3 adds its own two keys after Normal 1's (YardFloodEasyActOutTests).
+            Assert.That(keys.Skip(EarlierKeys.Length).Take(NormalOneKeys.Length), Is.EqualTo(NormalOneKeys));
+            Assert.That(keys.Skip(EarlierKeys.Length + NormalOneKeys.Length), Is.EqualTo(new[] { "leave_water", "tip_water" }));
             Assert.That(yard.shaker, Is.Null, "the yard never shakes");
         }
 

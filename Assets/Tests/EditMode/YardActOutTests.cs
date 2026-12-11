@@ -48,6 +48,7 @@ namespace DisasterSafety.Tests
                 "bring_inside", "play_ball",
                 "stay_mom", "roof_sheet", "enter_shed", "sweep_glass",
                 "leave_ball", "wade_ball", "splash_water",
+                "leave_water", "tip_water",
             }));
         }
 
