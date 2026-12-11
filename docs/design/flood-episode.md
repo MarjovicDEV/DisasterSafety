@@ -115,6 +115,8 @@ The preview sheet (480x270 at 4x, a 2400x1080 crop and `motion.gif`) shows:
 - **APK:** `Builds/DisasterSafety-pilot.apk`, 52,156,440 bytes, built on 2026-12-11. It is 938,844 bytes more than the last built APK (Fire 13).
 - **Result:** Waiting. The checklist is `D:/GameDEV/flood-episode-scratch/14-flood-apk-check/phone-checklist.md`. It covers Floodwater reading as water and not as a stain, the readability of the Rain and Dark Sky Levels, the rain loops under the Set B music, text at phone size, Pause and Try Again, and that nobody is shown standing in water.
 - **Kept as they are (user, 2026-12-11):** the cut shoes at Hard 7's row-240 stops at 2400 x 1080, the Easy 2 crouching head over the dry canal grate, the Normal 1 ball frame after Try Again, the Normal 3 tap bubble meeting the 2400 x 1080 Hint, and the Hard 6 Switch stop 8 pixels from the switch box. Each is a row to look at on both checklists.
+- **Open questions below:** the Flood menu backgrounds were approved in ticket 02, and every text was approved before its slice was committed, so both are settled.
+
 ## Open questions
 
 The Level rows and the GAP rows were approved on 2026-11-27, and the build plan is in docs/specs/flood-episode.md. Still open:
