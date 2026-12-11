@@ -2556,6 +2556,8 @@ namespace DisasterSafety.EditorTools
 
         // Fire Hard 6 (design H6): the neighbor's house across the road shows Flames at its window and a roof
         // plume. Dad stands by his gate. Placements are in ArtSource/README-rollout.md (Fire Batch 10).
+        // Flood Hard 7 shares the street with its own cast: the leftover still Floodwater and the mud on the road, and
+        // Mom at the front door. Placements are in ArtSource/README-rollout.md (Flood Batch 6).
         static LevelSetting BuildStreetV2(RectTransform world)
         {
             var group = Stretch(Rect("Street V2", world));
@@ -2564,8 +2566,10 @@ namespace DisasterSafety.EditorTools
             // On a wide screen, crop more from the sky than from the pavement, so the plume and the feet both read.
             setting.artAnchorY = 0.6f;
 
+            // The street and the Student are shared by every street Level, so they sit outside the casts: the street behind
+            // them and the Student in front, as when both were in Fire Hard 6's cast, so its drawing order is unchanged.
+            ArtImage(group, "Street", S("Level/v2/bg_street"), 0, 0);
             var cast = Stretch(Rect("Fire Hard 6 Cast", group));
-            ArtImage(cast, "Street", S("Level/v2/bg_street"), 0, 0);
             var fire = cast.gameObject.AddComponent<FireEffect>();
             fire.start = FireStart.SeenFlames;
             fire.alarmSeconds = 1.2f;
@@ -2585,7 +2589,21 @@ namespace DisasterSafety.EditorTools
             // Wide enough for the call line on two lines.
             dad.bubble = BuildGrownUpBubble(dad, 640f);
 
-            setting.student = BuildStudent(cast, withBubble: true);
+            // Flood Hard 7 ("after", design H7, FL-17, FL-10): the water went down. The mud (279,177) and the leftover still
+            // Floodwater (281,149), with one small slipper floating in it, are on the road from the first frame. There is no
+            // Rain and no Dark Sky: the Flood effect holds only the water, shown still at full (FloodEffect.StartStill), so
+            // the Level starts still. Flood's own Mom stands at the front door (201,183) facing right and never moves. The
+            // friends in the Caption are not drawn. Placements are in ArtSource/README-rollout.md (Flood Batch 6, hard-7).
+            var afterCast = Stretch(Rect("Flood Hard 7 Cast", group));
+            var streetMud = BuildProp(afterCast, "street_mud", "Level/v2/street_mud", 279, 177, Vector2.zero);
+            var afterFlood = afterCast.gameObject.AddComponent<FloodEffect>();
+            afterFlood.water = BuildStillFloodwater(afterCast, "Level/v2/flood_street_leftover", 281, 149);
+            var afterMom = BuildMom(afterCast, 201f);
+            afterMom.startY = 230f - 183f;
+            afterMom.PlaceAtStart();
+            afterCast.gameObject.SetActive(false);
+
+            setting.student = BuildStudent(group, withBubble: true);
             // Right of the Student's head, so the Reaction never covers Dad's face.
             var reaction = new Vector2(88f, 8f);
             setting.levelStarts = new[]
@@ -2596,9 +2614,18 @@ namespace DisasterSafety.EditorTools
                     props = new[] { plume }, grownUps = new[] { dad },
                     fire = fire, smoke = false, flamesAt = flamesAt, reactionPosition = reaction,
                 },
+                new LevelStart
+                {
+                    // Batch 6's 67 x 26 Reaction, centred on the Student 5 rows above the frame: the See stop's place. The
+                    // Safe ending and the mud and water stops have their own places (below).
+                    level = "Flood/Hard/7", cast = afterCast.gameObject, x = 212f, y = 230f - 233f,
+                    reactionPosition = new Vector2(0.5f, 5f) * Px, reactionSize = new Vector2(67f, 26f) * Px,
+                    flood = afterFlood, rain = TyphoonRain.None, darkSky = false, floodwater = Floodwater.Still,
+                    props = new[] { streetMud }, grownUps = new[] { afterMom },
+                },
             };
-            // Every Unsafe stop stays on the near pavement (row 233), left of the burning house and its plume
-            // (x 279), well short of the road and the doorway across it.
+            // Every Fire Hard 6 Unsafe stop stays on the near pavement (row 233), left of the burning house and its
+            // plume (x 279), well short of the road and the doorway across it. The Flood Hard 7 stops follow them.
             setting.actOuts = new[]
             {
                 // The vendor's head is at about art x 265 to 285, so these two Reactions sit left of it.
@@ -2633,6 +2660,42 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.GrownUpSay(dad, UIStrings.ActOutDadStayHere, 1.2f),
                         ActOutStep.Pose(StudentPose.Happy),
                     },
+                },
+
+                // Flood Hard 7's Safe Choice (design H7, FL-17): walk toward home (183,213), pass the cart on its left
+                // (181,190) and join Mom at the front door (177,188). Each walk faces the way it goes; at the door the
+                // Student turns right, stands with Mom, then is happy. Batch 6's Reaction (144,107) covered Mom's head and the
+                // 2400 x 1080 Caption and Hint, so it sits left of the Student's head, top left (93,117) (user, 2026-12-11).
+                new ActOut
+                {
+                    key = "stay_home_mom", placeReaction = true, reactionPosition = new Vector2(-50.5f, -5f) * Px,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(183f, 230f - 213f), ActOutStep.Walk(181f, 230f - 190f), ActOutStep.Walk(177f, 230f - 188f),
+                        ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Idle, 0.4f), ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Flood Hard 7's Unsafe Choices stop on the near pavement, at least 24 art pixels from the leftover water
+                // (and its slipper) and clear of the mud, facing right; no hand touches either. See waits at (244,233). The
+                // mud crouch and the water reach stop at row 240, not Batch 6's (300,224) and (313,216): there the reach hand
+                // was drawn over the mud, and the upright walk into the mud stop came 10.8 pixels from the water (user,
+                // 2026-12-11). Their Reactions sit right of the Student, below the water and the mud.
+                new ActOut
+                {
+                    key = "see_flooded", stopAfter = 2, stopPose = StudentPose.Wait,
+                    steps = new[] { ActOutStep.Walk(244f, 230f - 233f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Wait, 0.4f) },
+                },
+                new ActOut
+                {
+                    key = "play_mud", stopAfter = 2, stopPose = StudentPose.Crouch,
+                    placeReaction = true, reactionPosition = new Vector2(52.5f, -42f) * Px,
+                    steps = new[] { ActOutStep.Walk(300f, 230f - 240f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Crouch, 0.4f) },
+                },
+                new ActOut
+                {
+                    key = "pick_things", stopAfter = 2, stopPose = StudentPose.Reach,
+                    placeReaction = true, reactionPosition = new Vector2(52.5f, -26f) * Px,
+                    steps = new[] { ActOutStep.Walk(313f, 230f - 240f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Reach, 0.4f) },
                 },
             };
             cast.gameObject.SetActive(false);
@@ -3424,9 +3487,10 @@ namespace DisasterSafety.EditorTools
             return setting;
         }
 
-        // The still Floodwater outdoors (design F3): two full-size frames at (0,0) whose sheen shifts slowly, behind the cast
-        // (Flood Batch 3, the yard, 400 ms each: FloodLayers.StillFrameSeconds).
-        static FloodLayers BuildStillFloodwater(RectTransform cast, string frames)
+        // The still Floodwater outdoors (design F3): two frames whose sheen shifts slowly, behind the cast, 400 ms each
+        // (FloodLayers.StillFrameSeconds). The yard's (Flood Batch 3) are full-size at (0,0); the leftover water on the
+        // street (Flood Batch 6, Hard 7) is 65 x 17 with its top left at (artX, artY).
+        static FloodLayers BuildStillFloodwater(RectTransform cast, string frames, int artX = 0, int artY = 0)
         {
             var root = Stretch(Rect("Flood Layers", cast));
             var layers = root.gameObject.AddComponent<FloodLayers>();
@@ -3434,7 +3498,7 @@ namespace DisasterSafety.EditorTools
             layers.opacity.blocksRaycasts = false;
             layers.opacity.interactable = false;
             layers.stillFrames = Frames(frames, 2);
-            layers.still = ArtImage(root, "Still Water", layers.stillFrames[0], 0, 0).GetComponent<Image>();
+            layers.still = ArtImage(root, "Still Water", layers.stillFrames[0], artX, artY).GetComponent<Image>();
             return layers;
         }
 
