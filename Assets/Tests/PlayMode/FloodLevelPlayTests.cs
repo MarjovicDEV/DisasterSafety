@@ -2038,5 +2038,201 @@ namespace DisasterSafety.Tests
                 Assert.That(AudioManager.RainLoopPlaying, Is.False, level.Key + " plays no rain loop");
             }
         }
+
+        // Flood Hard 7 (design H7) on the street (bg_street): after the flood, the leftover still Floodwater and the mud are
+        // on the road from the first frame, with no Rain and no Dark Sky. Flood Batch 6's hard-7 places as the centre x of
+        // the feet and the height above the floor line; the mud and water stops moved to row 240 (user, 2026-12-11).
+        static readonly LevelId HardSeven = new LevelId(Episode.Flood, Difficulty.Hard, 7);
+        const float H7StartX = 212f, H7StartY = 230f - 233f, H7TowardX = 183f, H7TowardY = 230f - 213f;
+        const float H7DoorX = 177f, H7DoorY = 230f - 188f, H7MomX = 201f, H7MomY = 230f - 183f;
+        const float H7SeeX = 244f, H7SeeY = 230f - 233f, H7MudX = 300f, H7MudY = 230f - 240f, H7WaterX = 313f, H7WaterY = 230f - 240f;
+
+        static void AssertHardSevenCastAtStart(LevelController c, string when)
+        {
+            AssertMomAtStart(c, H7MomX, H7MomY, "mom_idle", when);
+            Assert.That(PropVisible(c, "street_mud"), Is.True, when + ": the mud");
+            Assert.That(Prop(c, "street_mud").AtStart, Is.True, when + ": the mud is in its place");
+            var water = c.ActiveSetting.ActiveFlood.water;
+            Assert.That(water.still.gameObject.activeInHierarchy, Is.True, when + ": the leftover water");
+            Assert.That(water.opacity.alpha, Is.EqualTo(1f), when + ": the leftover water at full");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard7_StartsStill_WithTheLeftoverWaterAndTheMud_ThenTheActionBarAfterOneSecond()
+        {
+            yield return StartLevel(HardSeven);
+            var started = Time.unscaledTime;
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("street_v2"));
+            Assert.That(c.ActiveSetting.shaker, Is.Null, "the street never shakes");
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Null);
+            Assert.That(c.ActiveSetting.ActiveTyphoon, Is.Null);
+            var flood = c.ActiveSetting.ActiveFlood;
+            Assert.That(flood, Is.Not.Null, "the leftover water is in the Flood effect");
+            Assert.That(flood.sky, Is.Null, "no Rain and no Dark Sky");
+            Assert.That(flood.water.still.sprite.name, Does.StartWith("flood_street_leftover_"));
+            AssertHardSevenCastAtStart(c, "the first frame");
+            Assert.That(c.ActiveSetting.GetComponentsInChildren<TyphoonLayers>(true), Is.Empty, "no Rain or Dark Sky layers");
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H7StartX, H7StartY)));
+            Assert.That(c.Student.FacingLeft, Is.False, "the Student faces right");
+
+            var surprised = false;
+            for (var t = 0f; t < 10f && !c.actionBar.IsVisible; t += Time.unscaledDeltaTime)
+            {
+                surprised |= c.Student.CurrentSprite.name.Contains("surprised");
+                Assert.That(flood.water.opacity.alpha, Is.EqualTo(1f), "the water never fades in");
+                yield return null;
+            }
+            Assert.That(surprised, Is.False, "an \"after\" Level starts still");
+            // As in Typhoon: the Action Bar waits 1 second (0.9 at the test play speed), and comes within 3.
+            Assert.That(Time.unscaledTime - started, Is.InRange(0.9f / TestPlaySpeed.Value, 3f), "the Action Bar after 1 second");
+            yield return ActionBarShown(c);
+            Assert.That(AudioManager.RainLoopPlaying || AudioManager.WindLoopPlaying || AudioManager.FireBellRinging, Is.False,
+                "no rain loop");
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H7StartX, H7StartY)), "the Student stays at the start");
+            AssertHardSevenCastAtStart(c, "the Action Bar");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard7_LeftoverWaterStopsOnPause_AndContinuesOnResume()
+        {
+            yield return StartLevel(HardSeven);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var water = c.ActiveSetting.ActiveFlood.water;
+            var seen = new System.Collections.Generic.HashSet<int>();
+            for (var t = 0f; t < 1.2f; t += Time.unscaledDeltaTime)
+            {
+                seen.Add(water.StillFrame);
+                yield return null;
+            }
+            Assert.That(seen.Count, Is.EqualTo(2), "the leftover water shows both frames");
+            Assert.That(water.still.sprite.name, Is.EqualTo("flood_street_leftover_" + water.StillFrame));
+
+            c.pauseButton.onClick.Invoke();
+            Assert.That(c.IsPaused, Is.True);
+            var elapsed = water.Elapsed;
+            var sprite = water.still.sprite;
+            yield return Wait(0.9f);
+            Assert.That(water.Elapsed, Is.EqualTo(elapsed), "Pause stops the leftover water");
+            Assert.That(water.still.sprite, Is.SameAs(sprite), "Pause holds the frame");
+
+            c.resumeButton.onClick.Invoke();
+            yield return Wait(0.6f);
+            Assert.That(water.Elapsed, Is.GreaterThan(elapsed), "Resume continues the leftover water");
+            // Two frames make a 0.8 s cycle, so a fixed wait can land on the paused frame again: wait for a change.
+            yield return WaitFor(() => water.still.sprite != sprite, "the leftover water runs again", 2f);
+            Assert.That(water.opacity.alpha, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard7_SafeChoice_WalksRoundTheCart_AndJoinsMomAtTheDoor_Boy() => PlayHardSevenSafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard7_SafeChoice_WalksRoundTheCart_AndJoinsMomAtTheDoor_Girl() => PlayHardSevenSafe(StudentKind.Girl);
+
+        IEnumerator PlayHardSevenSafe(StudentKind kind)
+        {
+            yield return StartLevel(HardSeven, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            yield return PlayHardSevenSafeChoice(c, kind);
+        }
+
+        IEnumerator PlayHardSevenSafeChoice(LevelController c, StudentKind kind)
+        {
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+            Tap(c, "stay_home_mom");
+            yield return WaitFor(() => c.Student.IsWalking, "the Student walks toward home", 10f);
+            // The walk passes the cart on its left: once past the near pavement (row 213), the Student stays at x 183 or less.
+            var maxXUp = float.MinValue;
+            for (var t = 0f; t < 20f && c.Student.bubble.Line != UIStrings.ReactionSafe; t += Time.unscaledDeltaTime)
+            {
+                Assert.That(c.Student.X, Is.LessThanOrEqualTo(H7StartX + 0.01f), "the walk home never goes right");
+                if (c.Student.Y > H7TowardY + 0.01f) maxXUp = Mathf.Max(maxXUp, c.Student.X);
+                AssertMomAtStart(c, H7MomX, H7MomY, "mom_idle", "the walk home");
+                yield return null;
+            }
+            Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionSafe), "I'm safe!");
+            Assert.That(maxXUp, Is.InRange(H7DoorX, H7TowardX + 0.01f), "past row 213 the Student walks left of the cart");
+            Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + "happy_"));
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H7DoorX, H7DoorY)), "the Student stands with Mom at the door");
+            Assert.That(c.Student.FacingLeft, Is.False, "the ending faces right");
+            AssertHardSevenCastAtStart(c, "the ending");
+            yield return FeedbackShown(c);
+            Assert.That(c.Attempt.LastChoiceSafe, Is.True);
+            c.finishButton.onClick.Invoke();
+            Assert.That(c.completedPanel.IsVisible, Is.True, "Hard 7 is completed");
+        }
+
+        [UnityTest]
+        public IEnumerator FloodHard7_UnsafeChoices_StopOnThePavement_AndTryAgainReturnsTheStudentAndMom_Boy() =>
+            PlayHardSevenUnsafe(StudentKind.Boy);
+
+        [UnityTest]
+        public IEnumerator FloodHard7_UnsafeChoices_StopOnThePavement_AndTryAgainReturnsTheStudentAndMom_Girl() =>
+            PlayHardSevenUnsafe(StudentKind.Girl);
+
+        IEnumerator PlayHardSevenUnsafe(StudentKind kind)
+        {
+            yield return StartLevel(HardSeven, kind);
+            var c = Level();
+            yield return ActionBarShown(c);
+            var prefix = kind == StudentKind.Girl ? "girl_" : "boy_";
+            Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H7StartX, H7StartY)));
+
+            foreach (var (action, stopX, stopY, pose) in new[]
+            {
+                ("see_flooded", H7SeeX, H7SeeY, "wait_"), ("play_mud", H7MudX, H7MudY, "crouch_"),
+                ("pick_things", H7WaterX, H7WaterY, "reach_"),
+            })
+            {
+                Tap(c, action);
+                yield return FeedbackShown(c);
+                Assert.That(c.Attempt.LastChoiceSafe, Is.False, action);
+                Assert.That(c.feedbackText.text, Is.EqualTo(c.Attempt.Scenario.choices[c.Attempt.LastChoice].feedback), action);
+                Assert.That(c.Student.CurrentSprite.name, Does.StartWith(prefix + pose), action + " stop pose");
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((stopX, stopY)), action + " stops on the pavement");
+                Assert.That(c.Student.FacingLeft, Is.False, action + " faces right");
+                Assert.That(c.Student.bubble.Line, Is.EqualTo(UIStrings.ReactionWait), action);
+                AssertHardSevenCastAtStart(c, action);
+
+                // Move Mom so the reset can be seen: Try Again puts her back at the door.
+                var mom = Mom(c);
+                mom.PlaceAt(mom.X - 30f, mom.Y);
+                Assert.That(mom.AtStart, Is.False);
+                c.tryAgainButton.onClick.Invoke();
+                yield return ActionBarShown(c);
+                Assert.That((c.Student.X, c.Student.Y), Is.EqualTo((H7StartX, H7StartY)), action + ": back at the start");
+                Assert.That(c.Student.FacingLeft, Is.False, action + ": back at the start, facing right");
+                AssertHardSevenCastAtStart(c, action + " after Try Again");
+            }
+            yield return PlayHardSevenSafeChoice(c, kind);
+        }
+
+        // Fire Hard 6 shares the street and never shows the Flood Hard 7 cast: no leftover water, no mud and no Flood Mom.
+        [UnityTest]
+        public IEnumerator FireStreetLevel_ShowsNoFloodCast()
+        {
+            var level = new LevelId(Episode.Fire, Difficulty.Hard, 6);
+            yield return StartLevel(level);
+            var c = Level();
+            Assert.That(c.ActiveSetting.key, Is.EqualTo("street_v2"), level.Key);
+            Assert.That(c.ActiveSetting.ActiveFlood, Is.Null, level.Key);
+            Assert.That(c.ActiveSetting.ActiveFire, Is.Not.Null, "Fire Hard 6 still starts the Fire effect");
+            var floodCast = c.ActiveSetting.GetComponentsInChildren<Transform>(true)
+                .FirstOrDefault(t => t.name == "Flood Hard 7 Cast");
+            Assert.That(floodCast, Is.Not.Null, "the street has the Flood Hard 7 cast");
+            Assert.That(floodCast.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Flood cast");
+            foreach (var layers in c.ActiveSetting.GetComponentsInChildren<FloodLayers>(true))
+                Assert.That(layers.gameObject.activeInHierarchy, Is.False, level.Key + " shows no Floodwater");
+            Assert.That(c.ActiveSetting.ActiveProps.Any(p => p != null && p.transform.IsChildOf(floodCast)), Is.False,
+                level.Key + " has no Flood prop");
+            Assert.That(c.ActiveSetting.ActiveGrownUps.Any(g => g != null && g.kind == GrownUpKind.Mom), Is.False,
+                level.Key + " shows no Mom");
+            Assert.That(c.Student.gameObject.activeInHierarchy, Is.True, "the Student shows in Fire Hard 6");
+            yield return ActionBarShown(c);
+            Assert.That(floodCast.gameObject.activeInHierarchy, Is.False, level.Key + " still shows no Flood cast");
+        }
     }
 }
