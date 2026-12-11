@@ -2280,8 +2280,9 @@ namespace DisasterSafety.EditorTools
             setting.key = ScenarioSettings.ActionArtKey(ScenarioSettings.Yard);
             setting.artAnchorY = 0f;
 
-            // The yard and the Student are shared by Fire Hard 4 and Typhoon Easy 2; each Level's cast sits between
-            // them, so Fire Hard 4 draws as it did: the yard, the siga, then the Student.
+            // The yard and the Student are shared by every yard Level; each Level's cast sits between them, so Fire Hard 4
+            // draws as it did: the yard, the siga, then the Student. Only Flood Easy 3's front layer is drawn after the
+            // Student.
             ArtImage(group, "Yard", S("Level/v2/bg_yard"), 0, 0);
             var cast = Stretch(Rect("Fire Hard 4 Cast", group));
             var siga = BuildAnimatedProp(cast, "yard_siga", 94, 194, 4, 0.16f);
@@ -2343,9 +2344,30 @@ namespace DisasterSafety.EditorTools
             ballMom.PlaceAtStart();
             ballCast.gameObject.SetActive(false);
 
+            // Flood Easy 3 ("after", design E3, FL-19, TY-60): the rain stopped, and a can and an old tire hold ordinary
+            // rainwater (not Floodwater). Daylight, with no Rain, no Dark Sky, no Floodwater and no Flood effect, so the
+            // Level starts still. Flood's own Dad stands at (291,232) facing right and kneels in place to tip the tire. The
+            // can and the tire are in their own front layer (below). Placements are in ArtSource/README-rollout.md (Flood
+            // Batch 5, easy-3).
+            var rainwaterCast = Stretch(Rect("Flood Easy 3 Cast", group));
+            var rainwaterDad = BuildDad(rainwaterCast, 291f, 230f - 232f, Frames("GrownUp/dad_idle", 2));
+            rainwaterDad.PlaceAtStart();
+            rainwaterCast.gameObject.SetActive(false);
+
             var student = setting.student = BuildStudent(group, withBubble: true);
             student.boy.stopDropRoll = Frames("Student/boy_stop_drop_roll", 6);
             student.girl.stopDropRoll = Frames("Student/girl_stop_drop_roll", 6);
+
+            // Flood Easy 3's can (193,220; tipped at 193,222) and tire (302,217; on its edge at 302,203), each with its
+            // tipped state hidden. The can's base is one row nearer than the Student's feet (row 232), so the layer is
+            // drawn in front of the Student and the Student passes behind the can, never over its water (user,
+            // 2026-12-11). It is drawn in front of Dad too. It shows only in Easy 3.
+            var rainwaterFront = Stretch(Rect("Flood Easy 3 Front", group));
+            var canFull = BuildProp(rainwaterFront, "yard_can_water", "Level/v2/yard_can_water", 193, 220, Vector2.zero);
+            var canTipped = BuildProp(rainwaterFront, "yard_can_tipped", "Level/v2/yard_can_tipped", 193, 222, Vector2.zero, visible: false);
+            var tireFull = BuildProp(rainwaterFront, "yard_tire_water", "Level/v2/yard_tire_water", 302, 217, Vector2.zero);
+            var tireTipped = BuildProp(rainwaterFront, "yard_tire_tipped", "Level/v2/yard_tire_tipped", 302, 203, Vector2.zero, visible: false);
+            rainwaterFront.gameObject.SetActive(false);
 
             // The sleeve flame sits on the shared Student's arm, so it is built hidden and shows only in Fire Hard 4.
             var sleeve = student.sleeveFlame = BuildSleeveFlame(student);
@@ -2381,6 +2403,15 @@ namespace DisasterSafety.EditorTools
                     reactionPosition = new Vector2(20.5f, 5f) * Px, reactionSize = new Vector2(67f, 26f) * Px,
                     flood = ballFlood, rain = TyphoonRain.Heavy, darkSky = true, floodwater = Floodwater.Still,
                     grownUps = new[] { ballMom },
+                },
+                new LevelStart
+                {
+                    // Batch 5's 67 x 26 Reaction, centred 5 rows above the Student: at the ending (228,232) and the Leave it
+                    // stop (235,232) it stays left of Dad's head and below the Hint.
+                    level = "Flood/Easy/3", cast = rainwaterCast.gameObject, x = 142f, y = 230f - 233f,
+                    reactionPosition = new Vector2(0.5f, 5f) * Px, reactionSize = new Vector2(67f, 26f) * Px,
+                    props = new[] { canFull, canTipped, tireFull, tireTipped }, grownUps = new[] { rainwaterDad },
+                    shownOnlyHere = new[] { rainwaterFront.gameObject },
                 },
             };
             setting.actOuts = new[]
@@ -2513,6 +2544,32 @@ namespace DisasterSafety.EditorTools
                         ActOutStep.FastWalk(163f, 230f - 231f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Wait, 0.4f),
                     },
                 },
+
+                // Flood Easy 3's Unsafe Choice: walk past the full can (behind it) and wait at (235,232), facing right.
+                // Nothing is touched, and the can and the tire stay full.
+                new ActOut
+                {
+                    key = "leave_water", stopAfter = 2, stopPose = StudentPose.Wait,
+                    steps = new[] { ActOutStep.Walk(235f, 230f - 232f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Wait, 0.4f) },
+                },
+                // Flood Easy 3's Safe Choice (design E3, TY-60, FL-19): walk to (174,232), then beside the can (187,232),
+                // face right and crouch; the crouch palm meets the can's left side and the can tips away. Walk to
+                // (228,232), not Batch 5's (208,232), where the feet covered the tipped can's spill (user, 2026-12-11), and
+                // stand while Dad kneels in place before the tire turns on its edge. Then the Student is happy. No line.
+                new ActOut
+                {
+                    key = "tip_water",
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(174f, 230f - 232f), ActOutStep.Walk(187f, 230f - 232f), ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Crouch, 0.4f),
+                        ActOutStep.PropHide(canFull.gameObject), ActOutStep.PropShow(canTipped.gameObject), ActOutStep.Wait(0.4f),
+                        ActOutStep.Walk(228f, 230f - 232f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Idle, 0.2f),
+                        ActOutStep.GrownUpPoseStep(rainwaterDad, GrownUpPose.Kneel, 0.4f),
+                        ActOutStep.PropHide(tireFull.gameObject), ActOutStep.PropShow(tireTipped.gameObject), ActOutStep.Wait(0.5f),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
             };
             cast.gameObject.SetActive(false);
             return setting;
@@ -2557,7 +2614,8 @@ namespace DisasterSafety.EditorTools
         // Fire Hard 6 (design H6): the neighbor's house across the road shows Flames at its window and a roof
         // plume. Dad stands by his gate. Placements are in ArtSource/README-rollout.md (Fire Batch 10).
         // Flood Hard 7 shares the street with its own cast: the leftover still Floodwater and the mud on the road, and
-        // Mom at the front door. Placements are in ArtSource/README-rollout.md (Flood Batch 6).
+        // Mom at the front door. Placements are in ArtSource/README-rollout.md (Flood Batch 6). Flood Easy 2 has its own
+        // cast too: the dry canal grate and the covered bin, with the wrapper in the Student's hand (Flood Batch 5).
         static LevelSetting BuildStreetV2(RectTransform world)
         {
             var group = Stretch(Rect("Street V2", world));
@@ -2603,7 +2661,25 @@ namespace DisasterSafety.EditorTools
             afterMom.PlaceAtStart();
             afterCast.gameObject.SetActive(false);
 
+            // Flood Easy 2 ("before", design E2, FL-05): the Student has finished a snack beside the canal and holds the
+            // wrapper. Daylight, with no Rain, no Dark Sky, no Floodwater and no Flood effect, so the Level starts still. The
+            // dry canal grate lies at (92,188) and the covered bin at (304,199). The wrapper drops into the bin slot: there
+            // only its top two rows show, at (312,204), as a Filled image of the same picture (user, 2026-12-11), drawn over
+            // the bin. Its cast is drawn after the other two casts, so their drawing order is unchanged. Placements are in
+            // ArtSource/README-rollout.md (Flood Batch 5, easy-2).
+            var canalCast = Stretch(Rect("Flood Easy 2 Cast", group));
+            var grate = BuildProp(canalCast, "street_canal_grate", "Level/v2/street_canal_grate", 92, 188, Vector2.zero);
+            var bin = BuildProp(canalCast, "street_trash_bin", "Level/v2/street_trash_bin", 304, 199, Vector2.zero);
+            var wrapperInSlot = BuildProp(canalCast, "street_wrapper_slot", "Level/v2/street_wrapper", 312, 204, Vector2.zero,
+                visible: false);
+            wrapperInSlot.image.type = Image.Type.Filled;
+            wrapperInSlot.image.fillMethod = Image.FillMethod.Vertical;
+            wrapperInSlot.image.fillOrigin = (int)Image.OriginVertical.Top;
+            wrapperInSlot.image.fillAmount = 2f / 6f;
+            canalCast.gameObject.SetActive(false);
+
             setting.student = BuildStudent(group, withBubble: true);
+            var wrapper = BuildHeldWrapper(setting.student);
             // Right of the Student's head, so the Reaction never covers Dad's face.
             var reaction = new Vector2(88f, 8f);
             setting.levelStarts = new[]
@@ -2622,6 +2698,15 @@ namespace DisasterSafety.EditorTools
                     reactionPosition = new Vector2(0.5f, 5f) * Px, reactionSize = new Vector2(67f, 26f) * Px,
                     flood = afterFlood, rain = TyphoonRain.None, darkSky = false, floodwater = Floodwater.Still,
                     props = new[] { streetMud }, grownUps = new[] { afterMom },
+                },
+                new LevelStart
+                {
+                    // Batch 5's table starts in walk, which would walk on the spot, so the Student starts idle at (203,233)
+                    // with the wrapper in hand (user, 2026-12-11). Batch 5's 67 x 26 Reaction, centred 5 rows above the
+                    // Student: the canal stop's place. The Safe ending has its own place (below).
+                    level = "Flood/Easy/2", cast = canalCast.gameObject, x = 203f, y = 230f - 233f,
+                    reactionPosition = new Vector2(0.5f, 5f) * Px, reactionSize = new Vector2(67f, 26f) * Px,
+                    props = new[] { grate, bin, wrapper, wrapperInSlot }, shownOnlyHere = new[] { wrapper.gameObject },
                 },
             };
             // Every Fire Hard 6 Unsafe stop stays on the near pavement (row 233), left of the burning house and its
@@ -2696,6 +2781,30 @@ namespace DisasterSafety.EditorTools
                     key = "pick_things", stopAfter = 2, stopPose = StudentPose.Reach,
                     placeReaction = true, reactionPosition = new Vector2(52.5f, -26f) * Px,
                     steps = new[] { ActOutStep.Walk(313f, 230f - 240f), ActOutStep.Face(left: false), ActOutStep.Pose(StudentPose.Reach, 0.4f) },
+                },
+
+                // Flood Easy 2's Safe Choice (design E2, FL-05): carry the wrapper to (260,234), then to the bin slot
+                // (299,232), face right and reach over it. The wrapper leaves the hand, its top two rows show in the slot,
+                // and it is gone into the bin; then the Student is happy. Batch 5's Happy Reaction (266,151) covered the
+                // vendor's head, so it sits right of the head, top left (291,151) (user, 2026-12-11).
+                new ActOut
+                {
+                    key = "trash_bin", placeReaction = true, reactionPosition = new Vector2(25.5f, 5f) * Px,
+                    steps = new[]
+                    {
+                        ActOutStep.Walk(260f, 230f - 234f), ActOutStep.Walk(299f, 230f - 232f), ActOutStep.Face(left: false),
+                        ActOutStep.Pose(StudentPose.Reach, 0.4f),
+                        ActOutStep.PropHide(wrapper.gameObject), ActOutStep.PropShow(wrapperInSlot.gameObject),
+                        ActOutStep.Wait(0.25f), ActOutStep.PropHide(wrapperInSlot.gameObject),
+                        ActOutStep.Pose(StudentPose.Happy),
+                    },
+                },
+                // Flood Easy 2's Unsafe Choice: walk toward the canal and crouch on the near pavement at (151,216), facing
+                // left, with the wrapper still in hand. The wrapper never touches the grate, and nothing goes into the canal.
+                new ActOut
+                {
+                    key = "throw_canal", stopAfter = 2, stopPose = StudentPose.Crouch,
+                    steps = new[] { ActOutStep.Walk(151f, 230f - 216f), ActOutStep.Face(left: true), ActOutStep.Pose(StudentPose.Crouch, 0.4f) },
                 },
             };
             cast.gameObject.SetActive(false);
@@ -3260,6 +3369,35 @@ namespace DisasterSafety.EditorTools
             prop.key = key;
             prop.image = loop.GetComponent<Image>();
             return prop;
+        }
+
+        // Flood Easy 2's wrapper (8 x 6), held in the shared Student's hand from the start, so it is built hidden and shows
+        // only in Easy 2 (LevelStart.shownOnlyHere). Its grip is its top left, so each hand point is the wrapper's top left
+        // in the 32 x 50 frame facing right; the body mirrors the whole composite when the Student faces left. Batch 5 gives
+        // the walk, reach and crouch offsets; the idle offset (23,31) is the user's (2026-12-11). The girl's hand is 3 rows
+        // lower in the idle, walk and reach frames, so those are the boy's plus 3 on y; her crouch hand is on the boy's row,
+        // so the crouch offsets are the boy's (user, 2026-12-11).
+        static LevelProp BuildHeldWrapper(StudentActor student)
+        {
+            var wrapper = BuildProp(student.body.rectTransform, "street_wrapper", "Level/v2/street_wrapper", 0, 0, Vector2.zero,
+                visible: false);
+            var rect = (RectTransform)wrapper.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
+            rect.anchoredPosition = new Vector2(23f, 50f - 31f - 6f) * Px;
+            wrapper.grip = Vector2.zero;
+            PoseHands Hands(StudentPose pose, params Vector2[] boy) => new PoseHands
+            {
+                pose = pose, boy = boy,
+                girl = boy.Select(hand => hand + new Vector2(0f, pose == StudentPose.Crouch ? 0f : 3f)).ToArray(),
+            };
+            wrapper.poseHands = new[]
+            {
+                Hands(StudentPose.Idle, new Vector2(23f, 31f), new Vector2(23f, 31f)),
+                Hands(StudentPose.Walk, new Vector2(8f, 32f), new Vector2(13f, 31f), new Vector2(18f, 32f), new Vector2(13f, 31f)),
+                Hands(StudentPose.Reach, new Vector2(25f, 22f), new Vector2(26f, 21f)),
+                Hands(StudentPose.Crouch, new Vector2(23f, 42f), new Vector2(23f, 43f)),
+            };
+            return wrapper;
         }
 
         // A prop that loops its frames, such as the lit burner or the outlet sparks.
