@@ -252,6 +252,31 @@ namespace DisasterSafety.Tests
                 action + " is a home_after action key");
         }
 
+        // Flood Hard 7 (design H7): after the flood, on the street (bg_street, user choice on 2026-12-11). The street is a
+        // known Setting that cannot shake, and street_after still cannot either. A Flood "after" Scenario starts still: no
+        // shake, no Flood effect fading in, so no Rain and no Dark Sky; the leftover water and the mud show from the first
+        // frame (StreetFloodAfterActOutTests and FloodLevelPlayTests).
+        [TestCase("stay_home_mom")]
+        [TestCase("see_flooded")]
+        [TestCase("play_mud")]
+        [TestCase("pick_things")]
+        public void FloodAfterScenario_OnTheStreet_StartsStill_AndNeverShakes(string action)
+        {
+            Assert.That(ScenarioSettings.IsKnown(ScenarioSettings.Street), Is.True);
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.Street), Is.False);
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.StreetAfter), Is.False);
+            var s = TestScenarios.Classroom("Flood/Hard/7");
+            s.phase = ScenarioPhases.After;
+            s.setting = ScenarioSettings.Street;
+            foreach (var choice in s.choices) choice.action = action;
+            Assert.That(s.Shakes, Is.False);
+            Assert.That(s.StartsFloodEffect || s.StartsTyphoonEffect || s.StartsFireEffect, Is.False, "it starts still");
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("cannot shake"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("has no scene art"));
+            Assert.That(ScenarioRules.Problems(s), Has.None.Contains("is not an action spot"),
+                action + " is a street action key");
+        }
+
         [Test]
         public void FireDuringScenario_StartsTheFireEffect_NotTheTyphoonEffect()
         {

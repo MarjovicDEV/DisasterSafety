@@ -271,6 +271,7 @@ namespace DisasterSafety.Tests
 
             // The installed library has no Landslide Scenario either.
             var installed = ScenarioFilesOnDisk().Playable;
+            Assert.That(installed.IsPlayable(FloodHard(7)), Is.True, "Flood Hard 7 is installed and Playable");
             Assert.That(installed.AnyIn(Episode.Landslide), Is.False, "Landslide has no Playable Level");
             Assert.That(LevelCompletion.Record(progress, FloodHard(7), 3, installed).OffersNextEpisode, Is.False,
                 "a replay of Flood Hard 7 with the installed Scenarios");

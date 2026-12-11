@@ -190,13 +190,14 @@ namespace DisasterSafety.Tests
             Assert.That(ScenarioSettings.CanShake("yard"), Is.False);
         }
 
-        // Fire Hard 6: the neighbor's house burns across the road. The street never shakes.
+        // Fire Hard 6: the neighbor's house burns across the road. The street never shakes. Flood Hard 7 adds its own
+        // four keys after Fire Hard 6's (Street_KeepsTheFireKeys_ThenAddsFloodHard7s).
         [Test]
         public void Street_IsAKnownSettingWithItsSpotsAndNeverShakes()
         {
             Assert.That(ScenarioSettings.IsKnown("street"), Is.True);
             Assert.That(ScenarioSettings.ActionArtKey("street"), Is.EqualTo("street_v2"));
-            Assert.That(ScenarioSettings.ActionSpots("street"),
+            Assert.That(ScenarioSettings.ActionSpots("street").Take(4),
                 Is.EquivalentTo(new[] { "call_911", "go_watch", "film_it", "run_inside" }));
             Assert.That(ScenarioSettings.CanShake("street"), Is.False);
         }
@@ -1429,6 +1430,88 @@ namespace DisasterSafety.Tests
                 Assert.That(choice.sources, Does.Contain("FL-15"), choice.id);
             Assert.That(s.choices.Single(c => c.id == "flip_switch").sources, Does.Contain("TY-43"));
             Assert.That(s.SafeChoice.label, Does.Not.Match(@"(?i)\b(plug|flip|switch|turn on)\b"));
+        }
+
+        // Flood Hard 7 (design H7, stay home after the flood): the Hard text approved on 2026-12-09 (ticket 05 evidence,
+        // "Hard 7: street_after, after"). It plays on the street (bg_street), not street_after, because bg_street_after
+        // shows fire damage and a fire engine (Flood Batch 6, user choice on 2026-12-11). An "after" Level with four
+        // Choices and the Safe Choice in slot 1: it starts still and never shakes. The Intro is story, and the friends in it
+        // are not drawn. Every line follows the Flood text rules: at most 12 words a sentence, the pixel font's characters
+        // only, never "drop", and no Tanod, radio, Wind Signal or Storm Surge.
+        [Test]
+        public void FloodHard7_LoadsFromTheFloodFolder_OnTheStreet_WithItsCaptionHintAndLesson()
+        {
+            var path = Path.Combine(ScenarioFolder, "Flood/Hard/7.json");
+            Assert.That(File.Exists(path), Is.True, path);
+            var s = Load(path);
+            Assert.That(s.level, Is.EqualTo("Flood/Hard/7"));
+            Assert.That(s.setting, Is.EqualTo(ScenarioSettings.Street));
+            Assert.That(s.phase, Is.EqualTo(ScenarioPhases.After));
+            Assert.That(s.Shakes || s.StartsFloodEffect || s.StartsTyphoonEffect || s.StartsFireEffect, Is.False,
+                "an \"after\" Level starts still");
+            Assert.That(s.choices.Select(c => c.id), Is.EqualTo(new[] { "stay_home_mom", "see_flooded", "play_mud", "pick_things" }));
+            Assert.That(s.SafeChoice.id, Is.EqualTo("stay_home_mom"));
+            Assert.That(s.choices[0].safe, Is.True, "the Safe Choice is in slot 1");
+            Assert.That(s.choices.Count(c => c.safe), Is.EqualTo(1));
+            Assert.That(s.goal.text, Is.EqualTo("Stay away from flooded places."));
+            Assert.That(s.goal.sources, Is.EqualTo(new[] { "FL-17" }));
+            Assert.That(s.intro.text, Is.EqualTo("The water went down. Friends want to see the flooded part of town."));
+            Assert.That(s.intro.sources ?? new string[0], Is.Empty, "the Intro is story");
+            Assert.That(s.hint.text, Is.EqualTo("Flooded places are not for visiting. Where should you stay?"));
+            Assert.That(s.hint.sources, Is.EqualTo(new[] { "FL-17" }));
+            Assert.That(s.lesson.text, Is.EqualTo("After a flood, stay out of flooded places. Let helpers do their work."));
+            Assert.That(s.lesson.sources, Is.EqualTo(new[] { "FL-17" }));
+            Assert.That(ScenarioRules.Problems(s), Is.Empty);
+            Assert.That(s.choices.Select(c => c.icon), Is.Unique);
+            foreach (var icon in s.choices.Select(c => c.icon))
+            {
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png"), Is.True, icon + " has art");
+                Assert.That(File.Exists("Assets/Art/UI/" + icon + ".png.meta"), Is.True, icon + " is imported");
+            }
+
+            var glyphs = new HashSet<char>(Regex.Matches(File.ReadAllText(FontScript), "def\\(\"(\\\\.|[^\"\\\\])\"")
+                .Cast<Match>().Select(m => m.Groups[1].Value[m.Groups[1].Value.Length - 1]));
+            var lines = new[] { s.goal.text, s.intro.text, s.hint.text, s.lesson.text }
+                .Concat(s.choices.Select(c => c.label)).Concat(s.choices.Select(c => c.feedback));
+            foreach (var line in lines)
+            {
+                foreach (var sentence in Regex.Split(line, @"(?<=[.!?])\s+"))
+                    Assert.That(sentence.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length,
+                        Is.LessThanOrEqualTo(MaxWordsPerSentence), sentence);
+                Assert.That(ScenarioRules.NamesForbiddenInFlood(line), Is.False, line);
+                Assert.That(line, Does.Not.Match(@"(?i)\bdrops?\b"), line);
+                foreach (var ch in line)
+                    Assert.That(glyphs, Does.Contain(ch), line + ": '" + ch + "'");
+            }
+        }
+
+        // The draft names the icons "(Batch 8)", but Flood Batch 6 already drew them (Assets/Art/UI). The four Batch 6 Flood
+        // icons are used; icon_typhoon_keep_playing is not (user choice on 2026-12-11). Each id is also its action key.
+        [TestCase("stay_home_mom", "Stay home with Mom", "icon_flood_stay_mom",
+            "You stayed home with Mom, away from the flooded places.", "FL-17")]
+        [TestCase("see_flooded", "Go see the flooded street", "icon_flood_see_street",
+            "Do not go to flooded places. You may get in the helpers' way.", "FL-17")]
+        [TestCase("play_mud", "Play in the mud", "icon_flood_play_mud",
+            "Stay out of what the flood left. Stay home with Mom.", "FL-17 FL-10")]
+        [TestCase("pick_things", "Pick things out of the water", "icon_flood_pick_water",
+            "Children stay out of floodwater. Leave things in it.", "FL-10")]
+        public void FloodHard7Choices_KeepTheirWordingIconActionAndSources(
+            string id, string label, string icon, string feedback, string sources) =>
+            FloodChoices_KeepTheirWordingIconActionAndSources("Flood/Hard/7", id, label, icon, feedback, sources);
+
+        // Fire Hard 6 keeps its four street keys first. Flood Hard 7 adds its own four last, in the order of its Choices.
+        // Keys belong to one Setting, so stay_home_mom is the street's own Act-out, not the storm street's stay_home.
+        // The street still cannot shake.
+        [Test]
+        public void Street_KeepsTheFireKeys_ThenAddsFloodHard7s()
+        {
+            Assert.That(ScenarioSettings.ActionSpots(ScenarioSettings.Street), Is.EqualTo(new[]
+            {
+                "call_911", "go_watch", "film_it", "run_inside",
+                "stay_home_mom", "see_flooded", "play_mud", "pick_things",
+            }));
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.Street), Is.False);
+            Assert.That(ScenarioSettings.CanShake(ScenarioSettings.StreetAfter), Is.False);
         }
 
         // Normal 4 adds its own three schoolyard action keys after the Earthquake and Fire ones, which stay as they were.

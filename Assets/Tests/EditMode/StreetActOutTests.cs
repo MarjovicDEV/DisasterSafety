@@ -47,7 +47,8 @@ namespace DisasterSafety.Tests
         [Test]
         public void FireStreets_KeepTheirActOutKeys()
         {
-            Assert.That(street.actOuts.Select(a => a.key), Is.EqualTo(new[] { "go_watch", "film_it", "run_inside", "call_911" }));
+            // Flood Hard 7 adds its own four street Act-outs after Fire Hard 6's (StreetFloodAfterActOutTests).
+            Assert.That(street.actOuts.Select(a => a.key).Take(4), Is.EqualTo(new[] { "go_watch", "film_it", "run_inside", "call_911" }));
             Assert.That(streetAfter.actOuts.Select(a => a.key),
                 Is.EqualTo(new[] { "hide_firefighter", "back_cat", "run_home", "go_firefighter" }));
         }
@@ -96,7 +97,7 @@ namespace DisasterSafety.Tests
                 "poke_stick", "move_branch", "puddle", "tell_dad_wire",
                 "high_road", "cross_water", "flooded_bridge", "wade_barefoot",
             }));
-            Assert.That(street.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/6" }));
+            Assert.That(street.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/6", "Flood/Hard/7" }));
             Assert.That(streetAfter.levelStarts.Select(s => s.level), Is.EqualTo(new[] { "Fire/Hard/7" }));
         }
 
