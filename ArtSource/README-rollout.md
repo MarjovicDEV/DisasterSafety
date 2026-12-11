@@ -1853,6 +1853,8 @@ Mom: mom_idle at (201,183), facing right.
 
 Happy Reaction top left (144,107), 67×26. Minimum including walks: 50.0 px.
 
+In code (ticket 13), each height is 230 minus the foot row: start and See y=-3, toward home y=17, past the cart y=40, door and ending y=42, mud and water stops y=-10, Mom y=47. Hard 7 is on the Fire `street` (bg_street) with its own Flood Hard 7 Cast, not on `street_after` (user, 2026-12-11). The leftover water is at (281,149) and the mud at (279,177). The table's water stop (313,216) put the reach hand on the mud and its (300,224) mud stop walked within 11 art pixels of the water, so both stops are on row 240: mud crouch (300,240) and water reach (313,240) (user, 2026-12-11). Measured against the opaque pixels of both water frames and the mud for both Students, every pose frame and every walk: water 25.3 (walk to the water stop) and mud 2.2 art pixels at the smallest; See 39.2 from the water. At 2400×1080 the lowest visible art row is about 236, so the shoes at the two row-240 stops are cut there; 1920×1080 shows them whole (user kept row 240, 2026-12-11). The walk past the cart goes 2 pixels left, so the Student faces left on it and turns right at the door. Reactions are 67×26, top left: Safe ending (93,117) left of Mom's head, See (211,152), mud (319,206), water (332,190), all clear of the Caption, Hint and Pause at 1920×1080 and 2400×1080, of Mom's head, the water and the mud (user, 2026-12-11).
+
 ### File inventory
 
 | Aseprite source under ArtSource | PNGs under matching Assets/Art folder | Size | Frames | Frame time |

@@ -157,6 +157,7 @@ namespace DisasterSafety.EditorTools
             CaptureFloodHardFiveAndSix(c, scenarios, Shot);
             CaptureFloodNormalOne(c, scenarios, Shot);
             CaptureFloodNormalThree(c, scenarios, Shot);
+            CaptureFloodHardSeven(c, scenarios, Shot);
         }
 
         // Flood Normal 3 in the kitchen (flood-n3-*): the window Rain in and the surprised Student, the Action Bar, the reach
@@ -202,6 +203,22 @@ namespace DisasterSafety.EditorTools
                 student.bubble.Hide();
                 student.PlaceAt(setting.StartX, setting.StartY);
                 student.Face(false);
+            }
+        }
+
+        // Flood Hard 7 on the street (flood-h7-*): an "after" Level with the leftover still Floodwater (its slipper in it)
+        // and the mud on the road from the first frame, no Rain and no Dark Sky, and Mom at the front door. The start, the
+        // Action Bar, the walk past the cart, standing with Mom, the Safe ending, and the See, mud and water stops, for the
+        // boy and the girl.
+        static void CaptureFloodHardSeven(LevelController c, ScenarioLibrary scenarios, Action<string, ScreenPanel[]> shot)
+        {
+            var level = new LevelId(Episode.Flood, Difficulty.Hard, 7);
+            foreach (var (kind, prefix) in new[] { (StudentKind.Boy, "flood-h7"), (StudentKind.Girl, "flood-h7-girl") })
+            {
+                StartStudentLevel(c, scenarios, level, kind);
+                c.ActiveSetting.ActiveFlood.ShowAt(2f);
+                shot(prefix + "-start", Array.Empty<ScreenPanel>());
+                CaptureSharedSettingLevel(c, scenarios, shot, level, prefix, "see_flooded", kind);
             }
         }
 
@@ -1125,6 +1142,23 @@ namespace DisasterSafety.EditorTools
                         student.ShowFrame(StudentPose.Reach, 0);
                         shot(prefix + "-mom-holds", Array.Empty<ScreenPanel>());
                     }
+                    // Flood Hard 7: walking past the cart on its left, at (181,190), then standing with Mom at the door
+                    // before the ending.
+                    if (level.Episode == Episode.Flood && act.key == "stay_home_mom" && step.kind == ActOutStepKind.Walk && i == 1)
+                    {
+                        student.PlaceAt(step.x, step.y);
+                        student.Face(step.x < x);
+                        student.ShowFrame(StudentPose.Walk, 1);
+                        shot(prefix + "-walk-cart", Array.Empty<ScreenPanel>());
+                    }
+                    if (level.Episode == Episode.Flood && act.key == "stay_home_mom" && step.kind == ActOutStepKind.Pose
+                        && step.pose == StudentPose.Idle)
+                    {
+                        student.PlaceAt(x, y);
+                        student.Face(false);
+                        student.ShowFrame(StudentPose.Idle, 0);
+                        shot(prefix + "-with-mom", Array.Empty<ScreenPanel>());
+                    }
                     // Flood Hard 6: walking to Mom at (273,232).
                     if (level.Episode == Episode.Flood && act.key == "wait_electrician" && step.kind == ActOutStepKind.Walk && i == 0)
                     {
@@ -1488,7 +1522,8 @@ namespace DisasterSafety.EditorTools
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "give_bread" ? "-eat-stop"
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "wait_electrician" ? "-tv-stop"
                 : level.Episode == Episode.Flood && s.SafeChoice.action == "leave_ball" ? "-wade-stop"
-                : level.Episode == Episode.Flood && s.SafeChoice.action == "drink_boiled" ? "-drum-stop" : "-stop",
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "drink_boiled" ? "-drum-stop"
+                : level.Episode == Episode.Flood && s.SafeChoice.action == "stay_home_mom" ? "-see-stop" : "-stop",
                 setting.ActOutFor(stopKey), false);
             if (sparks != null)
                 Outcome("-pull-plugs-stop", setting.ActOutFor("pull_plugs"), false);
@@ -1541,6 +1576,11 @@ namespace DisasterSafety.EditorTools
                 Outcome("-splash-stop", setting.ActOutFor("splash_water"), false);
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "drink_boiled")
                 Outcome("-tap-stop", setting.ActOutFor("drink_tap"), false);
+            if (level.Episode == Episode.Flood && s.SafeChoice.action == "stay_home_mom")
+            {
+                Outcome("-mud-stop", setting.ActOutFor("play_mud"), false);
+                Outcome("-water-stop", setting.ActOutFor("pick_things"), false);
+            }
             if (level.Episode == Episode.Flood && s.SafeChoice.action == "leave_now")
             {
                 Outcome("-toy-stop", setting.ActOutFor("back_for_toy"), false);
