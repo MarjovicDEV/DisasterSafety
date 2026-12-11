@@ -1,0 +1,50 @@
+{
+    "level": "Flood/Hard/7",
+    "phase": "after",
+    "setting": "street",
+    "goal": { "text": "Stay away from flooded places.", "sources": ["FL-17"] },
+    "intro": { "text": "The water went down. Friends want to see the flooded part of town." },
+    "hint": { "text": "Flooded places are not for visiting. Where should you stay?", "sources": ["FL-17"] },
+    "lesson": {
+        "text": "After a flood, stay out of flooded places. Let helpers do their work.",
+        "sources": ["FL-17"]
+    },
+    "choices": [
+        {
+            "id": "stay_home_mom",
+            "label": "Stay home with Mom",
+            "icon": "icon_flood_stay_mom",
+            "action": "stay_home_mom",
+            "safe": true,
+            "feedback": "You stayed home with Mom, away from the flooded places.",
+            "sources": ["FL-17"]
+        },
+        {
+            "id": "see_flooded",
+            "label": "Go see the flooded street",
+            "icon": "icon_flood_see_street",
+            "action": "see_flooded",
+            "safe": false,
+            "feedback": "Do not go to flooded places. You may get in the helpers' way.",
+            "sources": ["FL-17"]
+        },
+        {
+            "id": "play_mud",
+            "label": "Play in the mud",
+            "icon": "icon_flood_play_mud",
+            "action": "play_mud",
+            "safe": false,
+            "feedback": "Stay out of what the flood left. Stay home with Mom.",
+            "sources": ["FL-17", "FL-10"]
+        },
+        {
+            "id": "pick_things",
+            "label": "Pick things out of the water",
+            "icon": "icon_flood_pick_water",
+            "action": "pick_things",
+            "safe": false,
+            "feedback": "Children stay out of floodwater. Leave things in it.",
+            "sources": ["FL-10"]
+        }
+    ]
+}
