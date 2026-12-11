@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 to 13.
 
-**Status:** ready-for-agent
+**Status:** waiting for the phone check (2026-12-11). Done: the new EditMode walk test and the three PlayMode Action Bar tests (the red run was green, so a mutation check stands in for it), the code review, and a full check with BuildAllBatch, EditMode (936/936), PlayMode (385/385) and the screenshot batch. All 1428 screenshots are byte-identical, with no new shots. The APK is built: `Builds/DisasterSafety-pilot.apk`, 52,156,440 bytes, 938,844 more than the Fire 13 APK. The user installs it; one install checks Fire, Typhoon and Flood. Waiting: the user's Editor checks of Easy, Normal and Hard (`editor-checklist.md`) and the phone check (`phone-checklist.md`). The open points from tickets 01 to 13 were kept as they are, with no new ticket. Evidence is in `D:/GameDEV/flood-episode-scratch/14-flood-apk-check/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 
