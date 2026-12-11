@@ -182,8 +182,14 @@ namespace DisasterSafety.Core
             "wipe_shirt", "wash_feet", "keep_playing", "let_dry",
         };
 
-        // Fire Hard 6: the neighbor's house burns across the road.
-        static readonly string[] StreetSpots = { "call_911", "go_watch", "film_it", "run_inside" };
+        // Fire Hard 6: the neighbor's house burns across the road. Flood Hard 7 (design H7, after the flood, on bg_street
+        // because bg_street_after shows fire damage) adds stay_home_mom, see_flooded, play_mud and pick_things last. Keys
+        // belong to one Setting, so stay_home_mom is the street's own Act-out, not the storm street's stay_home.
+        static readonly string[] StreetSpots =
+        {
+            "call_911", "go_watch", "film_it", "run_inside",
+            "stay_home_mom", "see_flooded", "play_mud", "pick_things",
+        };
         // Fire Hard 7: the Student's own street after the fire.
         static readonly string[] StreetAfterSpots = { "go_firefighter", "hide_firefighter", "back_cat", "run_home" };
         // Typhoon Hard 1: the Fire street redrawn for the storm, with the evacuation route sign.
