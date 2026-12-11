@@ -4,7 +4,15 @@
 
 **Blocked by:** 03 (the Easy text). Art Batch 5 (Easy props) must be approved and imported, and Fire tickets 10 (`yard`) and 12 (`street`) must be built first.
 
-**Status:** ready-for-agent
+**Status:** done on 2026-12-11. The approved Easy 2 and Easy 3 text is used word for word: Easy 2 cites FL-05, with the Safe Choice `trash_bin` in slot 0, and Easy 3 cites FL-19 and TY-60, with the Safe Choice `tip_water` in slot 1. No line says drop, Tanod, radio, Wind Signal or Storm Surge. Neither Level has Rain, a Dark Sky or Floodwater, and both start still. Easy 2 is on the Fire `street` with its own inactive "Flood Easy 2 Cast" (the dry grate, the covered bin, and a Filled copy of the wrapper that shows its top two rows in the slot). The wrapper is held in the Student's hand through a new per-pose hand-point seam (`LevelProp.poseHands`). Easy 3 is in the `yard` with its own "Flood Easy 3 Cast" and Flood's own Dad, who kneels before the tire turns. The can and the tire are in the "Flood Easy 3 Front" layer. The new keys are `trash_bin` and `throw_canal` after the street's Hard 7 keys, and `leave_water` and `tip_water` after the yard's Normal 1 keys. User choices:
+- Easy 2 starts idle with the wrapper held.
+- The wrapper's place in the hand: idle (23,31) for the boy and (23,34) for the girl, and the girl's reach +3 and crouch +0.
+- The release uses a Filled image.
+- Easy 3's stand and ending are at (228,232).
+- The can and the tire are in a front layer.
+- The Easy 2 Safe Reaction is at (291,151).
+
+The earlier street and yard Act-outs are fingerprinted unchanged. Red runs failed on assertions (EditMode 45, PlayMode 10). BuildAllBatch, EditMode (935/935), PlayMode (382/382) and the screenshot batch pass. All 1372 earlier screenshots are byte-identical, and the only new files are 56 flood-e2 and flood-e3 shots. All 15 Flood Levels now exist. Evidence is in `D:/GameDEV/flood-episode-scratch/10-easy-2-3-canal-and-rainwater/`.
 
 Read the [Flood specification](../../../docs/specs/flood-episode.md), the [Flood design](../../../docs/design/flood-episode.md), [ADR 0005](../../../docs/adr/0005-typhoon-safety-rules.md), the [Flood research](../../../docs/research/flood-safety.md), the [Typhoon research](../../../docs/research/typhoon-safety.md), the [Flood art batches](../art-batches.md) and the [project rules](../../../AGENTS.md). Terms follow [CONTEXT.md](../../../CONTEXT.md). Work on `main` in `D:/GameDEV/DisasterSafety` with Unity 6000.6.9f1 and the Editor closed for batch runs; the batch commands with this folder are at the end of the specification (`AGENTS.md` still names the old `DisasterSafety-redesign` folder).
 
