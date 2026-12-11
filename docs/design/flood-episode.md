@@ -97,6 +97,18 @@ The preview sheet (480x270 at 4x, a 2400x1080 crop and `motion.gif`) shows:
 - Clearance for the Caption, Hint and Pause buttons, and nothing the Learner must see in rows 0 to 53.
 - Tone: calm and grey-brown, not scary; nobody in the water.
 
+## Review
+
+### Flood Editor check
+
+- **Scope:** The user plays Flood Easy 1 to 3, Normal 1 to 5 and Hard 1 to 7 in the Unity Editor, after tickets 01 to 13. The checklist covers starting from the Main Menu, picking each Unsafe Choice, Try Again, then the Safe Choice in each Level, as the boy and as the girl.
+- **Result:** Waiting. On 2026-12-11 the user said they had not yet played any Flood Difficulty in the Editor. The checklist is `D:/GameDEV/flood-episode-scratch/14-flood-apk-check/editor-checklist.md`.
+- **Text:** The user and the researcher approved the Easy, Normal and Hard wording before each slice's Scenario files were committed (tickets 01, 03 and 05).
+- **Checks before the play-through (ticket 14, 2026-12-11):**
+  - The build, all 936 EditMode tests and all 385 PlayMode tests passed.
+  - All 1428 screenshots matched byte for byte, with no new shots.
+  - Evidence: `D:/GameDEV/flood-episode-scratch/14-flood-apk-check/`.
+
 ## Open questions
 
 The Level rows and the GAP rows were approved on 2026-11-27, and the build plan is in docs/specs/flood-episode.md. Still open:
