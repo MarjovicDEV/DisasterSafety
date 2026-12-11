@@ -7,6 +7,19 @@ using UnityEngine.UI;
 namespace DisasterSafety.Game.UI
 {
     /// <summary>
+    /// Where the Student's hand is in each frame of one pose while holding a prop, in art pixels from the frame's upper
+    /// left, for the boy and the girl (Flood Easy 2's wrapper follows the idle, walk, reach and crouch frames).
+    /// </summary>
+    [Serializable]
+    public sealed class PoseHands
+    {
+        public StudentPose pose;
+        public Vector2[] boy = Array.Empty<Vector2>();
+        [Tooltip("Empty: the girl uses the boy's hands.")]
+        public Vector2[] girl = Array.Empty<Vector2>();
+    }
+
+    /// <summary>
     /// A small thing in a Setting that an Act-out can show, hide, pick up, put down or slide (a box, a go
     /// bag, a bed). It remembers where it started, so Try Again can put it back while the Student walks
     /// back to the start. Everything follows Time.timeScale.
@@ -23,6 +36,8 @@ namespace DisasterSafety.Game.UI
         public Vector2[] girlWalkHands = Array.Empty<Vector2>();
         [Tooltip("The point of the prop that sits on the hand, in art pixels from its upper left.")]
         public Vector2 grip;
+        [Tooltip("While the Student holds the prop: the hand in each frame of these poses, as boyWalkHands. A pose not listed leaves the prop where it is.")]
+        public PoseHands[] poseHands = Array.Empty<PoseHands>();
 
         Transform startParent;
         Vector2 startPosition;
@@ -81,7 +96,35 @@ namespace DisasterSafety.Game.UI
         {
             var hands = kind == StudentKind.Girl && girlWalkHands != null && girlWalkHands.Length > 0 ? girlWalkHands : boyWalkHands;
             if (hands == null || hands.Length == 0) return;
-            var hand = hands[frame % hands.Length];
+            PutGripOn(hands[frame % hands.Length], bodyHeight, unitsPerPixel);
+        }
+
+        /// <summary>True when the prop lists the Student's hand for the pose (poseHands).</summary>
+        public bool FollowsHandIn(StudentPose pose) => HandsFor(pose) != null;
+
+        /// <summary>
+        /// Puts the prop's grip on the Student's hand in the frame of the pose (poseHands), in a body bodyHeight art pixels
+        /// tall. The body mirrors when the Student turns, so the prop turns with it.
+        /// </summary>
+        public void FollowHand(StudentKind kind, StudentPose pose, int frame, float bodyHeight, float unitsPerPixel)
+        {
+            var hands = HandsFor(pose);
+            if (hands == null) return;
+            var list = kind == StudentKind.Girl && hands.girl != null && hands.girl.Length > 0 ? hands.girl : hands.boy;
+            PutGripOn(list[frame % list.Length], bodyHeight, unitsPerPixel);
+        }
+
+        PoseHands HandsFor(StudentPose pose)
+        {
+            if (poseHands == null) return null;
+            foreach (var hands in poseHands)
+                if (hands != null && hands.pose == pose && hands.boy != null && hands.boy.Length > 0) return hands;
+            return null;
+        }
+
+        // The prop's grip on the hand point (art pixels from the body's upper left), in a body bodyHeight art pixels tall.
+        void PutGripOn(Vector2 hand, float bodyHeight, float unitsPerPixel)
+        {
             var height = Rect.sizeDelta.y / unitsPerPixel;
             Rect.anchoredPosition = new Vector2(hand.x - grip.x, bodyHeight - hand.y - (height - grip.y)) * unitsPerPixel;
         }

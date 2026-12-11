@@ -172,17 +172,22 @@ namespace DisasterSafety.Game.UI
             Apply();
         }
 
-        // A held prop with walk grips (Typhoon Hard 3's flashlight) sits on the hand of each walk frame. The parent Body
-        // mirrors it with the walk.
+        // A held prop with walk grips (Typhoon Hard 3's flashlight) sits on the hand of each walk frame. A held prop with
+        // pose hands (Flood Easy 2's wrapper) sits on the hand of each frame of the poses it lists; in the walk, walk grips
+        // come first. The parent Body mirrors it with the Student.
         protected override void OnFrameShown(int index)
         {
-            if (pose != StudentPose.Walk || body == null) return;
+            if (body == null) return;
             var hands = body.transform;
             for (var i = 0; i < hands.childCount; i++)
             {
                 var prop = hands.GetChild(i).GetComponent<LevelProp>();
-                if (prop != null && prop.HasWalkGrips && prop.gameObject.activeSelf)
-                    prop.FollowWalkHand(kind, index, body.rectTransform.rect.height / unitsPerPixel, unitsPerPixel);
+                if (prop == null || !prop.gameObject.activeSelf) continue;
+                var bodyHeight = body.rectTransform.rect.height / unitsPerPixel;
+                if (pose == StudentPose.Walk && prop.HasWalkGrips)
+                    prop.FollowWalkHand(kind, index, bodyHeight, unitsPerPixel);
+                else if (prop.FollowsHandIn(pose))
+                    prop.FollowHand(kind, pose, index, bodyHeight, unitsPerPixel);
             }
         }
 
